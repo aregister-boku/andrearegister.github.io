@@ -1,0 +1,8 @@
+work_id,site,region,owner,due_date,planned,completed,blocker,updated_date
+WR-001,Juniper Facility,North,Field Lead A,2026-12-08,24,24,,2026-12-12
+WR-005,Birch Facility,North,Field Lead A,2026-12-16,16,8,,2026-12-15
+WR-009,Elm Facility,North,Field Lead A,2026-12-10,20,20,,2026-12-12
+WR-013,Cypress Facility,North,Field Lead A,2026-12-13,16,16,,2026-12-15
+WR-017,Olive Facility,North,Field Lead A,2026-12-12,28,28,,2026-12-15
+WR-021,Hazel Facility,North,Field Lead A,2026-12-10,24,24,,2026-12-12
+WR-001,Juniper Facility,North,Field Lead A,2026-12-08,24,24,,2026-12-12

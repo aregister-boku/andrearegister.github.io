@@ -1,0 +1,7 @@
+work_id,site,region,owner,due_date,planned,completed,blocker,updated_date
+WR-002,Willow Facility,South,Field Lead B,2026-12-10,18,18,,2026-12-12
+WR-006,Aspen Facility,South,Field Lead B,2026-12-09,28,28,,2026-12-12
+WR-010,Pine Facility,South,Field Lead B,2026-12-15,22,0,,2026-12-12
+WR-014,Spruce Facility,South,Field Lead B,2026-12-09,24,24,,2026-12-12
+WR-018,Banyan Facility,South,Field Lead B,2026-12-10,16,16,,2026-12-12
+WR-022,Magnolia Facility,South,Field Lead B,2026-12-14,30,15,,2026-12-12

@@ -1,0 +1,12 @@
+{
+  "spec_version": "1.0",
+  "scenario": "Fictional multi-site equipment renewal",
+  "expected_regions": ["East", "North", "South", "West"],
+  "source_pattern": "inputs/YYYY-MM-DD/{region}-results.csv",
+  "output_location": "published/YYYY-MM-DD/",
+  "report_location": "published/reporting-snapshot.json",
+  "required_fields": ["work_id", "site", "region", "owner", "due_date", "planned", "completed", "blocker", "updated_date"],
+  "reconciliation_tolerance": 0,
+  "decision_roles": {"input_schema": "Data owner", "record_conflict": "Data owner with regional delivery lead", "control_total": "Data owner and program owner", "delivery_exception": "Regional delivery lead", "rule_change": "Program owner", "technical_failure": "Automation owner"},
+  "chain": ["Intake", "Compilation", "Status and exceptions", "Reconciliation", "Publication"]
+}

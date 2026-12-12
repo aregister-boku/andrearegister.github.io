@@ -1,0 +1,25 @@
+work_id,site,region,owner,due_date,planned,completed,blocker,updated_date,status,overdue
+WR-001,Juniper Facility,North,Field Lead A,2026-12-08,24,24,,2026-12-12,Complete,False
+WR-002,Willow Facility,South,Field Lead B,2026-12-10,18,18,,2026-12-12,Complete,False
+WR-003,Maple Facility,East,Field Lead C,2026-12-09,20,12,Replacement parts pending,2026-12-12,Blocked,True
+WR-004,Cedar Facility,West,Field Lead D,2026-12-14,32,16,,2026-12-12,In progress,False
+WR-005,Birch Facility,North,Field Lead A,2026-12-16,16,0,Site access pending,2026-12-12,Blocked,False
+WR-006,Aspen Facility,South,Field Lead B,2026-12-09,28,28,,2026-12-12,Complete,False
+WR-007,Linden Facility,East,Field Lead C,2026-12-08,24,24,,2026-12-12,Complete,False
+WR-008,Alder Facility,West,Field Lead D,2026-12-11,36,18,Vendor appointment delayed,2026-12-12,Blocked,True
+WR-009,Elm Facility,North,Field Lead A,2026-12-10,20,20,,2026-12-12,Complete,False
+WR-010,Pine Facility,South,Field Lead B,2026-12-15,22,0,,2026-12-12,Not started,False
+WR-011,Rowan Facility,East,Field Lead C,2026-12-12,30,15,,2026-12-12,In progress,False
+WR-012,Hawthorn Facility,West,Field Lead D,2026-12-08,18,18,,2026-12-12,Complete,False
+WR-013,Cypress Facility,North,Field Lead A,2026-12-13,16,8,,2026-12-12,In progress,False
+WR-014,Spruce Facility,South,Field Lead B,2026-12-09,24,24,,2026-12-12,Complete,False
+WR-015,Acacia Facility,East,Field Lead C,2026-12-17,32,0,Equipment inspection required,2026-12-12,Blocked,False
+WR-016,Laurel Facility,West,Field Lead D,2026-12-09,20,20,,2026-12-12,Complete,False
+WR-017,Olive Facility,North,Field Lead A,2026-12-12,28,14,,2026-12-12,In progress,False
+WR-018,Banyan Facility,South,Field Lead B,2026-12-10,16,16,,2026-12-12,Complete,False
+WR-019,Sequoia Facility,East,Field Lead C,2026-12-18,36,12,Parts pending,2026-12-12,Blocked,False
+WR-020,Sycamore Facility,West,Field Lead D,2026-12-11,20,20,,2026-12-12,Complete,False
+WR-021,Hazel Facility,North,Field Lead A,2026-12-10,24,24,,2026-12-12,Complete,False
+WR-022,Magnolia Facility,South,Field Lead B,2026-12-14,30,15,,2026-12-12,In progress,False
+WR-023,Poplar Facility,East,Field Lead C,2026-12-20,18,0,,2026-12-12,Not started,False
+WR-024,Beech Facility,West,Field Lead D,2026-12-16,22,11,,2026-12-12,In progress,False

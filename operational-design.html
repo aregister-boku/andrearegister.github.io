@@ -1,0 +1,229 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Operational Design Specification — Andrea Register</title><link rel="stylesheet" href="portfolio.css"><style>.detail table{white-space:normal;table-layout:auto}.detail td,.detail th{overflow-wrap:anywhere;min-width:100px}.detail code{overflow-wrap:anywhere}.detail h2{margin-top:2rem}.detail .table-scroll{margin:1rem 0}.detail p{max-width:88ch}</style></head><body><nav aria-label="Main navigation"><div class="nav-inner"><a class="brand" href="index.html">Andrea Register</a><div class="nav-links"><a href="program-control-center.html">Case study</a><a href="control-center-demo.html">Reporting demo</a></div></div></nav><main class="detail" id="main"><p class="label">Public portfolio artifact / design-first methodology</p><h1>Operational Design Specification</h1>
+<p><strong>Version 1.0 · Independent reference implementation · Fictional equipment renewal program</strong></p>
+<h2>1. Purpose and boundaries</h2>
+<p>A program owner needs one consistent view of deployment progress, file processing, exceptions and outputs. Automated skills run outside the reporting interface. Source files and approved external records are authoritative; the HTML is a read-only projection. This specification supplies operating context to humans and automation. The professional implementation uses Claude skills; this example uses deterministic Python, without a live scheduler, connectors, enterprise authentication or original client materials.</p>
+<h2>2. Business context and success measures</h2>
+<p>Track equipment renewal batches across four fictional regions. Regional leads submit full snapshots; the program owner uses accepted progress and exceptions to prioritize delivery. Success means every expected file is accounted for, one current record per batch, published outputs reconcile, failures leave the last accepted result available, and every unresolved discrepancy has an owner. Completion = sum of completed units / sum of planned units, not the average of site percentages. Operational savings and stakeholder product quality should be tracked separately; demo results are not measured enterprise benefits.</p>
+<h2>3. Source and file inventory</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Artifact</th>
+  <th>Location (relative to workflow-example)</th>
+  <th>Authority / owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Regional full snapshots</td>
+  <td>inputs/YYYY-MM-DD/{region}-results.csv</td>
+  <td>Regional delivery leads / data owner</td>
+</tr>
+<tr>
+  <td>Machine-readable design configuration</td>
+  <td>design-config.json</td>
+  <td>Program owner approves; automation owner maintains</td>
+</tr>
+<tr>
+  <td>Compiled register</td>
+  <td>published/YYYY-MM-DD/compiled-register.csv</td>
+  <td>Derived record; data owner validates</td>
+</tr>
+<tr>
+  <td>Exception register</td>
+  <td>published/YYYY-MM-DD/exception-register.csv</td>
+  <td>Derived record; regional leads act</td>
+</tr>
+<tr>
+  <td>Reporting snapshot and run history</td>
+  <td>published/reporting-snapshot.json</td>
+  <td>Derived publication; automation owner</td>
+</tr>
+<tr>
+  <td>Reporting interface</td>
+  <td>../control-center-demo.html</td>
+  <td>Read-only presentation</td>
+</tr>
+</tbody>
+</table></div>
+<p>Expected source files: east-results.csv, north-results.csv, south-results.csv, west-results.csv. All dates and names are synthetic. A run date identifies a full snapshot; it does not imply a real schedule. Missing or unexpected CSVs fail intake. A dated output is immutable; exact reruns may be accepted. Corrections require an approved new snapshot date in this example. No actual file paths, credentials, employee identities or client naming conventions are supplied.</p>
+<h2>4. Data model and business rules</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Field</th>
+  <th>Definition / validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>work_id</td>
+  <td>Required stable batch identifier; deduplication key</td>
+</tr>
+<tr>
+  <td>site, region, owner</td>
+  <td>Required facility label, region matching source filename, fictional accountable role</td>
+</tr>
+<tr>
+  <td>due_date</td>
+  <td>Required ISO calendar date</td>
+</tr>
+<tr>
+  <td>planned, completed</td>
+  <td>Integers; planned &gt; 0; 0 ≤ completed ≤ planned</td>
+</tr>
+<tr>
+  <td>blocker</td>
+  <td>Text; blank means no reported blocker</td>
+</tr>
+<tr>
+  <td>updated_date</td>
+  <td>ISO revision date, not later than the snapshot date</td>
+</tr>
+<tr>
+  <td>status, overdue</td>
+  <td>Derived by processing; never written back to source files</td>
+</tr>
+</tbody>
+</table></div>
+<p>Latest revision date wins. Exact duplicate rows are excluded; conflicting same-date revisions are rejected even if a later revision exists. Complete takes precedence when completed equals planned; otherwise a blocker means Blocked, positive completed means In progress, and zero completed without a blocker means Not started. Overdue means not Complete and due date earlier than the snapshot date. Exceptions are blocked or overdue batches (one row per batch). Inputs represent full snapshots, not incremental deltas.</p>
+<h2>5. Automation strategy and skill dependencies</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Stage</th>
+  <th>Input → output</th>
+  <th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Intake</td>
+  <td>Four expected files → validated rows</td>
+  <td>R-01, R-02</td>
+</tr>
+<tr>
+  <td>Compilation</td>
+  <td>Validated rows → canonical ledger + excluded rows</td>
+  <td>R-03</td>
+</tr>
+<tr>
+  <td>Status and exceptions</td>
+  <td>Ledger → classified batches and exception subset</td>
+  <td>R-04</td>
+</tr>
+<tr>
+  <td>Reconciliation</td>
+  <td>Candidate files → independent readback and controls</td>
+  <td>R-05, R-06</td>
+</tr>
+<tr>
+  <td>Publication</td>
+  <td>Validated candidate → immutable dated files and reporting snapshot</td>
+  <td>R-07</td>
+</tr>
+<tr>
+  <td>Reporting</td>
+  <td>External JSON → HTML view</td>
+  <td>R-08</td>
+</tr>
+</tbody>
+</table></div>
+<p>Production design would use an approved scheduler or authorized manual trigger, shared storage and access-controlled skills. Each skill reads the same approved specification and configuration; do not infer missing rules. A failed gate stops dependent stages. Candidate files are written outside the final output directory and checked before publication. Publication must not modify upstream records. The example regenerates the report from the supplied three fixture folders; the complete historical input set is required. Single-writer operation is assumed; concurrent runs are not supported.</p>
+<h2>6. Reconciliation and automated test requirements</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Requirement</th>
+  <th>Acceptance criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>R-01</td>
+  <td>Expected regional file set matches exactly</td>
+</tr>
+<tr>
+  <td>R-02</td>
+  <td>Required columns, rows, regions, dates and quantities validate</td>
+</tr>
+<tr>
+  <td>R-03</td>
+  <td>One latest record per ID; any conflicting same-date revision stops the run</td>
+</tr>
+<tr>
+  <td>R-04</td>
+  <td>Status and overdue rules determine exception subset</td>
+</tr>
+<tr>
+  <td>R-05</td>
+  <td>Input count = retained + actual excluded rows; input planned/completed totals minus excluded totals = retained totals</td>
+</tr>
+<tr>
+  <td>R-06</td>
+  <td>Read saved ledger and exception files back; every field matches expected records with zero tolerance</td>
+</tr>
+<tr>
+  <td>R-07</td>
+  <td>Publish only after validation; identical replay is safe; differing same-date outputs rejected</td>
+</tr>
+<tr>
+  <td>R-08</td>
+  <td>Last accepted report remains available when a later run fails; HTML never writes source files</td>
+</tr>
+</tbody>
+</table></div>
+<p>Regression fixtures in test_pipeline.py cover baseline, missing/wrong-region input, invalid units, future dates, conflicting revisions, status, readback corruption, replay, same-date protection, latest failure and absence of accepted runs. Run <code>python -m unittest -v</code> before approving a change. The machine-readable reporting snapshot includes gate IDs, results, output hashes and escalation ownership. The test log documents a local reference-implementation run, not enterprise test evidence.</p>
+<h2>7. Team, ownership and decision rights</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Issue / decision</th>
+  <th>Accountable role</th>
+  <th>Required response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Missing files, invalid fields, schema changes</td>
+  <td>Data owner</td>
+  <td>Confirm source; obtain corrected file</td>
+</tr>
+<tr>
+  <td>Same-date conflict</td>
+  <td>Data owner with regional delivery lead</td>
+  <td>Confirm authoritative record; no AI tie-break</td>
+</tr>
+<tr>
+  <td>Reconciliation discrepancy</td>
+  <td>Data owner and program owner</td>
+  <td>Investigate variance; approve correction before publication</td>
+</tr>
+<tr>
+  <td>Blocked or overdue batch</td>
+  <td>Regional delivery lead</td>
+  <td>Own action and communicate resolution</td>
+</tr>
+<tr>
+  <td>Rule, threshold or scope change</td>
+  <td>Program owner</td>
+  <td>Approve updated specification, configuration and tests</td>
+</tr>
+<tr>
+  <td>Technical failure</td>
+  <td>Automation owner</td>
+  <td>Diagnose, restore and rerun approved inputs</td>
+</tr>
+<tr>
+  <td>Backup and continuity</td>
+  <td>Program owner designates backup automation owner</td>
+  <td>Validate recovery and handoff</td>
+</tr>
+</tbody>
+</table></div>
+<p>AI may surface and explain discrepancies; it does not invent business rules or authorize exceptions. The demonstration shows escalation roles but does not send notifications or enforce enterprise permissions.</p>
+<h2>8. Operational readiness and change control</h2>
+<p>Version the specification, configuration, scripts and regression fixtures together. Record the reason, owner, approval, and test evidence for every change. Before release, confirm source access and ownership, reconcile sample outputs, exercise failure and recovery, review data handling, confirm backup owner and operating costs, and verify reporting on the hosted environment. Preserve inputs, generated outputs and run evidence; restore by replaying approved full snapshots. Protect human decisions in an external decision log in a production implementation; the demo does not implement that log. No automatic retries or overrides. On failure, investigate, correct inputs under owner approval, rerun and verify before treating results as current.</p>
+<h2>9. Automation economics and limits</h2>
+<p>Record recurring manual time, run frequency, AI and compute consumption, maintenance and rework. Compare net time/cost saved and output quality to the baseline; assess whether additional automation is justified. Actual professional outcome (reported): approximately 40 hours of recurring manual work removed weekly, equivalent to one FTE, alongside improved client deliverables. The fictional sample does not prove those savings. Production permissions, scheduling, credential handling, source connectors, monitoring, concurrent processing and independent owner signoff remain outside this demonstration.</p>
+<p><a class="btn" href="program-control-center.html">← Back to case study</a></p></main><footer><span>Independent synthetic reference design</span><a href="index.html">Portfolio home</a></footer></body></html>

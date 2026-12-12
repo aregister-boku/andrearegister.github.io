@@ -1,0 +1,8 @@
+work_id,site,region,owner,due_date,planned,completed,blocker,updated_date
+WR-003,Maple Facility,East,Field Lead C,2026-12-09,20,9999,,2026-12-15
+WR-007,Linden Facility,East,Field Lead C,2026-12-08,24,24,,2026-12-12
+WR-011,Rowan Facility,East,Field Lead C,2026-12-12,30,30,,2026-12-15
+WR-015,Acacia Facility,East,Field Lead C,2026-12-17,32,16,,2026-12-15
+WR-019,Sequoia Facility,East,Field Lead C,2026-12-18,36,30,,2026-12-15
+WR-023,Poplar Facility,East,Field Lead C,2026-12-20,18,9,,2026-12-15
+WR-003,Maple Facility,East,Field Lead C,2026-12-09,20,18,,2026-12-08

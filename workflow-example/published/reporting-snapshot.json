@@ -1,0 +1,938 @@
+{
+  "demo": true,
+  "scenario": "Fictional multi-site equipment renewal",
+  "spec_version": "1.0",
+  "latest_accepted": "2026-12-15",
+  "runs": [
+    {
+      "id": "2026-12-12",
+      "as_of": "2026-12-12",
+      "trigger": "Scheduled (illustrative)",
+      "status": "Published",
+      "files": [
+        {
+          "name": "east-results.csv",
+          "rows": 7,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "north-results.csv",
+          "rows": 7,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "south-results.csv",
+          "rows": 6,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "west-results.csv",
+          "rows": 6,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Intake skill",
+          "status": "Passed",
+          "detail": "26 rows validated"
+        },
+        {
+          "name": "Compilation skill",
+          "status": "Passed",
+          "detail": "24 unique batches; 2 duplicate or superseded rows removed"
+        },
+        {
+          "name": "Status & exception skill",
+          "status": "Passed",
+          "detail": "5 batches requiring attention"
+        },
+        {
+          "name": "Reconciliation skill",
+          "status": "Passed",
+          "detail": "26 input \u2212 2 removed = 24 published; 357/574 units reconcile on file readback"
+        },
+        {
+          "name": "Publication skill",
+          "status": "Passed",
+          "detail": "External outputs saved; reporting snapshot prepared"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compiled-register.csv",
+          "path": "workflow-example/published/2026-12-12/compiled-register.csv",
+          "sha256": "03861ea7d376b62a7ade36457f2d793df2a604437b7711e0857d576121434388",
+          "rows": 24
+        },
+        {
+          "name": "exception-register.csv",
+          "path": "workflow-example/published/2026-12-12/exception-register.csv",
+          "sha256": "cc3ffd6092e66061773e56e4ccfb0e4532a602d56fede3a4c2090e8719d5724f",
+          "rows": 5
+        }
+      ],
+      "error": "",
+      "spec_version": "1.0",
+      "checks": [
+        {
+          "id": "R-01",
+          "status": "Passed",
+          "detail": "Expected regional file set; missing []; unexpected []"
+        },
+        {
+          "id": "R-02",
+          "status": "Passed",
+          "detail": "26 rows validated across 4 sources"
+        },
+        {
+          "id": "R-03",
+          "status": "Passed",
+          "detail": "24 unique batches; 2 excluded rows"
+        },
+        {
+          "id": "R-04",
+          "status": "Passed",
+          "detail": "5 blocked or overdue batches routed to regional delivery leads"
+        },
+        {
+          "id": "R-05",
+          "status": "Passed",
+          "detail": "26 input \u2212 2 excluded = 24 retained; planned and completed units reconcile after exclusions"
+        },
+        {
+          "id": "R-06",
+          "status": "Passed",
+          "detail": "Saved-file readback: 24 ledger rows; 5 exception rows; 357/574 units; zero tolerance"
+        },
+        {
+          "id": "R-07",
+          "status": "Passed",
+          "detail": "Existing dated outputs must be byte-identical for replay; changed outputs require an approved new snapshot"
+        }
+      ],
+      "escalation": null,
+      "metrics": {
+        "input_rows": 26,
+        "removed_rows": 2,
+        "planned": 574,
+        "completed": 357
+      },
+      "records": [
+        {
+          "work_id": "WR-001",
+          "site": "Juniper Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-08",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-002",
+          "site": "Willow Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-10",
+          "planned": 18,
+          "completed": 18,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-003",
+          "site": "Maple Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-09",
+          "planned": 20,
+          "completed": 12,
+          "blocker": "Replacement parts pending",
+          "updated_date": "2026-12-12",
+          "status": "Blocked",
+          "overdue": true
+        },
+        {
+          "work_id": "WR-004",
+          "site": "Cedar Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-14",
+          "planned": 32,
+          "completed": 16,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-005",
+          "site": "Birch Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-16",
+          "planned": 16,
+          "completed": 0,
+          "blocker": "Site access pending",
+          "updated_date": "2026-12-12",
+          "status": "Blocked",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-006",
+          "site": "Aspen Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-09",
+          "planned": 28,
+          "completed": 28,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-007",
+          "site": "Linden Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-08",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-008",
+          "site": "Alder Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-11",
+          "planned": 36,
+          "completed": 18,
+          "blocker": "Vendor appointment delayed",
+          "updated_date": "2026-12-12",
+          "status": "Blocked",
+          "overdue": true
+        },
+        {
+          "work_id": "WR-009",
+          "site": "Elm Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-10",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-010",
+          "site": "Pine Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-15",
+          "planned": 22,
+          "completed": 0,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Not started",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-011",
+          "site": "Rowan Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-12",
+          "planned": 30,
+          "completed": 15,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-012",
+          "site": "Hawthorn Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-08",
+          "planned": 18,
+          "completed": 18,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-013",
+          "site": "Cypress Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-13",
+          "planned": 16,
+          "completed": 8,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-014",
+          "site": "Spruce Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-09",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-015",
+          "site": "Acacia Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-17",
+          "planned": 32,
+          "completed": 0,
+          "blocker": "Equipment inspection required",
+          "updated_date": "2026-12-12",
+          "status": "Blocked",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-016",
+          "site": "Laurel Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-09",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-017",
+          "site": "Olive Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-12",
+          "planned": 28,
+          "completed": 14,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-018",
+          "site": "Banyan Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-10",
+          "planned": 16,
+          "completed": 16,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-019",
+          "site": "Sequoia Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-18",
+          "planned": 36,
+          "completed": 12,
+          "blocker": "Parts pending",
+          "updated_date": "2026-12-12",
+          "status": "Blocked",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-020",
+          "site": "Sycamore Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-11",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-021",
+          "site": "Hazel Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-10",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-022",
+          "site": "Magnolia Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-14",
+          "planned": 30,
+          "completed": 15,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-023",
+          "site": "Poplar Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-20",
+          "planned": 18,
+          "completed": 0,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Not started",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-024",
+          "site": "Beech Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-16",
+          "planned": 22,
+          "completed": 11,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15",
+      "as_of": "2026-12-15",
+      "trigger": "Scheduled (illustrative)",
+      "status": "Published",
+      "files": [
+        {
+          "name": "east-results.csv",
+          "rows": 7,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "north-results.csv",
+          "rows": 7,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "south-results.csv",
+          "rows": 6,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "west-results.csv",
+          "rows": 6,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Intake skill",
+          "status": "Passed",
+          "detail": "26 rows validated"
+        },
+        {
+          "name": "Compilation skill",
+          "status": "Passed",
+          "detail": "24 unique batches; 2 duplicate or superseded rows removed"
+        },
+        {
+          "name": "Status & exception skill",
+          "status": "Passed",
+          "detail": "1 batches requiring attention"
+        },
+        {
+          "name": "Reconciliation skill",
+          "status": "Passed",
+          "detail": "26 input \u2212 2 removed = 24 published; 513/574 units reconcile on file readback"
+        },
+        {
+          "name": "Publication skill",
+          "status": "Passed",
+          "detail": "External outputs saved; reporting snapshot prepared"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compiled-register.csv",
+          "path": "workflow-example/published/2026-12-15/compiled-register.csv",
+          "sha256": "c3e45454bbab9a9f1512579f26c52d9d262817e7d9f237a76d65b94ec3385875",
+          "rows": 24
+        },
+        {
+          "name": "exception-register.csv",
+          "path": "workflow-example/published/2026-12-15/exception-register.csv",
+          "sha256": "f3a7d112e34273766388afd24fe3811d37420ad3ba6338430abc1348c9006400",
+          "rows": 1
+        }
+      ],
+      "error": "",
+      "spec_version": "1.0",
+      "checks": [
+        {
+          "id": "R-01",
+          "status": "Passed",
+          "detail": "Expected regional file set; missing []; unexpected []"
+        },
+        {
+          "id": "R-02",
+          "status": "Passed",
+          "detail": "26 rows validated across 4 sources"
+        },
+        {
+          "id": "R-03",
+          "status": "Passed",
+          "detail": "24 unique batches; 2 excluded rows"
+        },
+        {
+          "id": "R-04",
+          "status": "Passed",
+          "detail": "1 blocked or overdue batches routed to regional delivery leads"
+        },
+        {
+          "id": "R-05",
+          "status": "Passed",
+          "detail": "26 input \u2212 2 excluded = 24 retained; planned and completed units reconcile after exclusions"
+        },
+        {
+          "id": "R-06",
+          "status": "Passed",
+          "detail": "Saved-file readback: 24 ledger rows; 1 exception rows; 513/574 units; zero tolerance"
+        },
+        {
+          "id": "R-07",
+          "status": "Passed",
+          "detail": "Existing dated outputs must be byte-identical for replay; changed outputs require an approved new snapshot"
+        }
+      ],
+      "escalation": null,
+      "metrics": {
+        "input_rows": 26,
+        "removed_rows": 2,
+        "planned": 574,
+        "completed": 513
+      },
+      "records": [
+        {
+          "work_id": "WR-001",
+          "site": "Juniper Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-08",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-002",
+          "site": "Willow Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-10",
+          "planned": 18,
+          "completed": 18,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-003",
+          "site": "Maple Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-09",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-004",
+          "site": "Cedar Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-14",
+          "planned": 32,
+          "completed": 32,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-005",
+          "site": "Birch Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-16",
+          "planned": 16,
+          "completed": 8,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-006",
+          "site": "Aspen Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-09",
+          "planned": 28,
+          "completed": 28,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-007",
+          "site": "Linden Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-08",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-008",
+          "site": "Alder Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-11",
+          "planned": 36,
+          "completed": 36,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-009",
+          "site": "Elm Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-10",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-010",
+          "site": "Pine Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-15",
+          "planned": 22,
+          "completed": 0,
+          "blocker": "Access window moved",
+          "updated_date": "2026-12-15",
+          "status": "Blocked",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-011",
+          "site": "Rowan Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-12",
+          "planned": 30,
+          "completed": 30,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-012",
+          "site": "Hawthorn Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-08",
+          "planned": 18,
+          "completed": 18,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-013",
+          "site": "Cypress Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-13",
+          "planned": 16,
+          "completed": 16,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-014",
+          "site": "Spruce Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-09",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-015",
+          "site": "Acacia Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-17",
+          "planned": 32,
+          "completed": 16,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-016",
+          "site": "Laurel Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-09",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-017",
+          "site": "Olive Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-12",
+          "planned": 28,
+          "completed": 28,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-018",
+          "site": "Banyan Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-10",
+          "planned": 16,
+          "completed": 16,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-019",
+          "site": "Sequoia Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-18",
+          "planned": 36,
+          "completed": 30,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-020",
+          "site": "Sycamore Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-11",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-021",
+          "site": "Hazel Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-10",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-022",
+          "site": "Magnolia Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-14",
+          "planned": 30,
+          "completed": 30,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-023",
+          "site": "Poplar Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-20",
+          "planned": 18,
+          "completed": 9,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-024",
+          "site": "Beech Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-16",
+          "planned": 22,
+          "completed": 22,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16",
+      "as_of": "2026-12-16",
+      "trigger": "Scheduled (illustrative)",
+      "status": "Failed",
+      "files": [
+        {
+          "name": "east-results.csv",
+          "rows": 7,
+          "status": "Rejected",
+          "message": "Row 2: completed units outside planned units"
+        },
+        {
+          "name": "north-results.csv",
+          "rows": null,
+          "status": "Skipped",
+          "message": "Upstream validation failure"
+        },
+        {
+          "name": "south-results.csv",
+          "rows": null,
+          "status": "Skipped",
+          "message": "Upstream validation failure"
+        },
+        {
+          "name": "west-results.csv",
+          "rows": null,
+          "status": "Skipped",
+          "message": "Upstream validation failure"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Validation gate",
+          "status": "Failed",
+          "detail": "east-results.csv: Row 2: completed units outside planned units"
+        },
+        {
+          "name": "Dependent skills / publication",
+          "status": "Skipped",
+          "detail": "Last accepted reporting snapshot retained"
+        }
+      ],
+      "outputs": [],
+      "error": "east-results.csv: Row 2: completed units outside planned units",
+      "spec_version": "1.0",
+      "checks": [
+        {
+          "id": "R-01",
+          "status": "Passed",
+          "detail": "Expected regional file set; missing []; unexpected []"
+        },
+        {
+          "id": "R-02",
+          "status": "Failed",
+          "detail": "east-results.csv: Row 2: completed units outside planned units"
+        }
+      ],
+      "escalation": {
+        "stage": "intake",
+        "owner": "Data owner",
+        "decision": "Investigate and approve corrected input or rule change; no automatic override"
+      }
+    }
+  ]
+}

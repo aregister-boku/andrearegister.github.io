@@ -1,0 +1,954 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Program Control Center | Reporting demonstration</title><style>
+:root{--paper:#f7f4ee;--card:#fffefa;--ink:#202720;--muted:#5c665e;--green:#285640;--light:#e7efe8;--line:#d9dfd6;--warn:#855119;--warnbg:#fcf1dc;--red:#a02d35;--redbg:#fae8e8;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--serif:Georgia,'Times New Roman',serif}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}a{color:var(--green)}button,input,select,textarea{font:inherit}button,select,input,textarea{border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}button{padding:9px 13px;cursor:pointer;font-weight:600}button:hover{background:var(--light)}button.primary{background:var(--green);color:white;border-color:var(--green)}button.primary:hover{background:#1e4532}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #497c5c;outline-offset:3px}.skip{position:absolute;left:-10000px}.skip:focus{left:12px;top:12px;z-index:9;background:white;padding:10px}header{border-bottom:1px solid var(--line);background:var(--card)}.top{max-width:1450px;margin:auto;padding:16px 30px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font:28px/1 var(--serif);letter-spacing:-1px;color:var(--green)}.brand small{font:12px system-ui;letter-spacing:0;color:var(--muted);display:block;margin-top:6px}.badge{font-size:11px;letter-spacing:.07em;text-transform:uppercase;background:var(--light);color:var(--green);padding:5px 9px;border-radius:3px;font-weight:700}.topright{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.topright a{font-size:13px;text-decoration:none}main{max-width:1450px;margin:auto;padding:28px 30px 50px}.intro{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}.eyebrow,.label{font:11px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--green);font-weight:600}h1,h2,h3,p{margin:0}h1{font:clamp(30px,4vw,43px)/1.1 var(--serif);letter-spacing:-.035em;margin:7px 0 8px}h2{font:23px/1.25 var(--serif);letter-spacing:-.02em}h3{font:17px/1.4 system-ui;font-weight:650}.muted{color:var(--muted);font-size:13px}.intro p{max-width:760px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.statusline{margin-top:20px;background:var(--light);border:1px solid #cbdccf;padding:12px 15px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-radius:5px;flex-wrap:wrap}.statusline.error{background:var(--redbg);border-color:#e4b8bc;color:var(--red)}.statusline strong{font-size:13px}.statusline span{font-size:13px}.tabs{display:flex;gap:22px;overflow:auto;margin:25px 0 20px;border-bottom:1px solid var(--line)}.tabs button{background:transparent;border:0;border-radius:0;padding:12px 2px;white-space:nowrap;color:var(--muted);border-bottom:3px solid transparent}.tabs button[aria-selected=true]{border-bottom-color:var(--green);color:var(--green)}.panel[hidden]{display:none}.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:18px}.kpi .value{font:35px/1.2 var(--serif);color:var(--green);letter-spacing:-.03em;margin:8px 0 4px}.kpi .sub{font-size:12px;color:var(--muted)}.split{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;margin-bottom:16px}.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}.barrow{display:grid;grid-template-columns:86px 1fr 72px;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.barrow:last-child{border:0}.bar{height:10px;background:#e4e8e0;border-radius:10px;overflow:hidden}.bar>span{display:block;height:100%;background:var(--green);border-radius:10px}.barrow .num{text-align:right;font:12px var(--mono)}.signal{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.signal:last-child{border:0}.signal strong{font:25px var(--serif);min-width:48px;text-align:center;color:var(--warn)}.signal div{flex:1}.signal p{font-size:13px}.signal button{font-size:12px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.toolbar input,.toolbar select{padding:8px;max-width:100%}.toolbar input[type=search]{min-width:180px}.tablewrap{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:5px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th{background:#eff1eb;text-align:left;color:#46534a;font:11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:10px 12px}td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border:0}tr:hover td{background:#f7faf6}td.wrap{white-space:normal;min-width:180px}.pill{display:inline-block;font-size:11px;font-weight:650;padding:4px 8px;border-radius:3px;background:#e9ece8;color:#425149}.pill.ok{background:var(--light);color:var(--green)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--redbg);color:var(--red)}.smallbtn{font-size:12px;padding:5px 9px}.task-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 18px}.task-summary div{background:var(--card);border:1px solid var(--line);padding:13px;border-radius:5px}.task-summary strong{font:26px var(--serif);color:var(--green);display:block}.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.step{background:var(--card);border:1px solid var(--line);padding:16px;border-radius:5px}.step span{font:11px var(--mono);color:var(--green)}.step h3{margin:6px 0}.check{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.check:last-child{border:0}.check strong{font-size:14px}.check p{font-size:12px;color:var(--muted)}.note{background:var(--light);padding:14px;border-left:3px solid var(--green);font-size:13px;margin:14px 0}.mono{font-family:var(--mono);font-size:12px}.empty{text-align:center;color:var(--muted);padding:24px!important}.stack{display:grid;gap:16px}.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.guide-grid .card p{margin:8px 0}.guide-grid ol{padding-left:20px}.guide-grid li{margin:7px 0}dialog{width:min(520px,calc(100% - 26px));border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--ink);background:var(--card);box-shadow:0 20px 70px #0003}dialog::backdrop{background:#17221988}dialog form{display:grid;gap:12px}dialog label{display:grid;gap:4px;font-size:13px;font-weight:600}dialog input,dialog select,dialog textarea{padding:9px;width:100%}dialog textarea{resize:vertical}dialog .actions{justify-content:flex-end;margin-top:6px}.formerr{color:var(--red);font-size:13px}footer{border-top:1px solid var(--line);max-width:1450px;margin:auto;padding:18px 30px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:1050px){.kpis{grid-template-columns:repeat(3,1fr)}.split{grid-template-columns:1fr}}@media(max-width:620px){main{padding:20px 14px 35px}.top,footer{padding:14px}.kpis{grid-template-columns:repeat(2,1fr);gap:8px}.kpi,.card{padding:13px}.kpi .value{font-size:29px}.kpis .kpi:last-child{grid-column:1/-1}.tabs{gap:16px}.pipeline,.guide-grid{grid-template-columns:1fr 1fr}.guide-grid{grid-template-columns:1fr}.toolbar input[type=search]{min-width:0;width:100%}.task-summary{gap:6px}.task-summary div{padding:9px}.actions button{font-size:12px}.barrow{grid-template-columns:70px 1fr 64px;gap:6px}.signal button{font-size:11px}.statusline{margin-top:15px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}.chain .step{padding:12px}.chain .step h3{font-size:14px}.notice{background:var(--warnbg);border-left:3px solid var(--warn);padding:12px;margin:12px 0;color:#674617;font-size:13px}.run-select{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}.run-select select{padding:8px;max-width:100%}.muted a{color:inherit}.view[hidden]{display:none}.file-name{white-space:normal;overflow-wrap:anywhere}.report-meta{margin-top:7px}.card+.card{margin-top:16px}@media(max-width:620px){.chain{grid-template-columns:1fr 1fr}.chain .step:last-child{grid-column:1/-1}}
+</style></head><body><a class="skip" href="#main">Skip to content</a><header><div class="top"><div class="brand">Program Control Center<small>Operational reporting · portfolio demonstration</small></div><div class="topright"><span class="badge">Fictional data</span><a href="program-control-center.html">← Case study</a></div></div></header><main id="main"><div class="intro"><div><p class="eyebrow">Equipment renewal / multi-site program</p><h1>Program delivery overview</h1><p class="muted">A read-only reporting layer over externally processed files and deployment batch results.</p></div><div class="actions"><button id="refresh">Refresh published report</button></div></div><div class="statusline" role="status"><div><strong id="freshness"></strong><div class="muted report-meta" id="origin"></div></div><span id="latest"></span></div><div id="warning" class="notice" role="status"></div><div class="run-select"><label for="snapshot">Accepted reporting snapshot</label><select id="snapshot"></select><span class="muted">Historical snapshots do not change source records.</span></div><div class="tabs" role="tablist" aria-label="Reporting views"><button role="tab" id="tab-delivery" aria-controls="delivery" aria-selected="true" tabindex="0">Delivery status</button><button role="tab" id="tab-files" aria-controls="files" aria-selected="false" tabindex="-1">File processing</button><button role="tab" id="tab-architecture" aria-controls="architecture" aria-selected="false" tabindex="-1">How it works</button></div>
+<section class="view" role="tabpanel" aria-labelledby="tab-delivery" id="delivery"><div id="kpis" class="kpis"></div><div class="split"><article class="card"><div class="cardhead"><h2>Delivery by region</h2><span class="muted">Completed / planned</span></div><div id="regions"></div></article><article class="card"><div class="cardhead"><h2>Batch status</h2><span class="muted">From published register</span></div><div id="statuses"></div></article></div><article class="card"><div class="cardhead"><h2>Deployment batch register</h2><a id="ledger">Open compiled output ↗</a></div><div class="toolbar"><label>Search <input id="search" type="search" placeholder="Batch, facility or owner"></label><label>Region <select id="region"><option value="">All regions</option><option>East</option><option>North</option><option>South</option><option>West</option></select></label><label>Status <select id="filter"><option value="">All statuses</option><option>Complete</option><option>In progress</option><option>Not started</option><option>Blocked</option></select></label><label><input id="exceptions" type="checkbox"> Exceptions only</label></div><p id="count" class="muted"></p><div class="tablewrap" tabindex="0"><table><thead><tr><th>Batch / facility</th><th>Region</th><th>Owner</th><th>Status</th><th>Units</th><th>Due</th><th>Exception</th></tr></thead><tbody id="records"></tbody></table></div></article></section>
+<section class="view" role="tabpanel" aria-labelledby="tab-files" id="files" hidden><article class="card"><div class="cardhead"><h2>Automated run history</h2><span class="muted">Illustrative scheduled run records</span></div><div class="tablewrap" tabindex="0"><table><thead><tr><th>Run date</th><th>Trigger</th><th>Files expected</th><th>Outcome</th><th>Published</th><th>Inspect</th></tr></thead><tbody id="runs"></tbody></table></div></article><article class="card"><div class="cardhead"><h2 id="runheading">Run details</h2><span id="runoutcome"></span></div><div id="steps" class="chain"></div><div id="gateEvidence" style="margin:12px 0 22px"></div><h3>Input file disposition</h3><div class="tablewrap" tabindex="0"><table><thead><tr><th>Source file</th><th>Rows read</th><th>Disposition</th><th>Reason</th></tr></thead><tbody id="filelist"></tbody></table></div><h3 style="margin-top:18px">Generated output artifacts</h3><div id="outputs"></div></article></section>
+<section class="view" role="tabpanel" aria-labelledby="tab-architecture" id="architecture" hidden><article class="card"><h2>Design first, then automate</h2><p style="margin:10px 0">The operational specification defines business context, file inventory, transformation rules, tests, reconciliation and decision rights before the skill chain runs. <a href="operational-design.html">Read the public design specification →</a></p><h2 style="margin-top:20px">Processing is outside the reporting interface</h2><p class="muted" style="margin:10px 0">The professional implementation uses automated Claude skills. This independent demonstration uses a runnable Python equivalent with fictional inputs; no live Claude connection or scheduler is included.</p><div class="chain"><div class="step"><span>01 / EXTERNAL</span><h3>Intake</h3><p class="muted">Receive and validate source files.</p></div><div class="step"><span>02 / EXTERNAL</span><h3>Compile</h3><p class="muted">Normalize records and resolve revisions.</p></div><div class="step"><span>03 / EXTERNAL</span><h3>Run skills</h3><p class="muted">Derive status and exceptions; reconcile results.</p></div><div class="step"><span>04 / EXTERNAL</span><h3>Publish</h3><p class="muted">Persist output files and reporting snapshot.</p></div><div class="step"><span>05 / HTML</span><h3>Report</h3><p class="muted">Display published results, history and exceptions.</p></div></div><div class="note"><strong>Authority boundary:</strong> source files and approved external records remain authoritative. Compiled registers and run logs are generated outside this page. The HTML cannot update records, execute skills or accept raw inputs. A failed run leaves the last accepted report intact.</div><p class="muted">The local preview embeds a copy of the demonstration report for offline viewing. When hosted with the external snapshot file, Refresh published report reads that file without modifying it.</p></article></section></main><footer><span>Independent portfolio demonstration · no production data or live integrations</span><a href="program-control-center.html">Back to case study</a></footer><script id="fixture" type="application/json">{
+  "demo": true,
+  "scenario": "Fictional multi-site equipment renewal",
+  "spec_version": "1.0",
+  "latest_accepted": "2026-12-15",
+  "runs": [
+    {
+      "id": "2026-12-12",
+      "as_of": "2026-12-12",
+      "trigger": "Scheduled (illustrative)",
+      "status": "Published",
+      "files": [
+        {
+          "name": "east-results.csv",
+          "rows": 7,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "north-results.csv",
+          "rows": 7,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "south-results.csv",
+          "rows": 6,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "west-results.csv",
+          "rows": 6,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Intake skill",
+          "status": "Passed",
+          "detail": "26 rows validated"
+        },
+        {
+          "name": "Compilation skill",
+          "status": "Passed",
+          "detail": "24 unique batches; 2 duplicate or superseded rows removed"
+        },
+        {
+          "name": "Status & exception skill",
+          "status": "Passed",
+          "detail": "5 batches requiring attention"
+        },
+        {
+          "name": "Reconciliation skill",
+          "status": "Passed",
+          "detail": "26 input \u2212 2 removed = 24 published; 357/574 units reconcile on file readback"
+        },
+        {
+          "name": "Publication skill",
+          "status": "Passed",
+          "detail": "External outputs saved; reporting snapshot prepared"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compiled-register.csv",
+          "path": "workflow-example/published/2026-12-12/compiled-register.csv",
+          "sha256": "03861ea7d376b62a7ade36457f2d793df2a604437b7711e0857d576121434388",
+          "rows": 24
+        },
+        {
+          "name": "exception-register.csv",
+          "path": "workflow-example/published/2026-12-12/exception-register.csv",
+          "sha256": "cc3ffd6092e66061773e56e4ccfb0e4532a602d56fede3a4c2090e8719d5724f",
+          "rows": 5
+        }
+      ],
+      "error": "",
+      "spec_version": "1.0",
+      "checks": [
+        {
+          "id": "R-01",
+          "status": "Passed",
+          "detail": "Expected regional file set; missing []; unexpected []"
+        },
+        {
+          "id": "R-02",
+          "status": "Passed",
+          "detail": "26 rows validated across 4 sources"
+        },
+        {
+          "id": "R-03",
+          "status": "Passed",
+          "detail": "24 unique batches; 2 excluded rows"
+        },
+        {
+          "id": "R-04",
+          "status": "Passed",
+          "detail": "5 blocked or overdue batches routed to regional delivery leads"
+        },
+        {
+          "id": "R-05",
+          "status": "Passed",
+          "detail": "26 input \u2212 2 excluded = 24 retained; planned and completed units reconcile after exclusions"
+        },
+        {
+          "id": "R-06",
+          "status": "Passed",
+          "detail": "Saved-file readback: 24 ledger rows; 5 exception rows; 357/574 units; zero tolerance"
+        },
+        {
+          "id": "R-07",
+          "status": "Passed",
+          "detail": "Existing dated outputs must be byte-identical for replay; changed outputs require an approved new snapshot"
+        }
+      ],
+      "escalation": null,
+      "metrics": {
+        "input_rows": 26,
+        "removed_rows": 2,
+        "planned": 574,
+        "completed": 357
+      },
+      "records": [
+        {
+          "work_id": "WR-001",
+          "site": "Juniper Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-08",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-002",
+          "site": "Willow Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-10",
+          "planned": 18,
+          "completed": 18,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-003",
+          "site": "Maple Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-09",
+          "planned": 20,
+          "completed": 12,
+          "blocker": "Replacement parts pending",
+          "updated_date": "2026-12-12",
+          "status": "Blocked",
+          "overdue": true
+        },
+        {
+          "work_id": "WR-004",
+          "site": "Cedar Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-14",
+          "planned": 32,
+          "completed": 16,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-005",
+          "site": "Birch Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-16",
+          "planned": 16,
+          "completed": 0,
+          "blocker": "Site access pending",
+          "updated_date": "2026-12-12",
+          "status": "Blocked",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-006",
+          "site": "Aspen Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-09",
+          "planned": 28,
+          "completed": 28,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-007",
+          "site": "Linden Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-08",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-008",
+          "site": "Alder Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-11",
+          "planned": 36,
+          "completed": 18,
+          "blocker": "Vendor appointment delayed",
+          "updated_date": "2026-12-12",
+          "status": "Blocked",
+          "overdue": true
+        },
+        {
+          "work_id": "WR-009",
+          "site": "Elm Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-10",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-010",
+          "site": "Pine Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-15",
+          "planned": 22,
+          "completed": 0,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Not started",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-011",
+          "site": "Rowan Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-12",
+          "planned": 30,
+          "completed": 15,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-012",
+          "site": "Hawthorn Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-08",
+          "planned": 18,
+          "completed": 18,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-013",
+          "site": "Cypress Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-13",
+          "planned": 16,
+          "completed": 8,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-014",
+          "site": "Spruce Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-09",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-015",
+          "site": "Acacia Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-17",
+          "planned": 32,
+          "completed": 0,
+          "blocker": "Equipment inspection required",
+          "updated_date": "2026-12-12",
+          "status": "Blocked",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-016",
+          "site": "Laurel Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-09",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-017",
+          "site": "Olive Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-12",
+          "planned": 28,
+          "completed": 14,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-018",
+          "site": "Banyan Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-10",
+          "planned": 16,
+          "completed": 16,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-019",
+          "site": "Sequoia Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-18",
+          "planned": 36,
+          "completed": 12,
+          "blocker": "Parts pending",
+          "updated_date": "2026-12-12",
+          "status": "Blocked",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-020",
+          "site": "Sycamore Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-11",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-021",
+          "site": "Hazel Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-10",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-022",
+          "site": "Magnolia Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-14",
+          "planned": 30,
+          "completed": 15,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-023",
+          "site": "Poplar Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-20",
+          "planned": 18,
+          "completed": 0,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Not started",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-024",
+          "site": "Beech Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-16",
+          "planned": 22,
+          "completed": 11,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "In progress",
+          "overdue": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15",
+      "as_of": "2026-12-15",
+      "trigger": "Scheduled (illustrative)",
+      "status": "Published",
+      "files": [
+        {
+          "name": "east-results.csv",
+          "rows": 7,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "north-results.csv",
+          "rows": 7,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "south-results.csv",
+          "rows": 6,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        },
+        {
+          "name": "west-results.csv",
+          "rows": 6,
+          "status": "Accepted",
+          "message": "Schema and row checks passed"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Intake skill",
+          "status": "Passed",
+          "detail": "26 rows validated"
+        },
+        {
+          "name": "Compilation skill",
+          "status": "Passed",
+          "detail": "24 unique batches; 2 duplicate or superseded rows removed"
+        },
+        {
+          "name": "Status & exception skill",
+          "status": "Passed",
+          "detail": "1 batches requiring attention"
+        },
+        {
+          "name": "Reconciliation skill",
+          "status": "Passed",
+          "detail": "26 input \u2212 2 removed = 24 published; 513/574 units reconcile on file readback"
+        },
+        {
+          "name": "Publication skill",
+          "status": "Passed",
+          "detail": "External outputs saved; reporting snapshot prepared"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compiled-register.csv",
+          "path": "workflow-example/published/2026-12-15/compiled-register.csv",
+          "sha256": "c3e45454bbab9a9f1512579f26c52d9d262817e7d9f237a76d65b94ec3385875",
+          "rows": 24
+        },
+        {
+          "name": "exception-register.csv",
+          "path": "workflow-example/published/2026-12-15/exception-register.csv",
+          "sha256": "f3a7d112e34273766388afd24fe3811d37420ad3ba6338430abc1348c9006400",
+          "rows": 1
+        }
+      ],
+      "error": "",
+      "spec_version": "1.0",
+      "checks": [
+        {
+          "id": "R-01",
+          "status": "Passed",
+          "detail": "Expected regional file set; missing []; unexpected []"
+        },
+        {
+          "id": "R-02",
+          "status": "Passed",
+          "detail": "26 rows validated across 4 sources"
+        },
+        {
+          "id": "R-03",
+          "status": "Passed",
+          "detail": "24 unique batches; 2 excluded rows"
+        },
+        {
+          "id": "R-04",
+          "status": "Passed",
+          "detail": "1 blocked or overdue batches routed to regional delivery leads"
+        },
+        {
+          "id": "R-05",
+          "status": "Passed",
+          "detail": "26 input \u2212 2 excluded = 24 retained; planned and completed units reconcile after exclusions"
+        },
+        {
+          "id": "R-06",
+          "status": "Passed",
+          "detail": "Saved-file readback: 24 ledger rows; 1 exception rows; 513/574 units; zero tolerance"
+        },
+        {
+          "id": "R-07",
+          "status": "Passed",
+          "detail": "Existing dated outputs must be byte-identical for replay; changed outputs require an approved new snapshot"
+        }
+      ],
+      "escalation": null,
+      "metrics": {
+        "input_rows": 26,
+        "removed_rows": 2,
+        "planned": 574,
+        "completed": 513
+      },
+      "records": [
+        {
+          "work_id": "WR-001",
+          "site": "Juniper Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-08",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-002",
+          "site": "Willow Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-10",
+          "planned": 18,
+          "completed": 18,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-003",
+          "site": "Maple Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-09",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-004",
+          "site": "Cedar Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-14",
+          "planned": 32,
+          "completed": 32,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-005",
+          "site": "Birch Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-16",
+          "planned": 16,
+          "completed": 8,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-006",
+          "site": "Aspen Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-09",
+          "planned": 28,
+          "completed": 28,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-007",
+          "site": "Linden Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-08",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-008",
+          "site": "Alder Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-11",
+          "planned": 36,
+          "completed": 36,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-009",
+          "site": "Elm Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-10",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-010",
+          "site": "Pine Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-15",
+          "planned": 22,
+          "completed": 0,
+          "blocker": "Access window moved",
+          "updated_date": "2026-12-15",
+          "status": "Blocked",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-011",
+          "site": "Rowan Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-12",
+          "planned": 30,
+          "completed": 30,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-012",
+          "site": "Hawthorn Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-08",
+          "planned": 18,
+          "completed": 18,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-013",
+          "site": "Cypress Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-13",
+          "planned": 16,
+          "completed": 16,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-014",
+          "site": "Spruce Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-09",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-015",
+          "site": "Acacia Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-17",
+          "planned": 32,
+          "completed": 16,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-016",
+          "site": "Laurel Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-09",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-017",
+          "site": "Olive Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-12",
+          "planned": 28,
+          "completed": 28,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-018",
+          "site": "Banyan Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-10",
+          "planned": 16,
+          "completed": 16,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-019",
+          "site": "Sequoia Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-18",
+          "planned": 36,
+          "completed": 30,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-020",
+          "site": "Sycamore Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-11",
+          "planned": 20,
+          "completed": 20,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-021",
+          "site": "Hazel Facility",
+          "region": "North",
+          "owner": "Field Lead A",
+          "due_date": "2026-12-10",
+          "planned": 24,
+          "completed": 24,
+          "blocker": "",
+          "updated_date": "2026-12-12",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-022",
+          "site": "Magnolia Facility",
+          "region": "South",
+          "owner": "Field Lead B",
+          "due_date": "2026-12-14",
+          "planned": 30,
+          "completed": 30,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-023",
+          "site": "Poplar Facility",
+          "region": "East",
+          "owner": "Field Lead C",
+          "due_date": "2026-12-20",
+          "planned": 18,
+          "completed": 9,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "In progress",
+          "overdue": false
+        },
+        {
+          "work_id": "WR-024",
+          "site": "Beech Facility",
+          "region": "West",
+          "owner": "Field Lead D",
+          "due_date": "2026-12-16",
+          "planned": 22,
+          "completed": 22,
+          "blocker": "",
+          "updated_date": "2026-12-15",
+          "status": "Complete",
+          "overdue": false
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16",
+      "as_of": "2026-12-16",
+      "trigger": "Scheduled (illustrative)",
+      "status": "Failed",
+      "files": [
+        {
+          "name": "east-results.csv",
+          "rows": 7,
+          "status": "Rejected",
+          "message": "Row 2: completed units outside planned units"
+        },
+        {
+          "name": "north-results.csv",
+          "rows": null,
+          "status": "Skipped",
+          "message": "Upstream validation failure"
+        },
+        {
+          "name": "south-results.csv",
+          "rows": null,
+          "status": "Skipped",
+          "message": "Upstream validation failure"
+        },
+        {
+          "name": "west-results.csv",
+          "rows": null,
+          "status": "Skipped",
+          "message": "Upstream validation failure"
+        }
+      ],
+      "steps": [
+        {
+          "name": "Validation gate",
+          "status": "Failed",
+          "detail": "east-results.csv: Row 2: completed units outside planned units"
+        },
+        {
+          "name": "Dependent skills / publication",
+          "status": "Skipped",
+          "detail": "Last accepted reporting snapshot retained"
+        }
+      ],
+      "outputs": [],
+      "error": "east-results.csv: Row 2: completed units outside planned units",
+      "spec_version": "1.0",
+      "checks": [
+        {
+          "id": "R-01",
+          "status": "Passed",
+          "detail": "Expected regional file set; missing []; unexpected []"
+        },
+        {
+          "id": "R-02",
+          "status": "Failed",
+          "detail": "east-results.csv: Row 2: completed units outside planned units"
+        }
+      ],
+      "escalation": {
+        "stage": "intake",
+        "owner": "Data owner",
+        "decision": "Investigate and approve corrected input or rule change; no automatic override"
+      }
+    }
+  ]
+}</script><script>
+'use strict';const $=id=>document.getElementById(id);const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const pill=(s)=>`<span class="pill ${['Published','Passed','Accepted','Complete'].includes(s)?'ok':['Failed','Rejected','Blocked'].includes(s)?'bad':s==='Skipped'?'warn':''}">${esc(s)}</span>`;let data=JSON.parse($('fixture').textContent),source='Bundled offline report',selected,runId;const published=()=>data.runs.filter(r=>r.status==='Published');const record=()=>published().find(r=>r.id===selected);const pct=(a,b)=>b?Math.round(a/b*100):0;const outputLink=o=>`<a href="${esc(o.path)}" download>${esc(o.name)} ↓</a>`;
+function renderHeader(){const last=data.runs.at(-1);$('freshness').textContent='Last accepted snapshot: '+data.latest_accepted;$('origin').textContent=source+' · illustrative dates';$('latest').textContent='Latest run: '+last.as_of+' · '+last.status;$('warning').hidden=last.status!=='Failed';$('warning').textContent=last.status==='Failed'?'Latest run failed: '+last.error+'. Reporting remains on the last accepted snapshot.':'';}
+function renderDelivery(){const r=record(),rows=r.records,m=r.metrics;const b=rows.filter(x=>x.status==='Blocked').length;const e=rows.filter(x=>x.status==='Blocked'||x.overdue).length;const cards=[['Deployment batches',rows.length,'Unique work records'],['Units completed',m.completed+' / '+m.planned,'Published totals'],['Completion',pct(m.completed,m.planned)+'%','Unit-weighted'],['Blocked batches',b,'Reported blockers'],['Needs attention',e,'Blocked or overdue']];$('kpis').innerHTML=cards.map(x=>`<div class="kpi"><div class="label">${x[0]}</div><div class="value">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');$('regions').innerHTML=['East','North','South','West'].map(n=>{let a=rows.filter(x=>x.region===n),c=a.reduce((s,x)=>s+x.completed,0),p=a.reduce((s,x)=>s+x.planned,0);return `<div class="barrow"><strong>${n}</strong><div class="bar" aria-label="${pct(c,p)} percent"><span style="width:${pct(c,p)}%"></span></div><span class="num">${c} / ${p}</span></div>`}).join('');$('statuses').innerHTML=['Complete','In progress','Not started','Blocked'].map(n=>`<div class="signal"><strong>${rows.filter(x=>x.status===n).length}</strong><div>${pill(n)}</div></div>`).join('');$('ledger').href=r.outputs[0].path;renderRecords();}
+function renderRecords(){const q=$('search').value.toLowerCase(),region=$('region').value,status=$('filter').value;const rows=record().records.filter(r=>(!q||[r.work_id,r.site,r.owner].some(x=>x.toLowerCase().includes(q)))&&(!region||r.region===region)&&(!status||r.status===status)&&(!$('exceptions').checked||r.status==='Blocked'||r.overdue));$('count').textContent=rows.length+' matching batches';$('records').innerHTML=rows.map(r=>`<tr><td><strong>${esc(r.work_id)}</strong><br><span class="muted">${esc(r.site)}</span></td><td>${esc(r.region)}</td><td>${esc(r.owner)}</td><td>${pill(r.status)}</td><td>${r.completed} / ${r.planned}</td><td>${esc(r.due_date)}</td><td class="wrap">${esc([r.blocker,r.overdue?'Overdue':''].filter(Boolean).join(' · ')||'—')}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No matching batches.</td></tr>';}
+function renderRuns(){ $('runs').innerHTML=[...data.runs].reverse().map(r=>`<tr><td>${esc(r.as_of)}</td><td>${esc(r.trigger)}</td><td>${r.files.length}</td><td>${pill(r.status)}</td><td>${r.status==='Published'?'Yes':'No'}</td><td><button class="smallbtn" data-run="${esc(r.id)}">Inspect</button></td></tr>`).join('');document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{runId=b.dataset.run;renderRun()});renderRun();}
+function renderRun(){const r=data.runs.find(x=>x.id===runId);$('runheading').textContent='Run '+r.as_of;$('runoutcome').innerHTML=pill(r.status);$('steps').innerHTML=r.steps.map(s=>`<div class="step">${pill(s.status)}<h3>${esc(s.name)}</h3><p class="muted">${esc(s.detail)}</p></div>`).join('');$('gateEvidence').innerHTML=`<h3>Requirement-level validation · specification ${esc(r.spec_version||'—')}</h3>`+(r.checks||[]).map(c=>`<div class="check"><div><strong>${esc(c.id)}</strong><p>${esc(c.detail)}</p></div>${pill(c.status)}</div>`).join('')+(r.escalation?`<div class="notice"><strong>Decision required · ${esc(r.escalation.owner)}</strong><br>${esc(r.escalation.stage)}: ${esc(r.escalation.decision)}</div>`:'<p class="muted">No unresolved validation failure for this run.</p>');$('filelist').innerHTML=r.files.map(f=>`<tr><td class="file-name">${esc(f.name)}</td><td>${f.rows??'—'}</td><td>${pill(f.status)}</td><td class="wrap">${esc(f.message)}</td></tr>`).join('');$('outputs').innerHTML=r.outputs.length?r.outputs.map(o=>`<div class="check"><div>${outputLink(o)}<p>${o.rows} rows · checksum ${esc(o.sha256.slice(0,12))}…</p></div>${pill('Published')}</div>`).join(''):'<p class="muted">No outputs published. Prior accepted files remain unchanged.</p>';}
+function init(){selected=data.latest_accepted;runId=data.runs.at(-1).id;$('snapshot').innerHTML=published().map(r=>`<option value="${esc(r.id)}">${esc(r.as_of)}</option>`).join('');$('snapshot').value=selected;renderHeader();renderDelivery();renderRuns();}
+$('snapshot').onchange=()=>{selected=$('snapshot').value;renderDelivery()};['search','region','filter','exceptions'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderRecords));const tabs=[...document.querySelectorAll('[role=tab]')];function tab(t){tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.getAttribute('aria-controls')).hidden=!on;});}tabs.forEach((b,i)=>{b.onclick=()=>tab(b);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tab(tabs[j]);tabs[j].focus()}}});$('refresh').onclick=async()=>{try{const r=await fetch('workflow-example/published/reporting-snapshot.json',{cache:'no-store'});if(!r.ok)throw Error('Unavailable');const next=await r.json();if(next.demo!==true||!Array.isArray(next.runs)||!next.runs.some(x=>x.id===next.latest_accepted&&x.status==='Published'&&Array.isArray(x.records)))throw Error('Invalid snapshot');data=next;source='External published report loaded';init()}catch(e){$('origin').textContent=source+' · external refresh unavailable; retained current report';}};init();
+</script></body></html>
