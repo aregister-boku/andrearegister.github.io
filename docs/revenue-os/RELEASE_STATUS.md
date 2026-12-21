@@ -1,33 +1,22 @@
 # Revenue OS release status — single status authority
-**Production:** legacy prototype with containment warning; underlying financial model not validated. Production root files unchanged by the R0.1 staging deployment.
-**Hosted staging:** [R0.1-rc.1](https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/), source candidate `f60ab130514e501ef0ea6179a708489e93f28058` from branch `staging/revenue-os-integrity`, NOT approved for production. Staging-only PR #3 merged `1b31ae915868e7c4d4359aee8c6e5c3baa06935e`; root production HTML blobs verified unchanged. Public unauthenticated Pages path with noindex, stage-only storage and STAGING CSV prefix; synthetic data only.
-**Acceptance:** owner review pending (Andrea Register).
+**Current hosted staging: R0.1-rc.3.** [Open staging](https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/).
+**Production:** unchanged legacy prototype under validation; no financial model promotion.
+**Owner acceptance:** rc.2 UAT recorded; rc.3 UAT pending. Production promotion remains blocked.
 
-| Gate | Status / evidence |
+| Gate | Current evidence |
 |---|---|
-| Local deterministic model tests | PASS 8/8 locally and GitHub Actions PR run 50846667871 |
-| Local source checks | PASS 3/3 locally and GitHub Actions PR run 50846667871 |
-| App smoke / browser and export | PASS GitHub Actions PR run [50846667871](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50846667871) at source head e2bd4474e4e13df200ff6ecb235093b4c3748660: initial state, multi-market/reselection, profile defaults, strategy invariance, aggregate withholding, CSV and console errors. Local Chromium unavailable; initial CI run failed installing dependencies on Ubuntu 26.04, resolved by pinning 24.04. |
-| Hosted staging snapshot, storage isolation and Pages deployment | PASS [premerge staging smoke](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50848083997), [Pages deployment](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50848289572). Live browser displayed R0.1-rc.1; Brazil + Germany yielded five candidate actions / two must-have gaps, all unsized, no combined financial impact. Reloaded to initial state for owner testing. |
-| All module formula checks / benchmark source validation | OPEN |
-| Real scenario reconciliation / independent finance review | OPEN |
-| Mobile, accessibility and staging user acceptance | OPEN |
-| Production release and live Pages check | NOT PROMOTED |
+| Local model/source tests | PASS 17/17 |
+| Source CI | PASS [50883002035](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50883002035) (source commit eb3de69393fb8019a0c6257265281ead4b2d795b; browser regression and CSV) |
+| Staging-only PR & CI | PASS [PR #5](https://github.com/aregister-boku/andrearegister.github.io/pull/5), [50883292096](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50883292096); commit 321c5c4d372f8badae0d39d9f4b7aac3e29c7002; verified five-file diff limited to staging + staging-specific test |
+| Hosted smoke | PASS live rc.3 title/banner, return link, 88% slider/output, explicit $5.88M volume difference, 8.73/9.35/15 cohort distinction, 25.7% Month 12 table/card |
+| rc.3 owner UAT | OPEN |
+| Scope, revenue recognition, fee bridge, all intervention overlaps, benchmark provenance, independent review | OPEN |
+| Production promotion | BLOCKED; draft PR #2 not merged |
 
-## Rollback
-R0.1 development remains isolated in draft PR #2. Main hosts only the staging snapshot in staging/revenue-os/. Roll back staging via a staging-only PR restoring the prior snapshot/manifest; do not modify root production pages. Never replace prior source without review. No schema migration or merchant data needed.
+## Release policy
+Financial labels cannot substitute for economic reconciliation. Staging takes synthetic test data only, is publicly accessible (noindex, not private), separate tracking namespace, and UAT CSV only. No root production changes from staging snapshot. Rollback stage by restoring previous stage snapshot/manifest with a staging-only PR. Financial production promotion requires full P0 model proof, independent fixture/review and explicit owner approval.
 
-## Next
-Owner UAT on hosted R0.1-rc.1; fix remaining draft labels (e.g. payment method heading says ranked by revenue impact despite unsized candidates, decision panel says execution-ready configurations despite candidate status). Keep CI green; build canonical profile schema and fixture for Brazil/Germany plus first-attempt/after-retry gross/net bridge; obtain owner approval of definitions before enabling reconciled totals. Only then restore financial decision and capacity views.
-
-## 2026-12-21: owner UAT of R0.1-rc.1 and next candidate
-Hosted staging R0.1-rc.1: https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/ — product owner accepted staging environment only; explicitly rejected model promotion. See UAT_R0.1-rc.1.md. R0.1-rc.2 source on draft PR #2: 14 local deterministic/source checks passed; browser unable to launch in local environment, CI pending. Do not publish rc.2 until browser integration passes. Do not promote production until remaining P0 gates and owner approval. 
-
-### Hosted rc.2 — ready for UAT, not production
-- Source CI [50856378643](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50856378643): PASS (model/source checks, browser regression & UAT export).
-- Staging snapshot PR [#4](https://github.com/aregister-boku/andrearegister.github.io/pull/4): isolated staging smoke CI [50856650237](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50856650237) PASS. Merged commit `3dfac814663f366495b2da709f2bfa3078c26246`; diff restricted to staging snapshot and staging-specific test.
-- Live browser verified title and banner R0.1-rc.2, return-to-production link, canonical profile labels. Hosted stage ready for owner UAT. Production root unchanged by this deployment.
-- Remaining production gates: owner approval of metric definitions, full independent module fee/cost/recognition and overlap reconciliation, verified benchmark provenance, additional edge-case/browser/accessibility tests, explicit owner acceptance. No actual outcome claims, aggregate or business exports approved.
-
-## R0.1-rc.3 source candidate
-**Current hosted staging:** rc.2; owner UAT recorded in UAT_R0.1-rc.2.md. **Production:** unchanged, not approved for financial decision use. rc.3 source changes and 17 local model/source checks pass; browser CI and staging promotion pending. The model's population, recognition, net fee and overlap reconciliation remain open. Owner acceptance required; no release based on labels alone.
+## History
+- rc.1: [owner UAT](UAT_R0.1-rc.1.md). Staging environment accepted only, finance model blocked. Source CI 50847051841, stage PR #3.
+- rc.2: [owner UAT](UAT_R0.1-rc.2.md). Fixed ticket, reference labels, deterministic roundtrip and copy; remaining defects and scope mismatch. Source CI 50856378643; stage PR #4 / CI 50856650237. Production untouched.
+- rc.3: target display, shared lifetime, month-end cohort retention, credential-lifecycle family, CoP sizing withheld; no financial aggregation, UAT exports stage-only. Definition and population/recognition decisions remain open. 
