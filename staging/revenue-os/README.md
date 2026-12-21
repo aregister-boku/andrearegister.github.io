@@ -2,7 +2,7 @@
 
 **Testing URL:** https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/
 
-**Release:** R0.1-rc.6. Source commit `61dcb66f6022aaf6680ef01e4e55c3f20c33d2dd`; source CI [50911243342](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50911243342) passed. See release.json for source lineage. This is an isolated *path and storage namespace* on the existing GitHub Pages site, not a private or separately authenticated domain. Do not enter merchant/client data. Search indexing is discouraged by noindex metadata, not prevented by access control.
+**Release:** R0.1-rc.6. Source commit `eb1a52b40addb2c75502a03d9c82b6316f81cd9d`; source CI [50911902122](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50911902122) passed. See release.json for source lineage. This is an isolated *path and storage namespace* on the existing GitHub Pages site, not a private or separately authenticated domain. Do not enter merchant/client data. Search indexing is discouraged by noindex metadata, not prevented by access control.
 
 ## Promotion process
 1. Continue implementing financial requirements in staging/revenue-os-integrity (draft PR #2).
