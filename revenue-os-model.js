@@ -33,7 +33,7 @@
   function billingScope({attempts,price,current,recovery,processed,revenue}) {
     const b=collectionBridge({attempts,price,current,target:current,recovery});
     within(processed,0,Number.MAX_SAFE_INTEGER,'processed');
-    within(revenue,0,Number.MAX_SAFE_INTEGER,'revenue');
+    if(revenue!==null) within(revenue,0,Number.MAX_SAFE_INTEGER,'revenue');
     const modeledCollected=b.baseline*12;
     return {billed:b.billings*12,firstCollected:b.billings*current*12,modeledCollected,processed,revenue,
       recovered:(b.baseline-b.billings*current)*12,uncollected:(b.billings-b.baseline)*12,
@@ -55,6 +55,41 @@
       periods.push({month:m,startRetention,endRetention,grossBillingsPerSubscriber:price*startRetention});
     }
     return {churn,grossValue,billedMonths,uncappedExpectedMonths:churn>0?1/churn:null,periods};
+  }
+  // Fixed-price subscription illustration: one successful collection per unique bill.
+  // All rates are fractions, money in USD, attempts are expected monthly counts.
+  function paymentFeeBridge({attempts,price,current,target,recovery,avgRetries,feeRate,fixedFee,failedFeeMultiplier,variableCost}) {
+    const gross=collectionBridge({attempts,price,current,target,recovery});
+    within(avgRetries,0,100,'average retries per initial failure');
+    within(feeRate,0,1,'success fee rate');
+    within(fixedFee,0,100,'fixed success fee');
+    within(failedFeeMultiplier,0,1,'failed fee multiplier');
+    within(variableCost,0,Number.MAX_SAFE_INTEGER,'variable cost per collected bill');
+    if(avgRetries<recovery) throw new RangeError('retry attempts cannot be fewer than recovered bills');
+    const successFeePerBill=price*feeRate+fixedFee;
+    // Expected retry attempts are defined over ALL initial failures, including those never retried.
+    function state(rate) {
+      const initialSuccess=attempts*rate,initialFailed=attempts-initialSuccess;
+      const retrySuccess=initialFailed*recovery,retryAttempts=initialFailed*avgRetries;
+      const retryFailed=retryAttempts-retrySuccess,success=initialSuccess+retrySuccess;
+      const failedAttempts=initialFailed+retryFailed;
+      const collected=success*price;
+      const successFees=success*successFeePerBill,failedFees=failedAttempts*successFeePerBill*failedFeeMultiplier;
+      const totalFees=successFees+failedFees,netCash=collected-totalFees;
+      const variableCosts=success*variableCost;
+      return {initialSuccess,initialFailed,retrySuccess,retryAttempts,retryFailed,success,failedAttempts,
+        collected,successFees,failedFees,totalFees,netCash,variableCosts,contribution:netCash-variableCosts};
+    }
+    const baseline=state(current),projected=state(target);
+    const delta=Object.fromEntries(['initialSuccess','initialFailed','retrySuccess','retryAttempts','retryFailed','success','failedAttempts','collected','successFees','failedFees','totalFees','netCash','variableCosts','contribution'].map(k=>[k,projected[k]-baseline[k]]));
+    return {baseline,projected,delta,gross,successFeePerBill};
+  }
+  function canonicalSubscription({attempts,price,current,recovery,voluntary,passive,revenue=null}) {
+    const b=collectionBridge({attempts,price,current,target:current,recovery});
+    const cohort=cohortBaseline({price,voluntary,passive,months:24});
+    if(revenue!==null) within(revenue,0,Number.MAX_SAFE_INTEGER,'recognized revenue');
+    return {annualBilled:b.billings*12,annualSuccessfulVolume:b.baseline*12,atv:price,
+      annualRecognizedRevenue:revenue,cohort,scope:'single fixed-price subscription illustration'};
   }
   function flatFeeBps(rate,fixed,ticket) {
     within(rate,0,1,'rate'); within(fixed,0,Number.MAX_SAFE_INTEGER,'fixed');
@@ -126,5 +161,5 @@
       (f.dimPerf||0)*weight('auth')+(f.dimRisk||0)*weight('risk'))/Math.max(1,f.effortWeeks||1);
     return records.slice().sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id));
   }
-  return {measures, classify, collectionBridge, billingScope, cohortBaseline, flatFeeBps, candidateRegistry, reconcile, rank};
+  return {measures, classify, collectionBridge, billingScope, cohortBaseline, paymentFeeBridge, canonicalSubscription, flatFeeBps, candidateRegistry, reconcile, rank};
 });
