@@ -18,3 +18,6 @@
 | ROS-013 | P1 | Accessibility, mobile layouts, design cohesion, explanatory diagrams | Open after P0 |
 | ROS-014 | P1 | Canonical portfolio URL, cross-link, search preview, visual proof | Open; retain nested Pages URL until domain/routing decision |
 | ROS-015 | P1 | Product measurement and anonymized validation feedback | Open; no actual outcome claims without evidence |
+
+## R0.1-rc.1 UAT / rc.2 remediation
+Owner accepted staging isolation, not the financial model. See UAT_R0.1-rc.1.md. ROS-002/006: proposed initial bill definition and gross collections scope; fee and recognition bridge open. ROS-007: exact ticket and distinct references; benchmark verification open. ROS-008: net passive churn baseline and finite gross cohort value; recovery uplift withheld; cohort definition approval open. ROS-010: activation/roundtrip browser fixture, no board export, only UAT candidate CSV. ROS-011: 14 deterministic/source checks pass locally; browser CI and hosted deployment pending. No P0 closure or production approval.
