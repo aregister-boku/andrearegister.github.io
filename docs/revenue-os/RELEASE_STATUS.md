@@ -1,17 +1,16 @@
 # Revenue OS release status — single status authority
-**Current hosted staging: R0.1-rc.5.1, targeted hosted smoke PASS.** [Open staging](https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/). Ready for synthetic owner UAT; not approved for financial use.
+**Current hosted staging: R0.1-rc.6, targeted hosted smoke PASS.** [Open staging](https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/). Ready for synthetic owner UAT; not approved for financial decisions.
 **Production:** unchanged legacy prototype under validation; no financial model promotion.
-**Owner acceptance:** rc.5.1 UAT recorded; narrowed promotion blockers. rc.6 candidate pending. Production promotion blocked.
+**Owner acceptance:** rc.5.1 UAT recorded; rc.6 UAT pending. Production promotion blocked.
 
 | Gate | Current evidence |
 |---|---|
-| Local model/source tests | PASS 25/25 |
-| Source CI | PASS [50894087113](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50894087113) (source commit 28e51eceee8bf0a472f39af9773cb3549e608b08; browser regression and CSV) |
-| Staging-only PR & CI | PASS [PR #7](https://github.com/aregister-boku/andrearegister.github.io/pull/7), [50907729924](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50907729924); stage-only merge d969d39cdf3c4d4bb5e720441f6a8fda1576c998 |
-| Postmerge staging smoke | PASS [50907963722](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50907963722) |
-| Hosted smoke | rc.5 FAIL (new HTML, mismatched model functions; suspected cache). rc.5.1 PASS targeted live smoke: refreshed banner/title, pinned script `revenue-os-model.87539aec5176.js`, Payment Optimization → Decision Engine, expanded overlap fixture: 130 matches, 90 unique recovered bills, $1,260 gross, 10 residual. |
-| Deployment patch | [PR #8](https://github.com/aregister-boku/andrearegister.github.io/pull/8) merged staging-only `0a509ce2af8fdec4842d7eb47ee57fbf9ab33a29`; premerge [50908542492](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50908542492) and postmerge [50908702243](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50908702243) PASS. Immutable content-addressed model and header correction. |
-| Owner UAT | rc.5.1 feedback recorded in [UAT_R0.1-rc.5.1.md](UAT_R0.1-rc.5.1.md); rc.6 owner UAT pending |
+| Model/source tests | PASS 28/28 in final CI |
+| Source CI | PASS [50911902122](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50911902122), source commit `eb1a52b40addb2c75502a03d9c82b6316f81cd9d`; alternate navigation, fresh-session, toggle, slider, zero-residual retry, market confirmation/ACH, all anomaly details, issuer trends and export regressions. Prior source CI 50911243342 also passed. |
+| Staging-only PR & CI | PASS [PR #9](https://github.com/aregister-boku/andrearegister.github.io/pull/9), [50912129232](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50912129232); squash merge `2041c4ca17c9f423240b2d73fccd3ebaf848125f`; four-file diff restricted to staging HTML/manifest/README and stage test. Verified exact staging transform and source blob linkage; immutable model asset reused. |
+| Postmerge staging smoke | PASS [50912298520](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50912298520) |
+| Hosted smoke | PASS targeted live UI: rc.6 title and review off; opt-in 14 candidates, open optimization 14, slider to 100% 15, reset via keyboard 14 at 88%; unconfirmed US inventory 14; confirmed credit/debit with absent ACH 20 and Add ACH only; confirm ACH present 20 and Review ACH adoption only; Wells Fargo 85.1/85.1 → 0.0pp MoM and -2.1pp first-to-last; static fictional anomaly detail Not sized; no app errors observed. Initial pointer click on reset did not activate; keyboard activation succeeded. Duplicate staging warning is cosmetic follow-up. Clean reload verified. |
+| Owner UAT | OPEN [prior feedback](UAT_R0.1-rc.5.1.md) — rc.6 synthetic review pending. |
 | Actual scope, revenue recognition, cross-intervention overlaps, detailed fee stack, benchmark provenance, independent review | OPEN |
 | Production promotion | BLOCKED; draft PR #2 not merged |
 
@@ -30,4 +29,4 @@ Financial labels cannot substitute for economic reconciliation. Staging takes sy
 Code commit 28e51eceee8bf0a472f39af9773cb3549e608b08; 25 local deterministic/source checks passed. [Source CI 50894087113](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50894087113) passed; stage CI passed, but hosted smoke failed. The deployed HTML and loaded script did not match. PR #8 merged the immutable script filename and expanded deployment gate; premerge/postmerge CI and targeted live smoke passed. Full owner UAT pending. Owner UAT and full production validation remain pending.
 
 ## rc.6 remediation candidate
-Source app and independently expanded browser regressions: eb1a52b40addb2c75502a03d9c82b6316f81cd9d. Prior source CI 50911243342 passed; latest source CI 50911902122 and final staging-only PR #9 checks pending. Corrected candidate activation/navigation, market-scoped stack confirmation, US ACH mutual exclusion, anomaly sample/details, issuer MoM and profile scope labels. No new commercial financial amounts. Owner UAT and all financial promotion gates remain open.
+Source app and independently expanded browser regressions: eb1a52b40addb2c75502a03d9c82b6316f81cd9d. Source CI 50911902122, staging PR #9 premerge 50912129232 and postmerge 50912298520 passed; targeted hosted smoke passed. Owner UAT remains open. Corrected candidate activation/navigation, market-scoped stack confirmation, US ACH mutual exclusion, anomaly sample/details, issuer MoM and profile scope labels. No new commercial financial amounts. Owner UAT and all financial promotion gates remain open.
