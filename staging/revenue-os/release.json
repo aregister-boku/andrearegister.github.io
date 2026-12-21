@@ -1,14 +1,13 @@
 {
   "environment": "staging",
-  "version": "R0.1-rc.5.1",
+  "version": "R0.1-rc.6",
   "sourceBranch": "staging/revenue-os-integrity",
-  "sourceCommit": "28e51eceee8bf0a472f39af9773cb3549e608b08",
-  "sourceHtmlBlob": "8818c1f81cbb70de0646d8d2e54240a65a160e14",
+  "sourceCommit": "eb1a52b40addb2c75502a03d9c82b6316f81cd9d",
+  "sourceHtmlBlob": "4e519c12bb61779c3401cc0946f5ca731ded9b33",
   "modelBlob": "87539aec517626617b7b294c07213382a1813f46",
-  "sourceCiRun": "50894087113",
+  "sourceCiRun": "50911902122",
   "productionApproved": false,
   "storageNamespace": "pros_staging_tracking",
   "dataPolicy": "Synthetic test data only; public unauthenticated preview",
-  "modelScript": "revenue-os-model.87539aec5176.js",
-  "deploymentPatch": "Immutable model asset path prevents mixed-build caching; remaining decision-engine header claim corrected."
+  "modelScript": "revenue-os-model.87539aec5176.js"
 }
