@@ -21,3 +21,6 @@
 
 ## R0.1-rc.1 UAT / rc.2 remediation
 Owner accepted staging isolation, not the financial model. See UAT_R0.1-rc.1.md. ROS-002/006: proposed initial bill definition and gross collections scope; fee and recognition bridge open. ROS-007: exact ticket and distinct references; benchmark verification open. ROS-008: net passive churn baseline and finite gross cohort value; recovery uplift withheld; cohort definition approval open. ROS-010: activation/roundtrip browser fixture, no board export, only UAT candidate CSV. ROS-011: 14 deterministic/source checks pass locally; browser CI and hosted deployment pending. No P0 closure or production approval.
+
+## R0.1-rc.2 UAT / rc.3 candidate
+See UAT_R0.1-rc.2.md. ROS-002/006: explicit $5.8752M volume gap and accounting scope; target display and read-only profile lifetime; reconciled population/fee/recognition open. ROS-003/007/010: credential lifecycle family and cost opportunity claims withheld; overlap proof for other economic populations and verified source/contract inputs open. ROS-008: month-end retention convention, finite gross value vs uncapped lifetime; actual cohort population and horizon approval open. ROS-011: 17 deterministic/source tests pass locally; CI/browser and hosted UAT pending. No P0 financial release gate closed.
