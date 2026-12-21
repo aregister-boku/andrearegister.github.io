@@ -1,6 +1,6 @@
 # Revenue OS release status — single status authority
-**Production:** legacy prototype with containment warning; underlying financial model not validated. Main unchanged by R0.1 candidate.
-**Candidate:** R0.1, branch staging/revenue-os-integrity; NOT approved for production. Branch is source staging, not a deployed preview.
+**Production:** legacy prototype with containment warning; underlying financial model not validated. Production root files unchanged by the R0.1 staging deployment.
+**Hosted staging:** [R0.1-rc.1](https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/), source candidate `f60ab130514e501ef0ea6179a708489e93f28058` from branch `staging/revenue-os-integrity`, NOT approved for production. Staging-only PR #3 merged `1b31ae915868e7c4d4359aee8c6e5c3baa06935e`; root production HTML blobs verified unchanged. Public unauthenticated Pages path with noindex, stage-only storage and STAGING CSV prefix; synthetic data only.
 **Acceptance:** owner review pending (Andrea Register).
 
 | Gate | Status / evidence |
@@ -8,13 +8,14 @@
 | Local deterministic model tests | PASS 8/8 locally and GitHub Actions PR run 50846667871 |
 | Local source checks | PASS 3/3 locally and GitHub Actions PR run 50846667871 |
 | App smoke / browser and export | PASS GitHub Actions PR run [50846667871](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50846667871) at source head e2bd4474e4e13df200ff6ecb235093b4c3748660: initial state, multi-market/reselection, profile defaults, strategy invariance, aggregate withholding, CSV and console errors. Local Chromium unavailable; initial CI run failed installing dependencies on Ubuntu 26.04, resolved by pinning 24.04. |
+| Hosted staging snapshot, storage isolation and Pages deployment | PASS [premerge staging smoke](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50848083997), [Pages deployment](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50848289572). Live browser displayed R0.1-rc.1; Brazil + Germany yielded five candidate actions / two must-have gaps, all unsized, no combined financial impact. Reloaded to initial state for owner testing. |
 | All module formula checks / benchmark source validation | OPEN |
 | Real scenario reconciliation / independent finance review | OPEN |
 | Mobile, accessibility and staging user acceptance | OPEN |
 | Production release and live Pages check | NOT PROMOTED |
 
 ## Rollback
-R0.1 is isolated from main. Close/revise the draft PR if checks fail; if later merged, revert the release commit and verify hosting. Never replace prior source without review. No schema migration or merchant data needed.
+R0.1 development remains isolated in draft PR #2. Main hosts only the staging snapshot in staging/revenue-os/. Roll back staging via a staging-only PR restoring the prior snapshot/manifest; do not modify root production pages. Never replace prior source without review. No schema migration or merchant data needed.
 
 ## Next
-Keep CI green; build canonical profile schema and fixture for Brazil/Germany plus first-attempt/after-retry gross/net bridge; obtain owner approval of definitions before enabling reconciled totals. Only then restore financial decision and capacity views.
+Owner UAT on hosted R0.1-rc.1; fix remaining draft labels (e.g. payment method heading says ranked by revenue impact despite unsized candidates, decision panel says execution-ready configurations despite candidate status). Keep CI green; build canonical profile schema and fixture for Brazil/Germany plus first-attempt/after-retry gross/net bridge; obtain owner approval of definitions before enabling reconciled totals. Only then restore financial decision and capacity views.
