@@ -1,0 +1,26 @@
+name: Revenue OS hosted staging snapshot
+on:
+  pull_request:
+    paths: ['staging/revenue-os/**', 'tests/revenue-os-staging.cjs', '.github/workflows/revenue-os-staging-pages.yml']
+  push:
+    branches: [main]
+    paths: ['staging/revenue-os/**', 'tests/revenue-os-staging.cjs', '.github/workflows/revenue-os-staging-pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshot-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned browser tooling
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Test staging snapshot and isolated storage
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/revenue-os-stage.log 2>&1 &
+          STAGING_TEST_URL=http://127.0.0.1:8765/staging/revenue-os/ node tests/revenue-os-staging.cjs
