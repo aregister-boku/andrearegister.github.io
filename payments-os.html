@@ -626,6 +626,8 @@ body.tab-de .de-strip { display: flex; }
   </span>
 </nav>
 
+<aside role="note" style="padding:.85rem 1.25rem;background:var(--bg2);border-bottom:2px solid var(--acc);color:var(--ink);font-size:.85rem;line-height:1.55"><strong>Prototype — financial model under validation.</strong> Manual or synthetic inputs only. Individual estimates may overlap and mix financial measures; combined results, staffing plans and exports are not validated for business decisions.</aside>
+
 <!-- TAB NAVIGATION -->
 <div class="os-tabs-wrapper" id="os-tabs-wrapper">
 <div class="os-tabs" id="os-tabs">
@@ -752,7 +754,7 @@ body.tab-de .de-strip { display: flex; }
 </div>
 
 <!-- LAYERS -->
-<div style="background:var(--bg2);padding:.85rem 3rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;scroll-margin-top:120px"><div style="display:flex;flex-direction:column;gap:.2rem;overflow:hidden"><span style="font-family:var(--mon);font-size:.62rem;color:var(--i2)">Open any layer &rarr; enter your numbers &rarr; findings feed the Revenue Action Engine automatically</span><span style="font-family:var(--mon);font-size:.58rem;color:var(--i3)">Continuously optimizes revenue using live payment data.</span></div><button onclick="switchTab('de')" style="font-family:var(--mon);font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;padding:.4rem 1rem;background:var(--ink);border:none;color:#fff;cursor:pointer;flex-shrink:0;margin-left:1rem">View engine &rarr;</button></div>
+<div style="background:var(--bg2);padding:.85rem 3rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;scroll-margin-top:120px"><div style="display:flex;flex-direction:column;gap:.2rem;overflow:hidden"><span style="font-family:var(--mon);font-size:.62rem;color:var(--i2)">Open any layer &rarr; enter your numbers &rarr; findings feed the Revenue Action Engine automatically</span><span style="font-family:var(--mon);font-size:.58rem;color:var(--i3)">Models potential opportunities from manually entered or illustrative payment data.</span></div><button onclick="switchTab('de')" style="font-family:var(--mon);font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;padding:.4rem 1rem;background:var(--ink);border:none;color:#fff;cursor:pointer;flex-shrink:0;margin-left:1rem">View engine &rarr;</button></div>
 <div class="layers">
 
   <!-- LAYER 00: BUSINESS PROFILE -->
@@ -1007,7 +1009,7 @@ body.tab-de .de-strip { display: flex; }
         </div>
         <div style="border-top:1px solid var(--bd);padding-top:.75rem">
           <div style="font-family:var(--mon);font-size:.44rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.4rem">vs alternative uses of capital</div>
-          <div style="font-family:var(--mon);font-size:.5rem;color:var(--i2);line-height:1.7">Head of Payments hire: $250K/year · Agency: $150K/year<br><strong style="color:var(--ink)">System ROI: 2.9x vs alternatives</strong></div>
+          <div style="font-family:var(--mon);font-size:.5rem;color:var(--i2);line-height:1.7">Head of Payments hire: $250K/year · Agency: $150K/year<br><strong style="color:var(--ink)">Comparative ROI: not validated</strong></div>
         </div>
       </div>
 
@@ -1312,10 +1314,10 @@ function renderDE() {
   // \u2500\u2500 UPDATE STRIP \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   document.getElementById('de-count').textContent = count > 0 ? count + ' decision' + (count!==1?'s':'') : '\u2014';
   var _deTitle = document.getElementById('de-title');
-  if(_deTitle) _deTitle.textContent = count > 0 ? '$' + fmt(total) + '/yr in recoverable revenue identified' : 'Waiting for decisions';
+  if(_deTitle) _deTitle.textContent = count > 0 ? count + ' candidate actions identified' : 'Waiting for decisions';
   var _deSub = document.getElementById('de-sub');
   if(_deSub && count > 0) _deSub.textContent = count + ' high-impact action' + (count!==1?'s':'') + ' recommended \u00B7 ranked by ROI against your strategy';
-  document.getElementById('de-total').textContent = count > 0 ? '$' + fmt(total) + '/yr' : '\u2014';
+  document.getElementById('de-total').textContent = count > 0 ? 'Not validated' : '\u2014';
 
   var badge = document.getElementById('de-badge');
   var tabSub = document.getElementById('de-tab-sub');
@@ -1330,7 +1332,7 @@ function renderDE() {
       var _pct = OS.profile.revenue > 0 ? Math.round(total / (OS.profile.revenue * 1e6) * 1000) / 10 : 0;
       var _topModule = findings[0] ? findings[0].module : '';
       var _constraint = findings[0] ? findings[0].title.split(' ').slice(0,4).join(' ') : 'payment optimization';
-      if(_vHead) _vHead.textContent = '$' + fmt(total) + '/yr in recoverable revenue identified' + (_pct > 0 ? ' \u2014 ' + _pct + '% of annual revenue at risk' : '');
+      if(_vHead) _vHead.textContent = count + ' candidate actions identified — combined financial impact not validated';
       if(_vSub) _vSub.textContent = 'Primary constraint: ' + _constraint + ' \u00B7 Focus: ' + (_topModule || 'run modules to generate verdict');
     } else {
       _verdict.style.display = 'none';
@@ -1349,7 +1351,7 @@ function renderDE() {
   if(_pcEl && window.PERSONAS && PERSONAS[OS.persona]) {
     var _aap=PERSONAS[OS.persona]; var _emStr=_aap.emphasis?_aap.emphasis.slice(0,2).join(' \u00B7 '):''; _pcEl.innerHTML='<span>'+_aap.label+'<\/span>'+(_emStr?' <span style="opacity:.6">\u2014 prioritising: '+_emStr+'<\/span>':'');
   }
-  if(tabSub) tabSub.textContent = count > 0 ? '$' + fmt(total) + '/yr identified \u00B7 ' + count + ' decision' + (count!==1?'s':'') : 'Results appear here after running modules';
+  if(tabSub) tabSub.textContent = count > 0 ? count + ' candidate action' + (count!==1?'s':'') + ' · estimates not additive' : 'Results appear here after running modules';
 
   if(count === 0) {
     var _bd0 = document.getElementById('sys-ctx-budget'); if(_bd0) _bd0.textContent = '\u2014';
@@ -1360,7 +1362,7 @@ function renderDE() {
   // Always update strip even if panel is hidden
   if(!deOut) {
     var _sub = document.getElementById('de-tab-sub');
-    if(_sub) _sub.textContent = count > 0 ? '$' + fmt(total) + '/yr identified' : 'Results appear here after running modules';
+    if(_sub) _sub.textContent = count > 0 ? 'Candidate actions identified' : 'Results appear here after running modules';
     return;
   }
 
@@ -1380,8 +1382,8 @@ function renderDE() {
   var highConfStr = highConf > 0 ? '$' + fmt(highConf) + '/yr' : 'Model pending';
   var highConfSub = highConf > 0 ? 'Based on deterministic data' : 'Run additional modules';
   out += '<div class="de-kpi-grid">';
-  out += kpi('$' + fmt(total) + '/yr', 'Recoverable Revenue', 'Combined across all decisions \u2014 12mo model');
-  out += kpi(highConfStr, 'Revenue at Risk', highConfSub, highConf===0);
+  out += kpi('Not validated', 'Combined financial impact', 'Overlapping estimates require reconciliation', true);
+  out += kpi(String(findings.filter(function(f){return f.confidence==='high';}).length), 'Higher-confidence actions', 'Model-assigned confidence; not independently verified');
   out += kpi(topPayback < 999 ? topPayback + 'd' : '\u2014', 'Time to Impact', 'Fastest payback to break even');
   out += kpi(topROI + 'x', 'Best ROI', 'Revenue \u00F7 effort cost');
   out += '<\/div>';
@@ -1506,7 +1508,7 @@ function renderDE() {
   out += '<\/div>';
 
   // \u2500\u2500 URGENCY LINE \u2500\u2500
-  if(total > 0) {
+  if(false) { // Withheld until combined financial impact is reconciled.
     var monthly = Math.round(total / 12);
     var weekly  = Math.round(total / 52);
     out += '<div style="background:#fef2f2;border:1px solid #fecaca;padding:.75rem 1.25rem;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem">';
@@ -2132,8 +2134,8 @@ function renderDE() {
     var _rd = document.getElementById('sys-ctx-return');
     var _nd = document.getElementById('sys-ctx-net');
     if(_bd) _bd.textContent = _budgetEst > 0 ? '$' + fmt(_budgetEst) : '\u2014';
-    if(_rd) _rd.textContent = _returnEst > 0 ? '$' + fmt(_returnEst) + '/yr' : '\u2014';
-    if(_nd) _nd.textContent = _netEst > 0 ? '+$' + fmt(_netEst) : (_netEst < 0 ? '-$' + fmt(Math.abs(_netEst)) : '\u2014');
+    if(_rd) _rd.textContent = 'Not validated';
+    if(_nd) _nd.textContent = 'Not validated';
   }
   showExportBar();
 }
@@ -6913,7 +6915,7 @@ function exportRules(type) {
     // Execution Brief \u2014 Slack/Jira-ready action plan
     rows = []; // no header row \u2014 we'll use sections
     rows.push(['EXECUTION BRIEF', 'Generated: ' + new Date().toLocaleDateString(), '', '', '', '', '', '', '', '']);
-    rows.push(['Strategy: ' + (OS.persona || 'custom'), 'Total identified: $' + fmt(OS.findings.reduce(function(s,f){return s+f.revenue;},0)), '', '', '', '', '', '', '', '']);
+    rows.push(['Strategy: ' + (OS.persona || 'custom'), 'Combined impact: not validated', '', '', '', '', '', '', '', '']);
     rows.push(['', '', '', '', '', '', '', '', '', '']);
     rows.push(['PRIORITIZE NOW (Next 90 days)', '', '', '', '', '', '', '', '', '']);
     rows.push(['#', 'Action', 'Why', 'Revenue (range)', 'Effort', 'Owner', 'Dependency', 'Next Step (Monday)', 'KPI to track', 'Confidence']);
@@ -6939,6 +6941,7 @@ function exportRules(type) {
   }
   
   if(!rows.length) { alert('No data to export for this filter.'); return; }
+  rows.unshift(['PROTOTYPE — NOT VALIDATED: individual estimates may overlap; do not use for business decisions.']);
   var csv = rows.map(function(r){ return r.map(function(c){ return '"' + String(c||'').replace(/"/g,'""') + '"'; }).join(','); }).join('\n');
   var blob = new Blob([csv], {type:'text/csv'});
   var a = document.createElement('a');
