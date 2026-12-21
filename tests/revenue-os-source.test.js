@@ -22,3 +22,17 @@ test('known unsupported combined rollups and garbled share parser removed',()=>{
   assert.match(html,/Market-specific eligible checkout/);
   assert.match(html,/Do not sum standalone estimates/);
 });
+test('candidate activation is an explicit input, not navigation history',()=>{
+  assert.doesNotMatch(html,/OS\.touched/);
+  assert.match(html,/id="bp-review-candidates" type="checkbox"/);
+  assert.match(html,/function rebuildCandidateLedger\(\)/);
+  const nav=html.slice(html.indexOf('function toggleLayer'),html.indexOf('function initLayer'));
+  assert.doesNotMatch(nav,/initLayer\(|addFinding\(|rebuildCandidateLedger\(/);
+  assert.match(html,/id="pmp-stack-confirm"/);
+});
+test('anomaly examples do not contain actual issuer claims, dollars or live timestamps',()=>{
+  const fixture=html.slice(html.indexOf('var anomalies='),html.indexOf('var selected=null;'));
+  assert.doesNotMatch(fixture,/\$|€|revRisk|Boku|Wells Fargo|Itaú|ago|immediately/i);
+  assert.equal((fixture.match(/"Financial impact"/g)||[]).length,10);
+  assert.match(html,/Static synthetic fixture · no live updates/);
+});
