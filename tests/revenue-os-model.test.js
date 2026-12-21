@@ -59,3 +59,31 @@ test('flat fees use exact ticket; 2.9% + $0.30 at $14 is 504.2857bps',()=>{
  assert.equal(m.flatFeeBps(.029,.3,10),590);
  assert.throws(()=>m.flatFeeBps(.029,.3,0));
 });
+test('rc2 UAT billing scope difference is explicit; a matching number is not approval',()=>{
+ const b=m.billingScope({attempts:1200000,price:14,current:.88,recovery:.35,processed:180e6,revenue:50e6});
+ for (const [k,v] of Object.entries({billed:201600000,firstCollected:177408000,recovered:8467200,uncollected:15724800,modeledCollected:185875200,volumeDifference:5875200})) assert.ok(Math.abs(b[k]-v)<1e-6,k);
+ assert.ok(Math.abs(b.billed-b.modeledCollected-b.uncollected)<1e-6);
+ const matched=m.billingScope({attempts:1200000,price:14,current:.88,recovery:.35,processed:185875200,revenue:50e6});
+ assert.ok(Math.abs(matched.volumeDifference)<1e-6);assert.equal(matched.revenue,50000000);
+});
+test('cohort bills at month start, retention at month end, no off-by-one',()=>{
+ const r=m.cohortBaseline({price:14,voluntary:.042,passive:.065,months:24});
+ assert.equal(r.periods[0].startRetention,1);
+ assert.equal((r.periods[0].endRetention*100).toFixed(1),'89.3');
+ assert.equal((r.periods[11].endRetention*100).toFixed(1),'25.7');
+ assert.equal((r.periods[11].startRetention*100).toFixed(1),'28.8');
+ assert.equal(r.billedMonths.toFixed(2),'8.73');
+ assert.equal(r.uncappedExpectedMonths.toFixed(2),'9.35');
+ assert.ok(Math.abs(r.grossValue-r.billedMonths*14)<1e-6);
+ assert.equal(m.cohortBaseline({price:14,voluntary:0,passive:0,months:24}).uncappedExpectedMonths,null);
+});
+test('tokenization family collapses duplicate diagnostic sources without summing money',()=>{
+ const a={...entry('retry-account-updater'),family:'credential-lifecycle',layer:2,module:'Billthrough',revenue:1000,effortWeeks:3};
+ const b={...entry('cop-tokenization'),family:'credential-lifecycle',layer:4,module:'Cost of Payments',revenue:2000,effortWeeks:2};
+ const x=m.candidateRegistry([a,b]);assert.equal(x.length,1);
+ assert.equal(x[0].revenue,0);assert.equal(x[0].amountCents,null);
+ assert.deepEqual(x[0].sourceIds,['cop-tokenization','retry-account-updater']);
+ assert.deepEqual(x,m.candidateRegistry([b,a]));
+ assert.throws(()=>m.reconcile([a,b]),/Overlapping intervention family/);
+ assert.deepEqual(m.reconcile(x).buckets,[]);
+});
