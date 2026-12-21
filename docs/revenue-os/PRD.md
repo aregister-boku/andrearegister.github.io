@@ -1,5 +1,5 @@
 # Payments Revenue OS — Product requirements
-**Revision:** R0.1-rc.3 draft | **Date:** 2026-12-21 | **Product owner:** Andrea Register (review pending)
+**Revision:** R0.1-rc.4 draft | **Date:** 2026-12-21 | **Product owner:** Andrea Register (review pending)
 **Status:** Staging candidate; not validated for financial decisions or production promotion.
 
 ## Purpose
@@ -38,3 +38,9 @@ See UAT_R0.1-rc.1.md for owner acceptance and open blockers. All metric definiti
 
 ## R0.1-rc.3 requirements
 See UAT_R0.1-rc.2.md. Require documented payment population, recognition and fees before financial sizing. Retention card/table/chart use end-of-month survival; gross billing at start-month. Profile lifetime is a separate assumption reflected consistently across modules. Cost reference gaps remain bps comparisons only and all Layer4 interventions unsized. Explicit shared intervention families group source diagnostics, carry provenance, count once and cannot aggregate independently. Business exports disabled; UAT CSV staging only. Owner acceptance and other economic overlap validation remain required.
+
+## RC4 synthetic scope and cash bridge
+- Default canonical scenario: one fixed-price bill per event; successful volume = initial bills × ticket × [initial collection rate + residual failure rate × retry recovery] × 12. Baseline 1.2M monthly bills, $14, 88% first attempt, 35% recovery. $185.8752M synthetic annual collections. No merchant accounting claim; recognized revenue optional, separate and blank by default. Reported mode retains $180M / $50M / 15 months with disclosed unreconciled gap; net cash not sized.
+- Retry attempts averaged across all initial failed bills including zero; recovered bills are unique, at most one successful collection per bill. Success fee = rate × ticket + fixed; failed fee = success fee × explicit multiplier. Projected minus baseline fees (negative allowed). Cash change = incremental gross minus incremental payment fees; illustrative contribution = cash change minus incremental other variable cost. Not recognized revenue/EBITDA; no annual/lifetime addition. No candidate sizes approved.
+- Churn uses mutually exclusive voluntary and net passive loss; canonical expected lifetime = reciprocal total monthly churn (unbounded if zero). Finite gross cohort billings separate. Detailed CoP fee stack is a distinct illustrative fee scenario; not combined with canonical bridge. Independent reported-data and cohort reconciliation gates remain open.
+- Fixture: 1,000 bills × $10, 80%→90%, 50% recovery, two retries per initial failure, 2% + $0.30, half-rate failure fees, $3 other variable cost: $500 gross delta, −$37.50 fee delta, $537.50 after fees, $387.50 illustrative contribution. Default 88%→92%: $436,800 gross, $22,027.20 fee delta, $414,772.80 after fees, $283,732.80 contribution per month. Annualization assumes constant monthly model, not forecast.
