@@ -640,7 +640,7 @@ body.tab-de .de-strip { display: flex; }
       <span class="os-tab-label">Revenue Action Planning Engine</span>
       <span id="de-badge" style="display:none;font-family:var(--mon);font-size:.5rem;padding:.1rem .4rem;background:#4ade80;color:#0a1a0a;font-weight:700;margin-left:.5rem"></span>
     </div>
-    <span class="os-tab-sub" id="de-tab-sub">Results appear here after running modules</span>
+    <span class="os-tab-sub" id="de-tab-sub">Enable candidate review in Business Profile</span>
   </button>
 </div>
 
@@ -672,7 +672,7 @@ body.tab-de .de-strip { display: flex; }
     <span style="font-family:var(--mon);font-size:.46rem;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.25);flex-shrink:0">|</span>
 <span id="de-strategy-label" style="font-family:var(--mon);font-size:.48rem;color:rgba(255,255,255,.7)">—</span>
     <div class="de-findings" id="de-chips" style="flex:1;overflow:hidden;min-width:0">
-      <span style="font-family:var(--mon);font-size:.5rem;color:rgba(255,255,255,.2)">Run a module to generate your decision plan</span>
+      <span style="font-family:var(--mon);font-size:.5rem;color:rgba(255,255,255,.2)">Candidate review uses current scenario inputs</span>
     </div>
   </div>
 
@@ -696,7 +696,7 @@ body.tab-de .de-strip { display: flex; }
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem">
         <div>
           <div style="font-family:var(--mon);font-size:.48rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:.3rem">Revenue Decisioning Engine</div>
-          <div style="font-family:var(--mon);font-size:.44rem;color:rgba(255,255,255,.35);margin-top:.15rem">Execution-ready configurations</div>
+          <div style="font-family:var(--mon);font-size:.44rem;color:rgba(255,255,255,.35);margin-top:.15rem">Unapproved candidate diagnostics</div>
           <div style="font-family:var(--ser);font-size:1.5rem;color:#f2efea;line-height:1.1;margin-bottom:.4rem">Diagnose &nbsp;&#8594;&nbsp; Decide &nbsp;&#8594;&nbsp; Configure &nbsp;&#8594;&nbsp; Deploy &nbsp;&#8594;&nbsp; Learn</div>
           <div style="font-family:var(--mon);font-size:.5rem;color:rgba(255,255,255,.4);margin-bottom:.5rem">Coverage: Payments &middot; Recovery &middot; Revenue &middot; Cost</div>
           <div class="de-panel-title" id="de-title" style="font-family:var(--ser);font-size:1.4rem;color:#f2efea;line-height:1.1;margin-bottom:.25rem">Waiting for decisions</div>
@@ -732,7 +732,7 @@ body.tab-de .de-strip { display: flex; }
       <div id="de-output">
       <div style="padding:4rem 3rem;text-align:center">
         <p style="font-family:var(--mon);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.2);margin-bottom:.75rem">No findings yet</p>
-        <p style="font-size:.88rem;color:rgba(255,255,255,.45);line-height:1.7;max-width:40ch;margin:0 auto 1.75rem">Open a layer in Analysis Modules, enter your numbers, and your ranked action plan appears here.</p>
+        <p style="font-size:.88rem;color:rgba(255,255,255,.45);line-height:1.7;max-width:40ch;margin:0 auto 1.75rem">Enable candidate review in Business Profile to see unsized diagnostics.</p>
         <button onclick="switchTab('modules')" style="font-family:var(--mon);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;padding:.65rem 1.75rem;background:var(--accent);color:#fff;border:none;cursor:pointer">Go to Analysis Modules &rarr;</button>
       </div>
     </div>
@@ -754,7 +754,7 @@ body.tab-de .de-strip { display: flex; }
 </div>
 
 <!-- LAYERS -->
-<div style="background:var(--bg2);padding:.85rem 3rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;scroll-margin-top:120px"><div style="display:flex;flex-direction:column;gap:.2rem;overflow:hidden"><span style="font-family:var(--mon);font-size:.62rem;color:var(--i2)">Open any layer &rarr; enter your numbers &rarr; findings feed the Revenue Action Engine automatically</span><span style="font-family:var(--mon);font-size:.58rem;color:var(--i3)">Models potential opportunities from manually entered or illustrative payment data.</span></div><button onclick="switchTab('de')" style="font-family:var(--mon);font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;padding:.4rem 1rem;background:var(--ink);border:none;color:#fff;cursor:pointer;flex-shrink:0;margin-left:1rem">View engine &rarr;</button></div>
+<div style="background:var(--bg2);padding:.85rem 3rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;scroll-margin-top:120px"><div style="display:flex;flex-direction:column;gap:.2rem;overflow:hidden"><span style="font-family:var(--mon);font-size:.62rem;color:var(--i2)">Review analysis layers &rarr; enter your numbers &rarr; findings feed the Revenue Action Engine automatically</span><span style="font-family:var(--mon);font-size:.58rem;color:var(--i3)">Models potential opportunities from manually entered or illustrative payment data.</span></div><button onclick="switchTab('de')" style="font-family:var(--mon);font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;padding:.4rem 1rem;background:var(--ink);border:none;color:#fff;cursor:pointer;flex-shrink:0;margin-left:1rem">View engine &rarr;</button></div>
 <div class="layers">
 
   <!-- LAYER 00: BUSINESS PROFILE -->
@@ -764,7 +764,7 @@ body.tab-de .de-strip { display: flex; }
       <div class="layer-meta">
         <div class="layer-tag" style="color:#888">Setup · Enter once, used everywhere</div>
         <div class="layer-title">Business Profile</div>
-        <div class="layer-desc">Your numbers cascade as defaults into every module below.</div>
+        <div class="layer-desc">Shared subscription and cost inputs cascade to Billthrough, Cohort and CoP. Planner, Acquisition, Issuer and Anomaly have separate scopes.</div>
       </div>
       <div class="layer-chevron">▾</div>
     </div>
@@ -1057,7 +1057,7 @@ body.tab-de .de-strip { display: flex; }
 // \u2500\u2500 GLOBAL STATE \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 var OS = {
   findings: [],
-  touched: {},
+  rebuildingCandidates: false,
   _initializing: false,
   objective: {
     // Optimization weights \u2014 sum to 100
@@ -1090,44 +1090,21 @@ var layerInited = {};
 var issuers = [];
 
 function toggleLayer(n) {
-  var el = document.getElementById('layer-' + n);
-  if(!el) return;
-  el.classList.toggle('open');
-  if(el.classList.contains('open') && !layerInited[n]) {
-    layerInited[n] = true;
-    initLayer(n);
-  }
+  var el = g('layer-' + n);
+  if(el) el.classList.toggle('open');
 }
-
 function openLayer(n) {
-  var el = document.getElementById('layer-' + n);
-  el.classList.add('open');
-  if(!layerInited[n]) {
-    layerInited[n] = true;
-    initLayer(n);
-  }
-  el.scrollIntoView({behavior:'smooth', block:'start'});
+  var el=g('layer-'+n);
+  if(el){el.classList.add('open');el.scrollIntoView({behavior:'smooth',block:'start'});}
 }
-
 function initLayer(n) {
-  // Global error handler \u2014 must be before initModules
-window.addEventListener('error', function(e) {
-  if(e.message && (e.message.indexOf('innerHTML') > -1 || e.message.indexOf('textContent') > -1 || e.message.indexOf('null') > -1)) {
-    e.preventDefault(); console.warn('Module error suppressed:', e.message); return true;
-  }
-});
-OS._initializing = true;
-  try {
-    if(n === 0) { if(typeof initPMP === 'function') initPMP(); if(typeof initACQ === 'function') initACQ(); }
-    if(n === 1) { initBT(); initIS(); initAD(); }
-    if(n === 2) { initCohort(); }
-    if(n === 3) { initCoP(); }
-  } finally {
-    OS._initializing = false;
-  }
+  if(layerInited[n]) return;
+  layerInited[n]=true;
+  if(n===0){initPMP();initACQ();}
+  if(n===1){initBT();initIS();initAD();}
+  if(n===2)initCohort();
+  if(n===3)initCoP();
 }
-
-// openLayer defined above with lazy init
 
 function switchModuleTab(layer, tab) {
   // Hide all panes in this layer
@@ -1139,7 +1116,7 @@ function switchModuleTab(layer, tab) {
   var _tab  = document.getElementById('tab-'  + layer + '-' + tab);
   if(_pane) _pane.classList.add('active');
   if(_tab)  _tab.classList.add('active');
-  if(layer===0&&tab===1&&g('acq-monthly-visitors'))acqBuild();
+  // Navigation is presentation only; it never changes candidate membership.
 }
 
 function scrollToDE() {
@@ -1147,11 +1124,11 @@ function scrollToDE() {
 }
 
 // \u2500\u2500 FINDINGS ENGINE \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-function touchModule(p) { if(!OS._initializing) OS.touched[p] = true; }
+function candidateReviewEnabled(){return !!(g('bp-review-candidates')&&g('bp-review-candidates').checked);}
 
 
 function addFinding(id, layerNum, moduleName, title, revenueDollars, effort, meta) {
-  var prefix = id.split('-')[0];  // prefix kept for future use
+  if(!candidateReviewEnabled())return;
   OS.findings = OS.findings.filter(function(f){return f.id !== id;});
   if(Number.isFinite(revenueDollars) && (revenueDollars > 0 || moduleName === "Payment Method Planner" || (meta && meta.unsized))) {
     var m = meta || {};
@@ -1190,8 +1167,7 @@ function addFinding(id, layerNum, moduleName, title, revenueDollars, effort, met
       output:       m.output      || ''
     });
   }
-  renderDE();
-  renderLayerPreviews();
+  if(!OS.rebuildingCandidates){renderDE();renderLayerPreviews();}
 }
 
 function guessEffortWeeks(effortStr) {
@@ -1232,10 +1208,8 @@ function guessOwner(title, layer) {
 }
 
 function clearFindings(modulePrefix) {
-  if(!OS._initializing) OS.touched[modulePrefix] = true;
   OS.findings = OS.findings.filter(function(f){return f.id.indexOf(modulePrefix) !== 0;});
-  renderDE();
-  renderLayerPreviews();
+  if(!OS.rebuildingCandidates){renderDE();renderLayerPreviews();}
 }
 
 var LAYER_NAMES = ['Revenue Capture','Payment Optimization','Revenue Intelligence','Payments Economics'];
@@ -1295,14 +1269,14 @@ function renderDE() {
   set('de-sub', 'Strategy-based review order · financial reconciliation pending');
   set('de-total', count ? 'Not validated' : '—');
   set('de-badge', count); if(g('de-badge')) g('de-badge').style.display=count?'inline-block':'none';
-  set('de-tab-sub', count ? count+' candidates · impact not additive' : 'Results appear here after running modules');
+  set('de-tab-sub', count ? count+' candidates · impact not additive' : 'Enable candidate review in Business Profile');
   set('verdict-headline', count+' candidate actions identified — combined financial impact not validated');
   set('verdict-sub','Ranked by strategic relevance and estimated effort, not ROI.');
   if(g('system-verdict')) g('system-verdict').style.display=count?'block':'none';
   set('sys-ctx-budget','Not sized'); set('sys-ctx-return','Not validated'); set('sys-ctx-net','Not validated');
   set('de-strategy-label','Strategy: '+(OS.persona||'balanced'));
   var out=g('de-output'); if(!out) return;
-  if(!count) { out.innerHTML='<p style="padding:2rem">Run an analysis module to identify candidate actions. No financial impact has been calculated.</p>'+overlapFixtureHTML(); showExportBar(); return; }
+  if(!count) { out.innerHTML='<p style="padding:2rem">No candidate actions for the current inputs, or candidate review is disabled. Enable candidate review in Business Profile. No financial impact is approved.</p>'+overlapFixtureHTML(); showExportBar(); return; }
   var html='<div class="verdict-bar"><div class="verdict-label">Financial integrity gate · staging</div><div class="verdict-main">Combined financial impact: not validated</div><div class="verdict-sub">'+registry.excluded.length+' candidates excluded from aggregation. Gross collections, processing savings, benchmarks and cohort value are different measures. No committed staffing plan, ROI or payback until inputs, overlap and effort are reviewed.</div></div>';
   html+='<p style="margin:1rem 0;font-size:.82rem">Review order: '+escapeModelText(OS.persona)+'. Strategy changes order, not the underlying financial scenario. All rows are candidates, not approved actions.</p>';
   html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.78rem"><thead><tr>'+['#','Candidate / source','Measure','Potential overlap domain','Standalone impact','Estimated effort / owner','Next step'].map(function(h){return '<th style="text-align:left;padding:.6rem;border-bottom:1px solid var(--bd)">'+h+'</th>'}).join('')+'</tr></thead><tbody>';
@@ -1613,6 +1587,10 @@ function pmpBuild() {
     if(_noMktRes) _noMktRes.innerHTML = '<p style="font-size:.82rem;color:var(--i3);padding:1rem 0">Select one or more markets above, then click Analyze Gaps.<\/p>';
     return;
   }
+  if(!pmpStackConfirmed()){
+    g('pmp-results').innerHTML='<p class="cx" id="pmp-confirmation-needed">Stack not confirmed. Mark methods already available in each selected market, then confirm the inventory (including an explicitly empty stack). Missing methods are unknown, not gaps, until you confirm.</p>';
+    return;
+  }
 
   var bm = gvs('pmp-bm','sub');
   var goal = gvs('pmp-goal','both');
@@ -1625,11 +1603,11 @@ function pmpBuild() {
 
   // Collect all methods across selected markets
   var all = [];
-  pmpSelectedMkts.forEach(function(mkt){
+  pmpSelectedMkts.slice().sort().forEach(function(mkt){
     if(!MKTS[mkt]) return;
     MKTS[mkt].methods.forEach(function(m){
       var subOk = bm === 'ecom' || bm === 'both' || m.recSub;
-      var alreadyHave = pmpCurrentMethods.has(m.name);
+      var alreadyHave = pmpHaveMethods.has(mkt+'|'+m.name);
       var tag = m.tag;
       // Downgrade if org not ready for must-haves with legal/compliance requirements
       if(orgScore < 1.5 && m.tag === 'must' && m.orgCost && m.orgCost.legal) tag = 'high';
@@ -1637,6 +1615,7 @@ function pmpBuild() {
       if(goal === 'recover' && m.revenueImpact === 'very-high' && !m.recSub && bm === 'sub') return;
       all.push({
         name: m.name,
+        marketKey: mkt,
         market: MKTS[mkt].name,
         region: MKTS[mkt].region,
         why: m.why,
@@ -1661,7 +1640,7 @@ function pmpBuild() {
     if(m.alreadyHave) return;
     var id='pmp-'+m.name.replace(/[^a-z0-9]/gi,'-')+'-'+m.market.replace(/[^a-z0-9]/gi,'-');
     addFinding(id,1,'Payment Method Planner','Add '+m.name+' ('+m.market+')',0,m.tag==='must'?'6-10 weeks':'medium',{
-      why:m.why, confidence:'low', dimRevenue:m.tag==='must'?3:1,
+      why:'Confirmed synthetic stack gap; evidence and eligibility not validated.', confidence:'low', dimRevenue:m.tag==='must'?3:1,
       nextStep:'Confirm eligible checkout population, incremental conversion and PSP support in '+m.market+'. Do not use published checkout share as incremental lift.'
     });
   });
@@ -1931,7 +1910,7 @@ function pmpBuild() {
 function acqGetMethods() {
   if(pmpSelectedMkts && pmpSelectedMkts.length > 0) {
     var seen = new Set(), result = [];
-    pmpSelectedMkts.forEach(function(mkt){
+    pmpSelectedMkts.slice().sort().forEach(function(mkt){
       if(!MKTS[mkt]) return;
       MKTS[mkt].methods.forEach(function(m){
         if(!seen.has(m.name)) {
@@ -2071,7 +2050,7 @@ function acqBuild(){
 
 
 var pmpSelectedMkts = [];
-var pmpHaveMethods = new Set();
+var pmpHaveMethods = new Set(); // market|method, never a global availability claim
 var pmpCurrentMethods = new Set();
 var PMP_REGIONS = [
   {label:'North America & Oceania', mkts:['us','gb','ca','au']},
@@ -2157,6 +2136,7 @@ function bt_calc(){
   var requested=OS.btTargetRequested == null ? baselinePct : OS.btTargetRequested;
   var target=Math.min(100,Math.max(baselinePct,requested));
   g('bt-tgt').min=String(baselinePct);g('bt-tgt').value=String(target);
+  if(g('bt-target-intent'))g('bt-target-intent').textContent=OS.btTargetRequested==null?'Requested target: follows baseline.':'Requested target: '+requested.toFixed(1)+'%; effective target cannot be below baseline.';
   target=+g('bt-tgt').value;bt_upd('bt-tv',target.toFixed(1)+'%');
   var tgt=target/100;
   var p=OS.profile;
@@ -2228,105 +2208,26 @@ function bt_calc(){
   g('bt-insightTxt').textContent=show?'Synthetic arithmetic only; neither cash contribution nor gross collections are recognized revenue or EBITDA. No investment claim is approved.':'Gross diagnostic only; scope not reconciled. Net economics withheld.';
   if(OS._initializing)return;
   clearFindings('bt-');
-  if(grossGain>0)addFinding('bt-billthrough',2,'Billthrough Simulator','Review first-attempt collections and retry recovery',0,'high',{why:'Review the same unique bill population and residual failures; synthetic bridge is not an approved estimate.',nextStep:'Validate initial and retry outcomes and fees against settlement data.',owner:'Payments + Engineering',dimRevenue:2,dimCost:1});
+  clearFindings('retry-');
+  if(grossGain>0)addFinding('bt-billthrough',2,'Billthrough Simulator','Review first-attempt collections and retry recovery',0,'high',{unsized:true,why:'Review the same unique bill population and residual failures; synthetic bridge is not an approved estimate.',nextStep:'Validate initial and retry outcomes and fees against settlement data.',owner:'Payments + Engineering',dimRevenue:2,dimCost:1});
   bt_addRetryFindings(subs,price,cur);
 }
 
 
 function bt_addRetryFindings(subs, price, curBT) {
-  // Use BT inputs if available, otherwise fall back to OS profile
-  var _subs  = subs  > 0 ? subs  : (OS.profile.attempts || 1200000) / 12;
-  var _price = price > 0 ? price : (OS.profile.atv || 14);
-  var _bt    = curBT > 0 ? curBT : (OS.profile.bt  || 88) / 100;
-  var _failRate  = 1 - _bt;                         // ~12% failing
-  var _failedMRR = _subs * _price * _failRate;      // $ failing per month
-  var _annFailed = _failedMRR * 12;
-
-  // 1. Retry window length: 14 days vs 45 days
-  // Extending from 14 to 45 days captures 2nd and 3rd pay cycles
-  // Typical uplift: +3-6pp recovery rate on the extended window population
-  var _windowOpp = Math.round(_annFailed * 0.04); // ~4% of failed MRR recovered by extending window
-  addFinding('retry-window', 2, 'Billthrough Simulator',
-    'Extend retry window from 14 to 45 days \u2014 capture 2nd and 3rd pay cycles',
-    _windowOpp, 'low', {
-      why: 'Most failed payments are due to temporary insufficient funds. Best-in-class merchants retry for 45+ days. A 14-day window captures only the first pay cycle. Extending to 45 days captures subscribers who are paid on the 1st, 15th, or biweekly Fridays \u2014 and often recovers 20-35% of initially failed billings.',
-      nextStep: 'Configure dunning window to 45 days. Schedule retry attempts at T+1d, T+3d, T+7d, T+14d, T+21d, T+30d, T+45d. Suppress final recovery email until day 40 to avoid pre-empting recovery.',
-      owner: 'Payments + Engineering',
-      dependency: 'PSP dunning configuration or internal retry scheduler',
-      effortWeeks: 2,
-      confidence: 'high',
-      dimRevenue: 2, dimRisk: 0
-    });
-
-  // 2. Pay-period alignment
-  var _paydayOpp = Math.round(_annFailed * 0.035);
-  addFinding('retry-payday', 2, 'Billthrough Simulator',
-    'Align retry schedule to subscriber pay periods by market',
-    _paydayOpp, 'medium', {
-      why: 'Insufficient funds declines are time-sensitive: the optimal retry window is 24-72 hours after subscriber payday. US: 1st and 15th of month, Fridays for hourly workers. UK: last Friday of month. DACH: 25th-1st. SEA: varies by country. Retrying at wrong times produces needless decline fees and suppresses auth rates.',
-      nextStep: 'Build a market-aware retry calendar. Map subscriber billing zip/region to payday pattern. For card declines coded as insufficient funds, delay next attempt until T+payday+1. For generic declines, use standard schedule.',
-      owner: 'Payments + Engineering',
-      dependency: 'Subscriber location data; decline code classification',
-      effortWeeks: 4,
-      confidence: 'medium',
-      dimRevenue: 1, dimRisk: 0
-    });
-
-  // 3. Terminal decline suppression
-  var _terminalOpp = Math.round(_annFailed * 0.015); // fee savings, not revenue
-  addFinding('retry-terminal', 2, 'Billthrough Simulator',
-    'Suppress retries on terminal decline codes \u2014 stop paying fees on unrecoverable failures',
-    _terminalOpp, 'low', {
-      why: 'Approximately 30-40% of declines are terminal: fraud blocks, card reported lost/stolen, account closed, do-not-honor. Retrying these codes generates per-attempt fees ($0.10-0.50) with 0% recovery probability. Each retry also risks exceeding network retry limits (Visa/MC: 15 attempts per card/30 days) which triggers additional penalties.',
-      nextStep: 'Classify decline codes into: retryable (soft), recoverable (timing), terminal (hard). Map your PSP decline codes to these categories using Visa/MC taxonomy. Configure retry suppression for terminal codes immediately \u2014 route instead to card-update flow.',
-      owner: 'Payments',
-      dependency: 'PSP decline code mapping; retry logic configuration access',
-      effortWeeks: 2,
-      confidence: 'high',
-      dimRevenue: 0, dimCost: 2
-    });
-
-  // 4. Multi-PSP retry routing
-  var _pspRoutingOpp = Math.round(_annFailed * 0.025);
-  addFinding('retry-psp-routing', 2, 'Billthrough Simulator',
-    'Route retry attempts across multiple PSPs \u2014 different acquirers reach different issuers',
-    _pspRoutingOpp, 'medium', {
-      why: 'When PSP A declines a transaction, PSP B may approve it \u2014 because acquirer-issuer authorization rates vary by relationship, BIN routing, and network messaging format. Routing attempt 1 via PSP A and attempt 2 via PSP B captures 15-25% of declines that are acquirer-specific rather than issuer-final. This is the highest-leverage retry improvement available without changing subscriber behavior.',
-      nextStep: 'Configure secondary PSP. Route: attempt 1 \u2192 primary PSP. Attempt 2 (24h later) \u2192 secondary PSP. Attempt 3 \u2192 primary PSP. Measure recovery delta by PSP. Use BIN-level routing rules if available to pre-select the better acquirer for known BIN ranges.',
-      owner: 'Payments + Engineering',
-      dependency: 'Secondary PSP integration; routing configuration',
-      effortWeeks: 6,
-      confidence: 'medium',
-      dimRevenue: 1, dimRisk: 0
-    });
-
-  // 5. Account updater / network tokenization
-  var _updaterOpp = Math.round(_annFailed * 0.02);
-  addFinding('retry-account-updater', 2, 'Billthrough Simulator',
-    'Enable account updater and network tokenization to preempt card-expiry failures',
-    _updaterOpp, 'medium', {
-      why: 'Card expiry and reissuance cause 7-12% of subscription billing failures. Account updater services (Visa VAU, Mastercard ABU) automatically refresh expired or reissued card credentials before the billing attempt \u2014 preventing the failure entirely rather than recovering after it. Network tokens (Visa Token Service, Mastercard MDES) maintain a persistent token that auto-updates across reissuances, and also improve auth rates 2-5pp independently.',
-      nextStep: 'Enable account updater via PSP (Stripe, Adyen, Braintree all support VAU/ABU). Migrate stored card credentials to network tokens. Run updater 3-5 days before billing date to pre-refresh credentials. Measure card-expiry decline rate before and after.',
-      owner: 'Payments + Engineering',
-      dependency: 'PSP account updater feature; network tokenization support',
-      effortWeeks: 3,
-      confidence: 'high',
-      dimRevenue: 1, dimRisk: 0
-    });
-
-  // 6. Backup payment method prompt
-  var _backupOpp = Math.round(_annFailed * 0.03);
-  addFinding('retry-backup-pm', 2, 'Billthrough Simulator',
-    'Add backup payment method flow \u2014 prompt on 2nd failure, not cancellation',
-    _backupOpp, 'medium', {
-      why: 'After a second consecutive decline, a subscriber has a 60-70% probability of churning without intervention. Prompting for a backup payment method at this point \u2014 not at the point of cancellation \u2014 recovers 15-25% of at-risk subscribers. The prompt should be in-product (not email) and pre-fill the existing card to reduce friction. Adding a second payment method also provides redundancy for future billing cycles.',
-      nextStep: 'Trigger in-product backup payment method modal on 2nd consecutive decline. Pre-populate existing card data. Offer alternative: saved card, Apple/Google Pay, ACH. Track backup PM adoption rate and recovery rate separately. Set 48-72h cool-off before next retry after backup PM added.',
-      owner: 'Product + Engineering',
-      dependency: 'Frontend access; in-product notification system',
-      effortWeeks: 4,
-      confidence: 'medium',
-      dimRevenue: 2, dimRisk: 0
-    });
+  // Review hypotheses for the baseline residual failed population; not estimated gains.
+  if(!(subs>0 && price>0 && curBT<1 && OS.profile.recovery<100))return;
+  var rows=[
+    ['window','Review retry window and timing','Test permitted recovery timing on eligible residual failures.'],
+    ['payday','Review retry timing by market','Validate timing hypotheses using cohort evidence and applicable network rules.'],
+    ['terminal','Review non-retryable decline suppression','Confirm PSP/network decline taxonomy before changing retry rules.'],
+    ['psp-routing','Review routing of eligible retry attempts','Validate secondary PSP eligibility, approval outcomes and incremental fees.'],
+    ['account-updater','Review account updater and network tokenization','Validate stored credential coverage and overlap with other recovery actions.'],
+    ['backup-pm','Review backup payment method flow','Test eligible population and consented alternatives before rollout.']
+  ];
+  rows.forEach(([id,title,nextStep])=>addFinding('retry-'+id,2,'Billthrough Simulator',title,0,'medium',{
+    unsized:true,why:'Synthetic baseline has unresolved initial failures; eligibility not verified.',nextStep,owner:'Payments + Engineering',dimRevenue:2,dimCost:1
+  }));
 }
 
 function initBT() {
@@ -2400,7 +2301,7 @@ function initBT() {
 
       <div class="f">
         <div class="fl"><span>Target first-attempt collection rate<\/span><strong id="bt-tv">88%<\/strong><\/div>
-        <input type="range" id="bt-tgt" min="50" max="100" step="0.1" value="88" oninput="OS.btTargetRequested=Number(this.value);bt_calc()">
+        <input type="range" id="bt-tgt" min="50" max="100" step="0.1" value="88" oninput="OS.btTargetRequested=Number(this.value);bt_calc()"><p class="cx" id="bt-target-intent"></p><button class="btn" onclick="OS.btTargetRequested=null;bt_calc()">Reset target to baseline</button>
       <\/div>
 
       <div class="f">
@@ -2820,14 +2721,28 @@ var issuers=[
 ];
 
 var trendData={
-  chase:{auth:[87.1,87.4,87.9,88.1,88.4,88.7,88.5,88.9,89.0,89.1,89.1,89.2],retry:[38,38,39,39,40,40,40,41,41,41,41,41],fraud:[0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8],generic:[19,19,18,18,18,18,17,17,17,17,17,17],insight:'Chase has shown steady improvement over 12 months. The auth rate trend is healthy and the generic decline rate reduction from 19% to 17% suggests better issuer-side code specificity, which may be a system upgrade on Chase\'s end rather than anything the merchant controls.'},
-  wells:{auth:[87.2,87.0,86.8,86.5,86.2,86.0,85.8,85.5,85.4,85.2,85.1,85.1],retry:[38,37,37,36,36,36,35,35,35,35,35,35],fraud:[1.1,1.1,1.2,1.2,1.3,1.3,1.4,1.4,1.4,1.4,1.4,1.4],generic:[21,21,22,22,22,22,23,23,23,23,23,23],insight:'Wells Fargo is showing a 12-month degradation trend across all metrics. The fraud rate increase from 1.1% to 1.4% and the generic decline rate increase from 21% to 23% together suggest a tightening of issuer fraud rules rather than a data quality issue. This pattern warrants an issuer-level conversation through the PSP relationship.'},
-  barclays:{auth:[87.8,88.0,88.1,88.2,88.3,88.4,88.5,88.5,88.5,88.6,88.6,88.6],retry:[42,42,43,43,43,44,44,44,44,44,44,44],fraud:[0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7],generic:[16,16,15,15,15,15,15,15,15,14,14,14],insight:'Barclays is the strongest performing major UK issuer and has shown consistent improvement. The generic decline rate reduction is notable and aligns with Barclays\' investment in better decline code specificity reported in industry publications.'},
-  deutsche:{auth:[87.0,86.8,86.4,86.0,85.6,85.2,84.9,84.7,84.4,84.3,84.2,84.2],retry:[34,33,33,32,31,31,30,30,29,29,29,29],fraud:[1.2,1.2,1.3,1.3,1.4,1.4,1.5,1.5,1.6,1.6,1.6,1.6],generic:[20,20,21,21,22,22,22,23,23,23,23,23],insight:'Deutsche Bank is showing the steepest degradation of any European issuer tracked. The combination of declining auth rate, rising fraud rate, and increasing generic decline share suggests a material policy change in their subscription billing treatment, likely related to PSD2 enforcement tightening in Germany.'},
-  ntt:{auth:[91.8,91.9,92.0,92.1,92.1,92.2,92.2,92.3,92.3,92.4,92.4,92.4],retry:[50,50,51,51,51,52,52,52,52,52,52,52],fraud:[0.5,0.5,0.5,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4],generic:[9,9,9,9,9,8,8,8,8,8,8,8],insight:'NTT Docomo consistently outperforms every other carrier billing issuer globally. The auth rate trend is stable at the high end. The low and declining generic decline rate reflects NTT\'s superior code specificity compared to other operators, which enables more precise retry logic.'},
-  itau:{auth:[80.1,79.8,79.4,79.0,78.6,78.2,77.9,77.6,77.2,76.9,76.8,76.8],retry:[33,32,32,31,31,30,30,29,29,28,28,28],fraud:[1.6,1.7,1.7,1.8,1.8,1.9,1.9,2.0,2.0,2.1,2.1,2.1],generic:[24,25,25,25,26,26,26,27,27,27,27,27],insight:'Ita\u00FA Unibanco is the worst-performing major issuer across the portfolio. The 12-month decline in auth rate, retry recovery, and rising fraud block rate points to a systematic tightening of their subscription billing rules \u2014 likely in response to Brazilian regulatory guidance on recurring payments. This requires commercial escalation through the Boku-Ita\u00FA relationship.'},
-  bofA:{auth:[87.0,87.1,87.2,87.3,87.3,87.4,87.4,87.4,87.4,87.4,87.4,87.4],retry:[37,37,38,38,38,38,38,38,38,38,38,38],fraud:[1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1],generic:[20,20,20,20,19,19,19,19,19,19,19,19],insight:'Bank of America is stable with slight improvement. Auth rate has plateaued at 87.4% for the past 6 months, which may represent the ceiling without further retry logic optimization. The generic decline rate reduction from 20% to 19% is modest but directionally positive.'},
+  chase:{auth:[87.1,87.4,87.9,88.1,88.4,88.7,88.5,88.9,89.0,89.1,89.1,89.2],retry:[38,38,39,39,40,40,40,41,41,41,41,41],fraud:[0.9,0.9,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8,0.8],generic:[19,19,18,18,18,18,17,17,17,17,17,17]},
+  wells:{auth:[87.2,87.0,86.8,86.5,86.2,86.0,85.8,85.5,85.4,85.2,85.1,85.1],retry:[38,37,37,36,36,36,35,35,35,35,35,35],fraud:[1.1,1.1,1.2,1.2,1.3,1.3,1.4,1.4,1.4,1.4,1.4,1.4],generic:[21,21,22,22,22,22,23,23,23,23,23,23]},
+  barclays:{auth:[87.8,88.0,88.1,88.2,88.3,88.4,88.5,88.5,88.5,88.6,88.6,88.6],retry:[42,42,43,43,43,44,44,44,44,44,44,44],fraud:[0.8,0.8,0.8,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7,0.7],generic:[16,16,15,15,15,15,15,15,15,14,14,14]},
+  deutsche:{auth:[87.0,86.8,86.4,86.0,85.6,85.2,84.9,84.7,84.4,84.3,84.2,84.2],retry:[34,33,33,32,31,31,30,30,29,29,29,29],fraud:[1.2,1.2,1.3,1.3,1.4,1.4,1.5,1.5,1.6,1.6,1.6,1.6],generic:[20,20,21,21,22,22,22,23,23,23,23,23]},
+  ntt:{auth:[91.8,91.9,92.0,92.1,92.1,92.2,92.2,92.3,92.3,92.4,92.4,92.4],retry:[50,50,51,51,51,52,52,52,52,52,52,52],fraud:[0.5,0.5,0.5,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4],generic:[9,9,9,9,9,8,8,8,8,8,8,8]},
+  itau:{auth:[80.1,79.8,79.4,79.0,78.6,78.2,77.9,77.6,77.2,76.9,76.8,76.8],retry:[33,32,32,31,31,30,30,29,29,28,28,28],fraud:[1.6,1.7,1.7,1.8,1.8,1.9,1.9,2.0,2.0,2.1,2.1,2.1],generic:[24,25,25,25,26,26,26,27,27,27,27,27]},
+  bofA:{auth:[87.0,87.1,87.2,87.3,87.3,87.4,87.4,87.4,87.4,87.4,87.4,87.4],retry:[37,37,38,38,38,38,38,38,38,38,38,38],fraud:[1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1],generic:[20,20,20,20,19,19,19,19,19,19,19,19]},
 };
+
+function iscTrendKey(name){
+  return ({'Chase (JPMorgan)':'chase','Bank of America':'bofA','Wells Fargo':'wells','Barclays':'barclays','Deutsche Bank':'deutsche','NTT Docomo':'ntt','Itaú Unibanco':'itau'})[name]||null;
+}
+function reconcileIssuerFixture(){
+  issuers.forEach(d=>{
+    var td=trendData[iscTrendKey(d.name)];
+    if(!td){d.mom=null;return;}
+    var a=td.auth;
+    d.auth=a[a.length-1];d.retry=td.retry[td.retry.length-1];d.fraud=td.fraud[td.fraud.length-1];
+    d.mom=Number((a[a.length-1]-a[a.length-2]).toFixed(1));
+  });
+}
+function iscMom(v){return v===null?'Not supplied':(v>0?'+':'')+v.toFixed(1)+'pp';}
 
 var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -2868,7 +2783,7 @@ function isc_renderScorecard(){
       <td style="color:${d.vs>0?'#4aa86a':d.vs<-1?'#e05a4a':'#e8963a'}">${d.vs>0?'+':''}${d.vs.toFixed(1)}pp<\/td>
       <td>${d.retry}%<\/td>
       <td style="color:${d.fraud<1?'#4aa86a':d.fraud<1.5?'#e8963a':'#e05a4a'}">${d.fraud.toFixed(1)}%<\/td>
-      <td style="color:${d.mom>0.3?'#4aa86a':d.mom<-0.5?'#e05a4a':'#e8963a'}">${d.mom>0?'\u2191 +':'\u2193 '}${d.mom.toFixed(1)}pp<\/td>
+      <td style="color:${d.mom>0.3?'#4aa86a':d.mom<-0.5?'#e05a4a':'#e8963a'}">${iscMom(d.mom)}<\/td>
       <td><div style="font-family:var(--mon);font-size:.65rem;color:${isc_scoreColor(d.score)}">${d.score}<\/div><div class="score-bar"><div class="score-fill" style="width:${d.score}%;background:${isc_scoreColor(d.score)}"><\/div><\/div><\/td>
       <td>${isc_statusBadge(d.status)}<\/td>
     <\/tr>`).join('');
@@ -2884,6 +2799,7 @@ function isc_showDeep(name){
     <div class="kpi"><div class="kv cg">${d.retry}%<\/div><div class="kl">Retry Recovery<\/div><div class="kd">Of initial failures<\/div><\/div>
     <div class="kpi"><div class="kv" style="color:${d.fraud<1?'#4aa86a':d.fraud<1.5?'#e8963a':'#e05a4a'}">${d.fraud.toFixed(1)}%<\/div><div class="kl">Fraud Block Rate<\/div><div class="kd">Never retry these<\/div><\/div>`;
   var key=name.toLowerCase().includes('chase')?'chase':name.toLowerCase().includes('america')?'bofA':name.toLowerCase().includes('wells')?'wells':name.toLowerCase().includes('barclays')?'barclays':name.toLowerCase().includes('deutsche')?'deutsche':name.toLowerCase().includes('ntt')?'ntt':name.toLowerCase().includes('ita\u00FA')||name.toLowerCase().includes('ita')?'itau':null;
+  g('isc-ddTrend').textContent='No trend fixture for this issuer';
   if(key){
     var td=trendData[key]; if(!td){g('isc-ddTrend').textContent='No trend fixture for this issuer';return;}
     var max=Math.max(...td.auth);var min=Math.min(...td.auth);var range=max-min||1;
@@ -2894,10 +2810,7 @@ function isc_showDeep(name){
     <div class="hbar-wrap"><div class="hbar-head"><span>Generic / DNH<\/span><span class="hbar-val">23%<\/span><\/div><div class="hbar-track"><div class="hbar-fill" style="width:23%;background:#c87c2a"><\/div><\/div><\/div>
     <div class="hbar-wrap"><div class="hbar-head"><span>Fraud / Risk Block<\/span><span class="hbar-val">${(d.fraud*5).toFixed(0)}%<\/span><\/div><div class="hbar-track"><div class="hbar-fill" style="width:${d.fraud*5}%;background:#c0392b"><\/div><\/div><\/div>
     <div class="hbar-wrap"><div class="hbar-head"><span>Card Expired / Invalid<\/span><span class="hbar-val">12%<\/span><\/div><div class="hbar-track"><div class="hbar-fill" style="width:12%;background:#484848"><\/div><\/div><\/div>`;
-  document.getElementById('isc-ddActions').innerHTML=(d.status==='strong'?
-    '<div style="font-size:.85rem;color:var(--i2);line-height:1.65">Monitor monthly. No intervention required. Consider as benchmark for lower-performing issuers in the same market.<\/div>':
-    d.status==='watch'?'<div style="font-size:.85rem;color:var(--i2);line-height:1.65">1. Instrument generic decline codes at BIN level to identify patterns.<br>2. Review retry timing for this issuer specifically \u2014 default timing may not be optimal.<br>3. Set alert threshold for auth rate declining more than 0.5pp in a 30-day period.<\/div>':
-    '<div style="font-size:.85rem;color:var(--i2);line-height:1.65">1. Flag for immediate review \u2014 this issuer is above acceptable degradation threshold.<br>2. Escalate through PSP commercial relationship if degradation is issuer-policy-driven.<br>3. Segment this issuer\'s volume in retry logic \u2014 do not apply global retry cadence.<br>4. Brief executive team: this issuer\'s volume share means degradation has material P&amp;L impact.<\/div>');
+  document.getElementById('isc-ddActions').textContent='Illustrative review only: confirm sample completeness, denominators and observed decline categories before proposing changes. No actual issuer escalation or financial impact is supported.';
   var _dd=document.getElementById('isc-deepDive');if(_dd)_dd.classList.add('visible');
   document.getElementById('isc-deepDive').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -2923,10 +2836,10 @@ function isc_renderTrend(){
   var issuerName=_issuEl&&_issuEl.options[_issuEl.selectedIndex].text.split(' \u2014')[0];
   document.getElementById('isc-trendKpis').innerHTML=`
     <div class="kpi"><div class="kv cg">${vals[vals.length-1].toFixed(1)}%<\/div><div class="kl">Current<\/div><div class="kd">Latest month<\/div><\/div>
-    <div class="kpi"><div class="kv" style="color:${change>0?'#4aa86a':change<0?'#e05a4a':'#e8963a'}">${change>0?'+':''}${change.toFixed(1)}pp<\/div><div class="kl">12-Month Change<\/div><div class="kd">Start to current<\/div><\/div>
+    <div class="kpi"><div class="kv" style="color:${change>0?'#4aa86a':change<0?'#e05a4a':'#e8963a'}">${change>0?'+':''}${change.toFixed(1)}pp<\/div><div class="kl">First-to-last change (12 observations)<\/div><div class="kd">Start to current<\/div><\/div>
     <div class="kpi"><div class="kv cg">${max.toFixed(1)}%<\/div><div class="kl">Peak<\/div><div class="kd">12-month high<\/div><\/div>
     <div class="kpi"><div class="kv cd">${min.toFixed(1)}%<\/div><div class="kl">Trough<\/div><div class="kd">12-month low<\/div><\/div>`;
-  document.getElementById('isc-trendInsightTxt').textContent=td.insight;
+  document.getElementById('isc-trendInsightTxt').textContent='Fictional '+(labels[metric]||metric)+' series: latest '+vals[vals.length-1].toFixed(1)+'%; prior month '+vals[vals.length-2].toFixed(1)+'%; MoM '+iscMom(Number((vals[vals.length-1]-vals[vals.length-2]).toFixed(1)))+'; first-to-last change '+iscMom(Number(change.toFixed(1)))+'. No actual issuer or merchant performance implied.';
 }
 
 
@@ -2962,15 +2875,16 @@ var ISC_ISSUERS = [
   {name:'Westpac',          market:'AU',  mkt:'au', share:5.8, auth:86.1, delta:-0.3},
 ];
 function isc_buildIssuerRows() {
-  return issuers.map(r=>'<tr><td>'+r.name+'</td><td>'+r.mkt+'</td><td>Not supplied</td><td>'+r.auth+'%</td><td>'+r.vs+'pp</td><td>'+r.retry+'%</td><td>'+r.mom+'pp</td><td>'+isc_statusBadge(r.status)+'</td></tr>').join('');
+  return issuers.map(r=>'<tr><td>'+r.name+'</td><td>'+r.mkt+'</td><td>Not supplied</td><td>'+r.auth+'%</td><td>'+r.vs+'pp</td><td>'+r.retry+'%</td><td>'+iscMom(r.mom)+'</td><td>'+isc_statusBadge(r.status)+'</td></tr>').join('');
 
 }
 
 function initIS() {
   var container = document.getElementById('mod-is');
   if(!container) return;
+  reconcileIssuerFixture();
   container.innerHTML = `<p class="mod-title">Issuer Performance Scorecard<\/p>
-<p class="mod-desc">Synthetic issuer example only; not actual issuer performance, customer data or live monitoring. No merchant financial attribution.<\/p>
+<p class="mod-desc">Independent fictional issuer sample; not part of the Business Profile authorization rate. Month-over-month changes are derived only where two monthly observations are supplied; otherwise Not supplied. No actual issuer, customer or merchant performance.<\/p>
 <div class="mn">
     <button class="mt active" onclick="isc_tab('overview')" data-tab="overview">Overview<\/button>
     <button class="mt" onclick="isc_tab('scorecard')" data-tab="scorecard">Issuer Scorecard<\/button>
@@ -2983,8 +2897,8 @@ function initIS() {
     <div class="g4" style="margin-bottom:1px">
       <div class="kpi"><div class="kv cg">${issuers.length}<\/div><div class="kl">Issuers Tracked<\/div><div class="kd">Fictional sample rows<\/div><\/div>
       <div class="kpi"><div class="kv cd">${issuers.filter(x=>x.status==="investigate").length}<\/div><div class="kl">Underperforming<\/div><div class="kd">Fixture status: investigate<\/div><\/div>
-      <div class="kpi"><div class="kv cw">${issuers.filter(x=>x.mom<0).length}<\/div><div class="kl">Degrading This Month<\/div><div class="kd">vs prior 30 days<\/div><\/div>
-      <div class="kpi"><div class="kv cu">${issuers.filter(x=>x.mom>0).length}<\/div><div class="kl">Improving This Month<\/div><div class="kd">Positive fixture MoM<\/div><\/div>
+      <div class="kpi"><div class="kv cw">${issuers.filter(x=>x.mom<0).length}<\/div><div class="kl">Degrading This Month<\/div><div class="kd">Latest vs preceding sample month<\/div><\/div>
+      <div class="kpi"><div class="kv cu">${issuers.filter(x=>x.mom>0).length}<\/div><div class="kl">Improving This Month<\/div><div class="kd">Latest vs preceding sample month<\/div><\/div>
     <\/div>
     <div class="card">
       <div class="ct">Synthetic issuer authorization sample (volume not supplied)<\/div>
@@ -3041,7 +2955,7 @@ function initIS() {
       <div style="display:flex;gap:3px;align-items:flex-end;height:80px;margin-bottom:1.5rem" id="isc-ddTrend"><\/div>
       <div class="ct">Decline Reason Breakdown<\/div>
       <div id="isc-ddDeclines"><\/div>
-      <div class="ct" style="margin-top:1.5rem">Recommended Actions<\/div>
+      <div class="ct" style="margin-top:1.5rem">Illustrative triage checks (not instructions)<\/div>
       <div id="isc-ddActions"><\/div>
     <\/div>
   <\/div>
@@ -3084,26 +2998,413 @@ function initIS() {
 
 
 var anomalies=[
-  {id:1,sev:'critical',type:'auth',mkt:'BR',title:'Auth Rate Drop \u2014 Ita\u00FA Unibanco, Brazil',time:'14 min ago',meta:'Merchant A \u00B7 Brazil \u00B7 Ita\u00FA Unibanco',desc:'Authorization rate dropped 3.8pp in last 4 hours vs 7-day rolling average. Current: 73.2% vs baseline 77.0%.',revRisk:142000,
-  detail:{cause:'Issuer-side fraud rule change. Ita\u00FA Unibanco updated their recurring billing risk model on a rolling basis across their portfolio. The drop is isolated to this issuer \u2014 other BR issuers show normal auth rates. This is not a data quality issue.',metrics:[{k:'Current Auth Rate',v:'73.2%'},{k:'7-Day Baseline',v:'77.0%'},{k:'Delta',v:'-3.8pp'},{k:'Volume Affected',v:'~18,400 attempts/hr'},{k:'Rev Impact/Day',v:'~$28.4K'}],trend:[77.1,77.0,76.9,77.1,77.0,76.8,74.5,73.2],actions:['Do not retry Ita\u00FA-blocked transactions \u2014 fraud blocks will not recover','Escalate through Boku-Ita\u00FA commercial relationship immediately','Monitor other BR issuers for contagion \u2014 isolated so far','Brief merchant on expected duration: 3\u20137 days based on similar events']}},
-  {id:2,sev:'critical',type:'fraud',mkt:'US',title:'Fraud Rate Spike \u2014 Wells Fargo, US',time:'38 min ago',meta:'Multiple Merchants \u00B7 US \u00B7 Wells Fargo',desc:'Fraud block rate increased from 1.4% to 2.6% in the last 2 hours. Above 2x normal rate. Likely issuer fraud model update.',revRisk:89000,
-  detail:{cause:'Wells Fargo fraud score model appears to have updated \u2014 the spike is correlated with a single issuer across multiple merchants simultaneously. Not a merchant-specific issue. Similar pattern observed in March 2024 and resolved within 48 hours when issuer recalibrated thresholds.',metrics:[{k:'Fraud Block Rate Now',v:'2.6%'},{k:'Baseline (7d)',v:'1.4%'},{k:'Delta',v:'+1.2pp'},{k:'Merchants Affected',v:'14'},{k:'Est. Rev Impact/Day',v:'~$18K'}],trend:[1.4,1.4,1.3,1.4,1.4,1.5,2.1,2.6],actions:['Stop all retry logic for Wells Fargo fraud blocks immediately','Alert merchant ops team \u2014 this requires issuer-level escalation','Monitor Citibank and Chase \u2014 if they follow, this is a network-level event','Set 24-hour re-evaluation checkpoint']}},
-  {id:3,sev:'critical',type:'settlement',mkt:'DE',title:'Settlement Delay \u2014 Deutsche Bank SEPA, Germany',time:'1 hr 12 min ago',meta:'Merchant C \u00B7 Germany \u00B7 Deutsche Bank',desc:'SEPA settlement batch has not cleared in 6 hours. Expected clearing window is 2\u20134 hours. 847 transactions in pending state.',revRisk:38000,
-  detail:{cause:'Deutsche Bank is experiencing SEPA processing delays consistent with an internal system issue. Other German issuers are clearing normally. This is a technical issue, not a policy change. Transactions will clear once the issue resolves \u2014 no revenue is at risk of permanent loss, only timing.',metrics:[{k:'Pending Transactions',v:'847'},{k:'Pending Value',v:'\u20AC34,200'},{k:'Expected Clear Window',v:'2\u20134 hrs'},{k:'Actual Elapsed',v:'6 hrs 12 min'},{k:'Other DE Issuers',v:'Normal'}],trend:[98,98,97,98,98,70,45,20],actions:['Do not re-process \u2014 transactions are in queue, not failed','Set 2-hour alert to re-check clearing status','Notify merchant finance team \u2014 daily reconciliation will show timing difference','If not cleared within 8 hours, escalate to Deutsche Bank technical support']}},
-  {id:4,sev:'critical',type:'decline',mkt:'US',title:'Generic DNH Spike \u2014 Chase, US',time:'2 hr 4 min ago',meta:'Merchant B \u00B7 US \u00B7 Chase',desc:'Generic Do Not Honor decline rate increased from 17% to 28% of Chase failures in last 3 hours. Unusual pattern \u2014 suggests issuer model change.',revRisk:15000,
-  detail:{cause:'Chase is returning generic DNH codes at an elevated rate for a specific BIN range. This is an instrumentation signal \u2014 the actual decline reason is not accessible at this code level. The volume suggests a subscription-category-specific rule change rather than individual account issues.',metrics:[{k:'Generic DNH Rate',v:'28%'},{k:'Baseline (7d)',v:'17%'},{k:'Affected BIN Range',v:'414720-414729'},{k:'Retry Recovery Rate',v:'Degraded to 18%'},{k:'Est. Rev Impact/Day',v:'~$4.8K'}],trend:[17,17,18,17,17,20,25,28],actions:['Segment Chase retries by BIN range \u2014 affected range has lower recovery','Review with Chase acquiring team \u2014 BIN-level inquiry may reveal specific reason','Test 48-hour retry window instead of 24-hour for this BIN range','Monitor for expansion to other Chase BIN ranges']}},
-  {id:5,sev:'warning',type:'auth',mkt:'UK',title:'Auth Rate Softening \u2014 HSBC, UK',time:'3 hr ago',meta:'Multiple Merchants \u00B7 UK \u00B7 HSBC',desc:'Auth rate trending down 0.8pp over 72 hours. Still within normal range but directionally concerning given Wells Fargo pattern.',revRisk:12000,
-  detail:{cause:'HSBC showing gradual softening consistent with pre-PSD2 enforcement tightening seen in Q4 last year. Not yet at alert threshold but early indicator worth watching. Other UK issuers stable.',metrics:[{k:'Current Auth Rate',v:'86.2%'},{k:'72-hr Baseline',v:'87.0%'},{k:'Trend Direction',v:'Declining'},{k:'Rate of Change',v:'-0.27pp/day'},{k:'Threshold Alert',v:'85.5%'}],trend:[87.1,87.0,86.9,86.8,86.6,86.4,86.3,86.2],actions:['Set threshold alert at 85.5%','Monitor HSBC retry recovery rate for early signal of deeper issue','No intervention yet \u2014 watch for 3 more days']}},
-  {id:6,sev:'warning',type:'volume',mkt:'JP',title:'Volume Anomaly \u2014 Low Attempt Rate, Japan',time:'4 hr ago',meta:'Merchant D \u00B7 Japan \u00B7 All Issuers',desc:'Billing attempt volume 22% below expected for time-of-day in Japan. Could indicate upstream integration issue.',revRisk:8400,
-  detail:{cause:'Volume drop is time-of-day specific and consistent with a cron job or scheduled billing batch not firing correctly. Auth rates for attempts that did occur are normal \u2014 this is an upstream volume issue, not an issuer issue.',metrics:[{k:'Expected Volume',v:'~4,200 attempts/hr'},{k:'Actual Volume',v:'~3,280 attempts/hr'},{k:'Delta',v:'-22%'},{k:'Auth Rate (actual)',v:'92.1% \u2014 normal'},{k:'Duration',v:'4 hrs'}],trend:[100,98,99,100,99,82,78,78],actions:['Check merchant billing batch scheduler for Japan timezone','Verify API integration health \u2014 may be a timeout or auth issue upstream','If batch job missed: assess whether to re-run or defer to next cycle','Auth rates being normal suggests this is not a payments issue']}},
-  {id:7,sev:'warning',type:'decline',mkt:'SG',title:'Wallet Balance Failures \u2014 GrabPay, Singapore',time:'5 hr ago',meta:'Merchant E \u00B7 Singapore \u00B7 GrabPay',desc:'Wallet insufficient balance failures up 35% vs prior 7-day average. Consistent with post-payday spend cycle.',revRisk:6200,
-  detail:{cause:'End-of-month wallet balance depletion pattern. GrabPay users in Singapore tend to have lower wallet balances in the 5 days before pay date. This is a cyclical pattern, not an anomaly \u2014 billing scheduled mid-month performs better. Retry at 48\u201372 hours when wallets are replenished after pay.',metrics:[{k:'Balance Failure Rate',v:'28% of GrabPay'},{k:'7-day Baseline',v:'18%'},{k:'Days to Pay Date',v:'4 days'},{k:'Expected Recovery',v:'72 hrs post-retry'},{k:'Historical Pattern',v:'Repeating monthly'}],trend:[18,18,19,18,20,24,27,28],actions:['Queue retries for 72 hours out \u2014 post-payday replenishment','Send subscriber notification encouraging wallet top-up','Do not over-retry \u2014 2 attempts maximum in this window','Consider moving future billing date to 5th of month for SG GrabPay cohort']}},
-  {id:8,sev:'info',type:'auth',mkt:'JP',title:'Auth Rate Improvement \u2014 NTT Docomo, Japan',time:'6 hr ago',meta:'Multiple Merchants \u00B7 Japan \u00B7 NTT Docomo',desc:'Auth rate improved 0.6pp vs prior month running total. Likely reflects NTT\'s carrier billing system upgrade announced last quarter.',revRisk:0,
-  detail:{cause:'Positive signal. NTT Docomo completed a carrier billing system upgrade that improves code specificity and reduces generic error returns. This should improve retry targeting accuracy for this issuer going forward.',metrics:[{k:'Current Auth Rate',v:'92.4%'},{k:'Prior Month Baseline',v:'91.8%'},{k:'Delta',v:'+0.6pp'},{k:'Retry Recovery Rate',v:'52% (was 49%)'},{k:'Merchants Benefiting',v:'All JP merchants'}],trend:[91.8,91.8,91.9,92.0,92.1,92.2,92.3,92.4],actions:['Update NTT Docomo retry parameters \u2014 improved code specificity enables more precise timing','Communicate improvement to merchant teams in Japan','Use as benchmark when evaluating other carrier billing issuers']}},
-  {id:9,sev:'resolved',type:'settlement',mkt:'US',title:'Settlement Delay Resolved \u2014 Citibank, US',time:'Resolved 3 hr ago',meta:'Merchant F \u00B7 US \u00B7 Citibank',desc:'Settlement batch that was delayed 4 hours has cleared. All 1,240 transactions settled normally. No revenue impact.',revRisk:0,
-  detail:{cause:'Citibank experienced a processing delay in their ACH batch window. All transactions cleared within 7 hours of original submission. Issue was isolated to a single processing window and is not expected to recur.',metrics:[{k:'Transactions Delayed',v:'1,240'},{k:'Settlement Value',v:'$48,200'},{k:'Total Delay Duration',v:'4 hrs 12 min'},{k:'Revenue Impact',v:'None \u2014 timing only'},{k:'Status',v:'Fully resolved'}],trend:[98,98,97,95,80,60,85,98],actions:['No action required','Update incident log with resolution time','Monitor next 2 Citibank settlement windows for recurrence']}},
-  {id:10,sev:'resolved',type:'fraud',mkt:'DE',title:'False Positive Fraud Spike Resolved \u2014 Commerzbank, Germany',time:'Resolved 6 hr ago',meta:'Merchant G \u00B7 Germany \u00B7 Commerzbank',desc:'Fraud rate spike to 3.1% resolved after 2 hours. Identified as test card traffic from a QA environment hitting production.',revRisk:0,
-  detail:{cause:'QA team was running load tests using test card numbers that triggered Commerzbank\'s fraud detection. Once test traffic was isolated and blocked from production, fraud rate returned to baseline (1.3%) within 20 minutes.',metrics:[{k:'Peak Fraud Rate',v:'3.1%'},{k:'Baseline Rate',v:'1.3%'},{k:'Duration',v:'2 hrs 8 min'},{k:'Root Cause',v:'Test traffic in prod'},{k:'Revenue Impact',v:'Minimal \u2014 $1.2K'}],trend:[1.3,1.3,1.4,2.8,3.1,2.4,1.5,1.3],actions:['Separate QA and production network routing \u2014 completed','Add test card BIN range to production blocklist','Update incident runbook with QA traffic pattern signature']}},
+  {
+    "id": 1,
+    "sev": "critical",
+    "type": "auth",
+    "mkt": "BR",
+    "title": "Authorization rate drop — BR",
+    "time": "Fixture event 1",
+    "meta": "Fictional BR scenario",
+    "desc": "73.2% vs 77.0% baseline; −3.8pp.",
+    "detail": {
+      "cause": "A decline-rule change or data pipeline issue could explain the example.",
+      "metrics": [
+        {
+          "k": "Current rate",
+          "v": "73.2%"
+        },
+        {
+          "k": "Reference rate",
+          "v": "77.0%"
+        },
+        {
+          "k": "Financial impact",
+          "v": "Not sized"
+        }
+      ],
+      "trend": [
+        77.1,
+        77,
+        76.9,
+        77.1,
+        77,
+        76.8,
+        74.5,
+        73.2
+      ],
+      "actions": [
+        "Check instrumentation and denominator completeness.",
+        "If independently verified, review decline codes and eligible retries with the responsible PSP."
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "sev": "critical",
+    "type": "fraud",
+    "mkt": "US",
+    "title": "Fraud block rate spike — US",
+    "time": "Fixture event 2",
+    "meta": "Fictional US scenario",
+    "desc": "2.6% vs 1.4% baseline; +1.2pp.",
+    "detail": {
+      "cause": "A risk rule or data classification change is a hypothesis, not a finding.",
+      "metrics": [
+        {
+          "k": "Current rate",
+          "v": "2.6%"
+        },
+        {
+          "k": "Reference rate",
+          "v": "1.4%"
+        },
+        {
+          "k": "Financial impact",
+          "v": "Not sized"
+        }
+      ],
+      "trend": [
+        1.4,
+        1.4,
+        1.3,
+        1.4,
+        1.4,
+        1.5,
+        2.1,
+        2.6
+      ],
+      "actions": [
+        "Validate event type and fraud labels.",
+        "If observed in real data, consult the risk owner before changing policy."
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "sev": "critical",
+    "type": "settlement",
+    "mkt": "DE",
+    "title": "Settlement delay — DE",
+    "time": "Fixture event 3",
+    "meta": "Fictional DE scenario",
+    "desc": "847 fictional pending transactions in the example.",
+    "detail": {
+      "cause": "A delayed settlement batch is a possible explanation.",
+      "metrics": [
+        {
+          "k": "Pending events",
+          "v": "847"
+        },
+        {
+          "k": "Illustrative elapsed time",
+          "v": "6 hours"
+        },
+        {
+          "k": "Financial impact",
+          "v": "Not sized"
+        }
+      ],
+      "trend": [
+        98,
+        98,
+        97,
+        98,
+        98,
+        70,
+        45,
+        20
+      ],
+      "actions": [
+        "Reconcile settlement status and expected processing window.",
+        "Confirm idempotency and actual status before considering reprocessing."
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "sev": "critical",
+    "type": "decline",
+    "mkt": "US",
+    "title": "Generic decline spike — US",
+    "time": "Fixture event 4",
+    "meta": "Fictional US scenario",
+    "desc": "28% vs 17% of example failures.",
+    "detail": {
+      "cause": "Indeterminate generic decline codes do not identify a root cause.",
+      "metrics": [
+        {
+          "k": "Generic decline share",
+          "v": "28%"
+        },
+        {
+          "k": "Reference share",
+          "v": "17%"
+        },
+        {
+          "k": "Financial impact",
+          "v": "Not sized"
+        }
+      ],
+      "trend": [
+        17,
+        17,
+        18,
+        17,
+        17,
+        20,
+        25,
+        28
+      ],
+      "actions": [
+        "Check code mapping and denominator.",
+        "Request verified breakdown through approved channels if observed."
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "sev": "warning",
+    "type": "auth",
+    "mkt": "UK",
+    "title": "Authorization softening — UK",
+    "time": "Fixture event 5",
+    "meta": "Fictional UK scenario",
+    "desc": "86.2% vs 87.0% baseline.",
+    "detail": {
+      "cause": "Possible variation; statistical significance is not established.",
+      "metrics": [
+        {
+          "k": "Current rate",
+          "v": "86.2%"
+        },
+        {
+          "k": "Reference rate",
+          "v": "87.0%"
+        },
+        {
+          "k": "Financial impact",
+          "v": "Not sized"
+        }
+      ],
+      "trend": [
+        87.1,
+        87,
+        86.9,
+        86.8,
+        86.6,
+        86.4,
+        86.3,
+        86.2
+      ],
+      "actions": [
+        "Check sample size and seasonal variation.",
+        "Agree monitoring criteria if verified."
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "sev": "warning",
+    "type": "volume",
+    "mkt": "JP",
+    "title": "Attempt volume drop — JP",
+    "time": "Fixture event 6",
+    "meta": "Fictional JP scenario",
+    "desc": "3,280 vs 4,200 expected attempts/hour in the fixture.",
+    "detail": {
+      "cause": "Possible upstream scheduling or tracking variation.",
+      "metrics": [
+        {
+          "k": "Expected attempt rate",
+          "v": "4,200/hour"
+        },
+        {
+          "k": "Example rate",
+          "v": "3,280/hour"
+        },
+        {
+          "k": "Financial impact",
+          "v": "Not sized"
+        }
+      ],
+      "trend": [
+        100,
+        98,
+        99,
+        100,
+        99,
+        82,
+        78,
+        78
+      ],
+      "actions": [
+        "Check the source event pipeline and scheduling.",
+        "Evaluate whether the difference is explainable by seasonality."
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "sev": "warning",
+    "type": "decline",
+    "mkt": "SG",
+    "title": "Wallet balance failure rate increase — SG",
+    "time": "Fixture event 7",
+    "meta": "Fictional SG scenario",
+    "desc": "28% vs 18% of sample attempts.",
+    "detail": {
+      "cause": "Balance and timing effects are hypotheses.",
+      "metrics": [
+        {
+          "k": "Current failure rate",
+          "v": "28%"
+        },
+        {
+          "k": "Reference rate",
+          "v": "18%"
+        },
+        {
+          "k": "Financial impact",
+          "v": "Not sized"
+        }
+      ],
+      "trend": [
+        18,
+        18,
+        19,
+        18,
+        20,
+        24,
+        27,
+        28
+      ],
+      "actions": [
+        "Review balance-related decline labels.",
+        "Test permitted retry timing only with verified data and consent."
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "sev": "info",
+    "type": "auth",
+    "mkt": "JP",
+    "title": "Authorization improvement — JP",
+    "time": "Fixture event 8",
+    "meta": "Fictional JP scenario",
+    "desc": "92.4% vs 91.8% baseline.",
+    "detail": {
+      "cause": "Positive sample signal with no causal attribution.",
+      "metrics": [
+        {
+          "k": "Example rate",
+          "v": "92.4%"
+        },
+        {
+          "k": "Reference rate",
+          "v": "91.8%"
+        },
+        {
+          "k": "Financial impact",
+          "v": "Not sized"
+        }
+      ],
+      "trend": [
+        91.8,
+        91.8,
+        91.9,
+        92,
+        92.1,
+        92.2,
+        92.3,
+        92.4
+      ],
+      "actions": [
+        "Verify denominators and stability before drawing conclusions."
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "sev": "resolved",
+    "type": "settlement",
+    "mkt": "US",
+    "title": "Settlement delay resolved in example — US",
+    "time": "Fixture event 9",
+    "meta": "Fictional US scenario",
+    "desc": "1,240 fictional events marked settled.",
+    "detail": {
+      "cause": "Fixture resolution status is not evidence of actual settlement.",
+      "metrics": [
+        {
+          "k": "Sample settled events",
+          "v": "1,240"
+        },
+        {
+          "k": "Fixture status",
+          "v": "Resolved"
+        },
+        {
+          "k": "Financial impact",
+          "v": "Not sized"
+        }
+      ],
+      "trend": [
+        98,
+        98,
+        97,
+        95,
+        80,
+        60,
+        85,
+        98
+      ],
+      "actions": [
+        "In a real incident, reconcile final settlement and exception status."
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "sev": "resolved",
+    "type": "fraud",
+    "mkt": "DE",
+    "title": "Fraud spike resolved in example — DE",
+    "time": "Fixture event 10",
+    "meta": "Fictional DE scenario",
+    "desc": "Example rate returns to 1.3% after a 3.1% peak.",
+    "detail": {
+      "cause": "Test traffic is a hypothetical cause.",
+      "metrics": [
+        {
+          "k": "Peak example rate",
+          "v": "3.1%"
+        },
+        {
+          "k": "Final example rate",
+          "v": "1.3%"
+        },
+        {
+          "k": "Financial impact",
+          "v": "Not sized"
+        }
+      ],
+      "trend": [
+        1.3,
+        1.3,
+        1.4,
+        2.8,
+        3.1,
+        2.4,
+        1.5,
+        1.3
+      ],
+      "actions": [
+        "Verify environment isolation and alert resolution on actual records."
+      ]
+    }
+  }
 ];
 
 var selected=null;
@@ -3118,6 +3419,7 @@ function ad_renderFeed_orig(){
     if(mkt!=='all'&&a.mkt!==mkt) return false;
     return true;
   });
+  if(selected!==null&&!data.some(a=>a.id===selected)){selected=null;g("ad-detailPanel").textContent="Select a fictional event to review."; }
   var sevOrder={critical:0,warning:1,info:2,resolved:3};
   data.sort((a,b)=>sevOrder[a.sev]-sevOrder[b.sev]||a.id-b.id);
   var counts=RevenueOSModel.countAnomalies(data);
@@ -3165,7 +3467,7 @@ function ad_showDetail(id){
       <\/div>
     <\/div>
     <div class="dp-section">
-      <div class="dp-label">Recommended Actions<\/div>
+      <div class="dp-label">Illustrative triage checks (not instructions)<\/div>
       <ol style="list-style:none;display:flex;flex-direction:column;gap:.5rem;padding-left:.25rem">
         ${d.actions.map((act,i)=>`<li style="font-size:.82rem;color:var(--i2);line-height:1.6;padding-left:1.25rem;position:relative"><span style="position:absolute;left:0;color:var(--go);font-family:var(--mon);font-size:.58rem">${i+1}.<\/span>${act}</li>`).join('')}
       <\/ol>
@@ -3194,8 +3496,8 @@ function initAD() {
 <\/div>
 <div class="main">
   <div class="g4" style="margin-bottom:1.5rem">
-    <div class="kpi"><div class="kv cd" id="ad-critCount">—<\/div><div class="kl">Critical<\/div><div class="kd">Require immediate action<\/div><\/div>
-    <div class="kpi"><div class="kv cw" id="ad-warnCount">—<\/div><div class="kl">Warning<\/div><div class="kd">Monitor closely<\/div><\/div>
+    <div class="kpi"><div class="kv cd" id="ad-critCount">—<\/div><div class="kl">Critical<\/div><div class="kd">Fixture severity<\/div><\/div>
+    <div class="kpi"><div class="kv cw" id="ad-warnCount">—<\/div><div class="kl">Warning<\/div><div class="kd">Fixture severity<\/div><\/div>
     <div class="kpi"><div class="kv cu" id="ad-resCount">—<\/div><div class="kl">Resolved in fixture<\/div><div class="kd">Current filter<\/div><\/div>
     <div class="kpi"><div class="kv cg" id="ad-revRisk">Not sized<\/div><div class="kl">Financial exposure<\/div><div class="kd">Unreconciled event populations<\/div><\/div>
   <\/div>
@@ -3232,13 +3534,13 @@ function initAD() {
       <div class="card" style="padding:0">
         <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--b1);display:flex;justify-content:space-between;align-items:center">
           <div style="font-family:var(--mon);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--i3)">Anomaly Feed<\/div>
-          <div style="display:flex;align-items:center;gap:.5rem"><div class="pulse"><\/div><span style="font-family:var(--mon);font-size:.54rem;color:var(--i3)">Live \u00B7 Updated 2 min ago<\/span><\/div>
+          <div style="display:flex;align-items:center;gap:.5rem"><span style="font-family:var(--mon);font-size:.54rem;color:var(--i3)">Static synthetic fixture · no live updates<\/span><\/div>
         <\/div>
         <div class="feed" id="ad-anomalyFeed"><\/div>
       <\/div>
     <\/div>
     <div class="detail-panel" id="ad-detailPanel">
-      <div class="dp-empty">Select an anomaly to see root cause analysis and recommended actions<\/div>
+      <div class="dp-empty">Select a fictional event to review hypotheses and illustrative triage checks<\/div>
     <\/div>
   <\/div>
 <\/div>`;
@@ -3679,11 +3981,11 @@ function cop_buildCoP(){
   if(!pricingModel || ['flat','ic-plus','blended'].indexOf(pricingModel) === -1) pricingModel = 'flat';
 
   // Method mix — read range sliders, with explicit numeric defaults
-  var mCard    = +(gvs('cop-mix-card', 65)  || 65);
-  var mDebit   = +(gvs('cop-mix-debit', 15) || 15);
-  var mWallet  = +(gvs('cop-mix-wallet', 10)|| 10);
-  var mAch     = +(gvs('cop-mix-ach', 5)    || 5);
-  var mLocal   = +(gvs('cop-mix-local', 0)  || 0);
+  var mCard    = +gvs('cop-mix-card', 65);
+  var mDebit   = +gvs('cop-mix-debit', 15);
+  var mWallet  = +gvs('cop-mix-wallet', 10);
+  var mAch     = +gvs('cop-mix-ach', 5);
+  var mLocal   = +gvs('cop-mix-local', 0);
   var mTotal   = mCard + mDebit + mWallet + mAch + mLocal;
   var fCard    = mCard/mTotal;
   var fDebit   = mDebit/mTotal;
@@ -4098,11 +4400,11 @@ function cop_buildCoP(){
   }
 
   // 11. ACH promotion
-  if(achPromo === 'none' && (biz === 'sub' || biz === 'b2b') && fAch < 0.15) {
+  if(geo === 'us' && pmpStackConfirmed() && pmpSelectedMkts.includes('us') && pmpHaveMethods.has('us|ACH / Bank Transfer') && achPromo === 'none' && (biz === 'sub' || biz === 'b2b') && fAch > 0 && fAch < 0.15) {
     var achSavings = Math.round(volDollars * 0.001);
     addOpp({
-      title: 'Actively promote ACH / bank transfer',
-      desc: 'ACH costs $0.20\u20131.50 flat vs 150\u2013220 bps for cards. For subscriptions, steering 10% of volume from cards to ACH saves 10\u201315 bps blended. Most customers switch when given an incentive or clear prompt at billing.',
+      title: 'Review ACH adoption (confirmed US stack)',
+      desc: 'ACH is explicitly confirmed available in the US stack. Test eligible adoption, cannibalization, consent and actual fee differences; no savings approved.',
       saving: achSavings,
       category: 'Mix Shift',
       severity: 'med',
@@ -4303,7 +4605,7 @@ function cop_buildCoP(){
   }
 
   g('cop-routing-area').innerHTML = routing !== 'smart' && psp2Share > 0 ? '<div class="callout">Review routing eligibility, processor contracts and method mix. Incremental cost impact not sized.</div>' : '';
-  g('cop-callout-area').textContent='Reference difference is not realized overpayment, a saving, or a P&L forecast. Validate incremental cost and overlapping interventions before financial sizing.';
+  g('cop-callout-area').textContent='Reference difference is not realized overpayment, a saving, or a P&L forecast. The illustrative fee mix is not evidence of method availability. ACH promotion is withheld unless US ACH availability is confirmed in the planner and the US fee scenario is eligible; validate overlap and incremental costs.';
 
   var _feeBreakEl=g('cop-fee-breakdown');
   if(_feeBreakEl)_feeBreakEl.innerHTML=_brkDetailHtml+'<p class="cx">Detailed fee stack covers modeled successful-transaction processing charges only. Failed-attempt fees are included only in the shared canonical bridge under explicit assumptions. Operating losses, actual recognition and total payment economics are not sized.</p><button onclick="toggleSources()">View assumptions and evidence status</button>';
@@ -5393,30 +5695,29 @@ function profileRefresh() {
   // Show saved confirmation on button
   var _btn = document.querySelector('#mod-profile .btn-primary');
   if(_btn) { _btn.textContent = 'Saved \u2713'; setTimeout(function(){ _btn.textContent = 'Save & Refresh All Modules'; }, 1800); }
-  // Refresh visible diagnostics without creating candidates in unevaluated modules.
-  function refresh(prefix, fn) {
-    var previous=OS._initializing;
-    OS._initializing=previous || !OS.touched[prefix];
-    try {fn();} finally {OS._initializing=previous;}
-  }
-  if(typeof pmpBuild === 'function' && pmpSelectedMkts.length > 0) refresh('pmp-',pmpBuild);
-  if(g('acq-monthly-visitors')) refresh('acq-',acqBuild);
   if(g('bt-subs')) {
-    g('bt-subs').value=OS.profile.attempts; g('bt-price').value=OS.profile.price; g('bt-cur').value=OS.profile.bt;
-    bt_upd('bt-sv',bt_fmtN(OS.profile.attempts)); bt_upd('bt-pv','$'+OS.profile.price.toFixed(2)); bt_upd('bt-cv',OS.profile.bt+'%');
-    refresh('bt-',bt_calc);
+    g('bt-subs').value=OS.profile.attempts;g('bt-price').value=OS.profile.price;g('bt-cur').value=OS.profile.bt;
+    bt_upd('bt-sv',bt_fmtN(OS.profile.attempts));bt_upd('bt-pv','$'+OS.profile.price.toFixed(2));bt_upd('bt-cv',OS.profile.bt+'%');
   }
-  if(g('co-kpis')) {
-    g('co-price').value=OS.profile.price; g('co-vchurn').value=OS.profile.voluntary; g('co-pchurn').value=OS.profile.churn; g('co-bt').value=OS.profile.bt;
-    refresh('co-',co_update);
+  if(g('co-kpis')){
+    g('co-price').value=OS.profile.price;g('co-vchurn').value=OS.profile.voluntary;g('co-pchurn').value=OS.profile.churn;g('co-bt').value=OS.profile.bt;
   }
-  if(g('cop-vol')) {
-    g('cop-vol').value=OS.profile.vol; g('cop-vamp').value=OS.profile.vamp; g('cop-biz').value=OS.profile.biz; g('cop-atv-exact').value=OS.profile.atv;
-    if(OS.touched['cop-']) refresh('cop-',cop_buildCoP);
-     else if(g('cop-kpi-area').textContent) refresh('cop-',cop_buildCoP);
+  if(g('cop-vol')){
+    g('cop-vol').value=OS.profile.vol;g('cop-vamp').value=OS.profile.vamp;g('cop-biz').value=OS.profile.biz;g('cop-atv-exact').value=OS.profile.atv;
   }
-  renderDE();
-  renderLayerPreviews();
+  rebuildCandidateLedger();
+}
+// Rebuild from current inputs; controls, not navigation history, select candidates.
+function rebuildCandidateLedger(){
+  OS.rebuildingCandidates=true;
+  OS.findings=[];
+  try { pmpBuild();acqBuild();bt_calc();co_update();cop_buildCoP(); }
+  finally { OS.rebuildingCandidates=false;renderDE();renderLayerPreviews(); }
+}
+function refreshPlannerAndCoP(){
+  OS.rebuildingCandidates=true;
+  try{pmpBuild();cop_buildCoP();}
+  finally{OS.rebuildingCandidates=false;renderDE();renderLayerPreviews();}
 }
 
 function initProfile() {
@@ -5425,7 +5726,8 @@ function initProfile() {
   var p = OS.profile;
   el.innerHTML =
     '<p class="mod-title">Business Profile<\/p>' +
-    '<p class="mod-desc">Your operating parameters \u2014 volume, pricing, and performance baselines. Choose a reconciled synthetic subscription or independently reported inputs. No actual merchant accounting or combined opportunity sizing is approved.<\/p>' +
+    '<p class="mod-desc">Shared subscription and cost assumptions. Acquisition, issuer, anomaly and market stack examples are independent. Choose a reconciled synthetic subscription or independently reported inputs. No actual merchant accounting or combined opportunity sizing is approved.<\/p>' +
+    '<label style="display:block;margin:1rem 0"><input id="bp-review-candidates" type="checkbox" onchange="rebuildCandidateLedger()"> Include unsized diagnostics from the current synthetic scenario in Decision Engine</label><p class="cx">Candidate review is opt-in. Opening tabs or viewing a fixture never adds candidates; confirmed planner gaps require the stack inventory below.</p>' +
     '<p class="sec-label" style="margin-bottom:.75rem">Merchant Persona<\/p>' +
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:1.5rem" id="bp-persona-grid">' +
       ['subscription','growth','efficiency','enterprise','platform','balanced'].map(function(pid) {
@@ -5510,19 +5812,12 @@ function initProfile() {
 
 function initModules() {
   if(typeof initProfile === 'function' && document.getElementById('mod-profile')) initProfile();
-  // FIX: BT / Issuer Scorecard / Anomaly Detector / Cohort / CoP are calculators that
-  // inject findings into the Decision Engine — they must only run once the user opens
-  // that layer (handled by toggleLayer -> initLayer). Calling them here at page load
-  // ran the calculators against un-entered default values and produced a fabricated
-  // "$333K/yr, 6 decisions" verdict before the user touched anything. Removed.
-  // Reference-only modules (no findings, nothing to fabricate) stay eager so their
-  // tab content exists immediately:
-  if(typeof initDC  === 'function') initDC();
-  if(typeof initQA  === 'function') initQA();
-  if(typeof initAudit === 'function') initAudit();
-  // Restore persisted execution-tracking entries so calibration survives refresh
-  if(typeof loadTracking === 'function') { loadTracking(); if(typeof renderTracking === 'function') renderTracking(); }
-  renderDE(); // reflect true empty state immediately (no findings yet)
+  for(var n=0;n<4;n++)initLayer(n);
+  if(typeof initDC==='function')initDC();
+  if(typeof initQA==='function')initQA();
+  if(typeof initAudit==='function')initAudit();
+  if(typeof loadTracking==='function'){loadTracking();if(typeof renderTracking==='function')renderTracking();}
+  renderDE();
 }
 
 // Placeholder module renders
@@ -5624,6 +5919,7 @@ function setPersona(p) {
       if(desc)  desc.style.color  = active ? 'rgba(255,255,255,.6)' : 'var(--i3)';
     });
   }
+  if(g('cop-vol')&&!OS._initializing)cop_buildCoP();
   renderDE();
 }
 
@@ -5637,7 +5933,7 @@ window.addEventListener('error', function(e) {
 });
 OS._initializing = true;
 try { initModules(); } catch(e) { console.warn('initModules error:', e); } finally { OS._initializing = false; }
-try { setPersona('subscription'); } catch(e) { console.warn('setPersona error:', e); }
+try { setPersona('subscription');rebuildCandidateLedger(); } catch(e) { console.warn('setPersona error:', e); }
 
 renderDE();
 switchTab('modules');
@@ -5793,90 +6089,61 @@ function initPMP() {
   });
 
   h += '<p class="sec-label" style="margin:.75rem 0">Step 2 \u2014 Mark methods you already have<\/p>';
-  h += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i3);margin-bottom:.5rem">Click to toggle \u2014 green = in your stack. These populate <strong>Step 2<\/strong> in Acquisition Conversion and are excluded from new opportunities.<\/div>';
+  h += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i3);margin-bottom:.5rem">For each selected market, mark methods that are available in that market. Unmarked methods are unknown until you confirm the complete synthetic inventory.<\/div>';
   h += '<div id="pmp-have-area" style="margin-bottom:1rem"><p style="font-size:.8rem;color:var(--i3)">Select a market above to see methods.<\/p><\/div>';
 
-  h += '<div class="btn-row"><button class="btn btn-primary" onclick="pmpBuild()">Analyze Gaps \u2192<\/button><\/div>';
+  h += '<label style="display:block;margin:1rem 0"><input type="checkbox" id="pmp-stack-confirm" disabled onchange="refreshPlannerAndCoP()"> Confirm complete method inventory for selected markets (an empty inventory is intentional if no boxes are checked).</label>';
+  h += '<div class="btn-row"><button class="btn btn-primary" onclick="refreshPlannerAndCoP()">Analyze confirmed gaps</button></div>';
   h += '<div id="pmp-results" style="margin-top:1.5rem"><\/div>';
   el.innerHTML = h;
 
   // User must select markets explicitly \u2014 no auto-selection
 }
 
-function pmpToggleMkt(mkt, btn) {
-  var idx = pmpSelectedMkts.indexOf(mkt);
-  if(idx === -1) {
-    pmpSelectedMkts.push(mkt);
-    if(btn) btn.style.cssText = 'font-family:var(--mon);font-size:.6rem;padding:.3rem .65rem;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer';
-  } else {
-    pmpSelectedMkts.splice(idx, 1);
-    if(btn) btn.style.cssText = 'font-family:var(--mon);font-size:.6rem;padding:.3rem .65rem;border:1px solid var(--bd);background:var(--bg);color:var(--i2);cursor:pointer';
-  }
-  // Update have-area with methods for selected markets
-  var haveArea = document.getElementById('pmp-have-area');
-  if(!haveArea) return;
-  if(pmpSelectedMkts.length === 0) {
-    haveArea.innerHTML = '<p style="font-size:.8rem;color:var(--i3)">Select a market above to see methods.<\/p>';
-    pmpBuild(); return;
-  }
-  var seen = {};
-  var methodMkts = {};
-  var methods = [];
-  pmpSelectedMkts.forEach(function(m) {
-    if(typeof MKTS !== 'undefined' && MKTS[m]) {
-      MKTS[m].methods.forEach(function(meth) {
-        if(!seen[meth.name]) { seen[meth.name] = true; methods.push(meth); methodMkts[meth.name] = []; }
-        methodMkts[meth.name].push(MKTS[m].name);
-      });
-    }
-  });
-  if(methods.length === 0) {
-    haveArea.innerHTML = '<p style="font-size:.8rem;color:var(--i3)">No method data for selected markets.<\/p>';
-    pmpBuild();
-    return;
-  }
-  var hh = '<div style="display:flex;flex-wrap:wrap;gap:.4rem">';
-  methods.forEach(function(m) {
-    var has = pmpHaveMethods.has(m.name);
-    var mktList = (methodMkts[m.name]||[]).filter(function(v,i,a){return a.indexOf(v)===i;});
-    var badge = mktList.length > 1
-      ? ' <span style="font-size:.48rem;opacity:.65">('+mktList.length+' mkts)<\/span>'
-      : mktList.length===1 ? ' <span style="font-size:.48rem;opacity:.65">'+mktList[0]+'<\/span>' : '';
-    hh += '<button id="pmp-have-' + m.name.replace(/\s+/g,'-') + '" onclick="pmpToggleHave(\'' + m.name.replace(/'/g,"\\'") + '\',this)" style="font-family:var(--mon);font-size:.6rem;padding:.3rem .65rem;border:1px solid ' + (has ? 'var(--go)' : 'var(--bd)') + ';background:' + (has ? '#e8f4f0' : 'var(--bg)') + ';color:' + (has ? 'var(--go)' : 'var(--i2)') + ';cursor:pointer">' + (has ? '\u2713 ' : '') + m.name + badge + '<\/button>';
-  });
-  hh += '<\/div>';
-  haveArea.innerHTML = hh;
-  pmpBuild();
+function pmpStackConfirmed(){
+  return pmpSelectedMkts.length>0 && !!(g('pmp-stack-confirm') && g('pmp-stack-confirm').checked);
 }
-
-function pmpToggleHave(name, btn) {
-  if(pmpHaveMethods.has(name)) {
-    pmpHaveMethods.delete(name);
-    pmpCurrentMethods.delete(name);
-    if(btn) {
-      btn.style.cssText = 'font-family:var(--mon);font-size:.6rem;padding:.3rem .65rem;border:1px solid var(--bd);background:var(--bg);color:var(--i2);cursor:pointer';
-      // Preserve badge (market info) but remove checkmark
-      btn.innerHTML = btn.innerHTML.replace(/^\u2713\s*/, '');
-    }
-  } else {
-    pmpHaveMethods.add(name);
-    pmpCurrentMethods.add(name);
-    if(btn) {
-      btn.style.cssText = 'font-family:var(--mon);font-size:.6rem;padding:.3rem .65rem;border:1px solid var(--go);background:#e8f4f0;color:var(--go);cursor:pointer';
-      // Add checkmark but preserve badge
-      if(btn.innerHTML.indexOf('\u2713') === -1) btn.innerHTML = '\u2713 ' + btn.innerHTML;
-    }
+function invalidatePlannerConfirmation(){
+  var checkbox=g('pmp-stack-confirm');
+  if(checkbox){checkbox.checked=false;checkbox.disabled=!pmpSelectedMkts.length;}
+}
+function pmpToggleMkt(mkt, btn){
+  var idx=pmpSelectedMkts.indexOf(mkt);
+  if(idx<0)pmpSelectedMkts.push(mkt);
+  else{
+    pmpSelectedMkts.splice(idx,1);
+    for(var key of pmpHaveMethods)if(key.startsWith(mkt+'|'))pmpHaveMethods.delete(key);
   }
-  if(typeof acqBuildCards === 'function') acqBuildCards();
-  if(typeof acqBuildStackPerf === 'function') acqBuildStackPerf();
-  pmpBuild();
+  if(btn){btn.setAttribute('aria-pressed',String(idx<0));btn.style.background=idx<0?'var(--ink)':'var(--bg)';btn.style.color=idx<0?'#fff':'var(--i2)';}
+  invalidatePlannerConfirmation();
+  renderPlannerInventory();
+  refreshPlannerAndCoP();
+}
+function renderPlannerInventory(){
+  var area=g('pmp-have-area');
+  if(!area)return;
+  if(!pmpSelectedMkts.length){area.innerHTML='<p class="cx">Select a market above to see methods.</p>';return;}
+  area.innerHTML=pmpSelectedMkts.slice().sort().map(mkt=>{
+    var market=MKTS[mkt];if(!market)return '';
+    return '<fieldset style="border:1px solid var(--bd);padding:.75rem;margin:.5rem 0"><legend>'+escapeModelText(market.name)+'</legend>'+
+      market.methods.map((method,i)=>{
+        var key=mkt+'|'+method.name;
+        return '<label style="display:inline-block;margin:.25rem .8rem .25rem 0"><input type="checkbox" id="pmp-have-'+mkt+'-'+i+'" data-market="'+mkt+'" data-method="'+escapeModelText(method.name)+'" '+(pmpHaveMethods.has(key)?'checked':'')+' onchange="pmpToggleHave(this)"> '+escapeModelText(method.name)+'</label>';
+      }).join('')+'</fieldset>';
+  }).join('');
+}
+function pmpToggleHave(el){
+  var key=el.dataset.market+'|'+el.dataset.method;
+  if(el.checked)pmpHaveMethods.add(key);else pmpHaveMethods.delete(key);
+  invalidatePlannerConfirmation();
+  refreshPlannerAndCoP();
 }
 
 function initACQ() {
   var el = document.getElementById('mod-acq');
   if(!el) return;
   var h='<p class="mod-title">Acquisition Conversion</p><p class="mod-desc">Independent synthetic one-checkout-per-visitor scenario. Rates apply sequentially; this is not the recurring billing scenario.</p><div class="input-grid">';
-  var inputs=[['monthly-visitors','Monthly unique visitors',50000,100000000],['funnel-1','Start checkout (% of visitors)',85,100],['funnel-2','Reach payment page (% of checkout starts)',72,100],['funnel-3','Attempt payment (% of payment-page visitors)',88,100],['payment-failure','Initial payment failure (% of attempted payments)',8,100],['retry-recovery','Retry recovery (% of initial failed payments)',25,100],['funnel-4','Confirmation (% of collected payments)',98,100],['aov','Illustrative checkout ticket ($; independent)',OS.profile.atv,9999]];
+  var inputs=[['monthly-visitors','Monthly unique visitors',50000,100000000],['funnel-1','Start checkout (% of visitors)',85,100],['funnel-2','Reach payment page (% of checkout starts)',72,100],['funnel-3','Attempt payment (% of payment-page visitors)',88,100],['payment-failure','Initial payment failure (% of attempted payments)',8,100],['retry-recovery','Retry recovery (% of initial failed payments)',25,100],['funnel-4','Confirmation (% of collected payments)',98,100],['aov','Illustrative checkout ticket ($; independent)',14,9999]];
   inputs.forEach(([id,label,value,max])=>{h+='<div class="field"><div class="field-label">'+label+'</div><input type="number" id="acq-'+id+'" value="'+value+'" min="0" max="'+max+'" step="any" oninput="acqBuild()"></div>';});
   h+='</div>'+['verdict','kpis','funnel','methods','findings','insights'].map(id=>'<div id="acq-'+id+'" style="margin-top:1rem"></div>').join('');
   el.innerHTML=h;acqBuild();
