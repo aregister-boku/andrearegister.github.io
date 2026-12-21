@@ -29,6 +29,29 @@
     const projected = billings * (target + (1-target)*recovery);
     return {billings, baseline, projected, grossMonthly: billings * (target-current)*(1-recovery)};
   }
+  // Distinct measures; no assumed equivalence or revenue recognition.
+  function billingScope({attempts,price,current,recovery,processed,revenue}) {
+    const b=collectionBridge({attempts,price,current,target:current,recovery});
+    within(processed,0,Number.MAX_SAFE_INTEGER,'processed');
+    within(revenue,0,Number.MAX_SAFE_INTEGER,'revenue');
+    return {billed:b.billings*12,firstCollected:b.billings*current*12,modeledCollected:b.baseline*12,processed,revenue};
+  }
+  // Voluntary and net passive loss must be mutually exclusive shares of the starting cohort.
+  // Month 1 is acquisition; a cohort earns price at month 1, then renews with constant survival.
+  function cohortBaseline({price,voluntary,passive,months}) {
+    within(price,0,Number.MAX_SAFE_INTEGER,'price');
+    within(voluntary,0,1,'voluntary'); within(passive,0,1,'passive');
+    within(voluntary+passive,0,1,'total churn'); within(months,1,120,'horizon');
+    if(!Number.isInteger(months)) throw new RangeError('horizon');
+    const churn=voluntary+passive;
+    let grossValue=0; for(let m=0;m<months;m++) grossValue+=price*Math.pow(1-churn,m);
+    return {churn,grossValue};
+  }
+  function flatFeeBps(rate,fixed,ticket) {
+    within(rate,0,1,'rate'); within(fixed,0,Number.MAX_SAFE_INTEGER,'fixed');
+    within(ticket,0.01,Number.MAX_SAFE_INTEGER,'ticket');
+    return (rate+fixed/ticket)*10000;
+  }
   function classify(id, module) {
     if (id === 'cop-benchmark') return 'comparison';
     if (id === 'bt-billthrough' || module === 'Payment Method Planner' || module === 'Acquisition Conversion') return 'collections';
@@ -65,5 +88,5 @@
       (f.dimPerf||0)*weight('auth')+(f.dimRisk||0)*weight('risk'))/Math.max(1,f.effortWeeks||1);
     return records.slice().sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id));
   }
-  return {measures, classify, collectionBridge, reconcile, rank};
+  return {measures, classify, collectionBridge, billingScope, cohortBaseline, flatFeeBps, reconcile, rank};
 });
