@@ -20,3 +20,12 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser regression and export
         run: node tests/revenue-os-browser.cjs
+      - name: Package reviewed source preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: revenue-os-staging-preview
+          path: |
+            payments-os.html
+            revenue-os-model.js
+          if-no-files-found: error
+          retention-days: 14
