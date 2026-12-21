@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<meta name="revenue-os-stage-build" content="R0.1-rc.3">
-<title>STAGING R0.1-rc.3 — Payments Revenue Operating System</title>
+<meta name="revenue-os-stage-build" content="R0.1-rc.4">
+<title>STAGING R0.1-rc.4 — Payments Revenue Operating System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Fira+Code:wght@300;400&display=swap" rel="stylesheet">
 <style>
@@ -628,7 +628,7 @@ body.tab-de .de-strip { display: flex; }
   </span>
 </nav>
 
-<aside role="note" style="padding:.85rem 1.25rem;background:var(--bg2);border-bottom:2px solid var(--acc);color:var(--ink);font-size:.85rem;line-height:1.55"><strong>STAGING R0.1-rc.3 — financial model under validation.</strong> Synthetic test data only. Do not enter merchant/client data. <a href="../../payments-os.html" style="color:inherit;text-decoration:underline">Return to production</a>. Individual estimates may overlap and mix financial measures; combined results, staffing plans and exports are not validated for business decisions.</aside>
+<aside role="note" style="padding:.85rem 1.25rem;background:var(--bg2);border-bottom:2px solid var(--acc);color:var(--ink);font-size:.85rem;line-height:1.55"><strong>STAGING R0.1-rc.4 — financial model under validation.</strong> Synthetic test data only. Do not enter merchant/client data. <a href="../../payments-os.html" style="text-decoration:underline;color:inherit">Return to production</a>. Individual estimates may overlap and mix financial measures; combined results, staffing plans and exports are not validated for business decisions.</aside>
 
 <!-- TAB NAVIGATION -->
 <div class="os-tabs-wrapper" id="os-tabs-wrapper">
@@ -1081,7 +1081,7 @@ var OS = {
   annualRevenue: 50,
   bm: 'sub',
   profile: {
-    vol: 180, attempts: 1200000, atv: 14, revenue: 50,
+    mode:'canonical', reportedVol:180, reportedATV:14, reportedLTV:15, reportedRevenue:50, recovery:35, voluntary:4.2, feeRate:2.9, fixedFee:30, avgRetries:2.4, failedFee:0, variableCost:4.2, vol: 180, attempts: 1200000, atv: 14, revenue: 50,
     market: 'us', biz: 'sub', bt: 88, auth: 82,
     price: 14, churn: 6.5, vamp: 0.8, ltv: 15, mkt: 5, eng: 2
   }
@@ -2050,7 +2050,7 @@ function acqBuild(){
   var grossMarginPct=(gv('acq-gross-margin')||70)/100;  // default 70% gross margin
   var churnCostMonths=gv('acq-churn-cost')||3;         // default: 3 months LTV at risk per churned sub
   var _revMap={'small':5e6,'mid':50e6,'large':500e6,'enterprise':2000e6};
-  var annualRev=gv('acq-annual-rev')>0?gv('acq-annual-rev')*1e6:OS.profile.revenue*1e6;
+  var annualRev=gv('acq-annual-rev')>0?gv('acq-annual-rev')*1e6:(OS.profile.revenue??0)*1e6;
   var market=(pmpSelectedMkts&&pmpSelectedMkts.length>0)?(pmpSelectedMkts[0]||'us'):(g('acq-primary-market')?gvs('acq-primary-market', ''):'us');
   var csr=(gv('acq-funnel-1')||65)/100;  // 65% = industry median checkout start rate (Baymard 2024)
   var ccr=(gv('acq-funnel-3')||80)/100;  // 80% = of those who start, complete (Baymard 2024)
@@ -2285,142 +2285,34 @@ function bt_calc(){
   g('bt-tgt').min=String(baselinePct);g('bt-tgt').value=String(target);
   target=+g('bt-tgt').value;bt_upd('bt-tv',target.toFixed(1)+'%');
   var tgt=target/100;
-  g('bt-ltv_mo').value=OS.profile.ltv;bt_upd('bt-ltv_v',String(OS.profile.ltv));
-  var retryR=+gvs('bt-retry', 0)/100;
-  var region=gvs('bt-region', '');
-  var method=gvs('bt-method', '');
-
-  // Fee inputs
-  var feePct=+gvs('bt-fee_pct', 0)/100;
-  var feeFixed=+gvs('bt-fee_fixed', 0)/100; // convert cents to dollars
-  var nRetries=+gvs('bt-n_retries', 0);
-  var failedMult=+gvs('bt-fee_failed', 0);
-
-  var lift=tgt-cur;
-  var pot=subs*price;
-
-  // Revenue
-  var curCol=pot*cur;
-  var tgtCol=pot*tgt;
-  var curRetry=pot*(1-cur)*retryR;
-  var tgtRetry=pot*(1-tgt)*retryR;
-  var curNet=curCol+curRetry;
-  var tgtNet=tgtCol+tgtRetry;
-  var grossGain=RevenueOSModel.collectionBridge({attempts:subs,price:price,current:cur,target:tgt,recovery:retryR}).grossMonthly;
-  var bridge=RevenueOSModel.billingScope({attempts:subs,price:price,current:cur,recovery:retryR,processed:OS.profile.vol*1e6,revenue:OS.profile.revenue*1e6});
-  g('bt-scope').textContent='Annual initial bill face value: '+bt_fmtU(bridge.billed)+'; first-attempt collections: '+bt_fmtU(bridge.firstCollected)+'; modeled collections after retry: '+bt_fmtU(bridge.modeledCollected)+'; profile successful payment volume: '+bt_fmtU(bridge.processed)+'; profile recognized revenue: '+bt_fmtU(bridge.revenue)+'. Model minus reported successful volume: '+(bridge.volumeDifference>=0?'+':'−')+bt_fmtU(Math.abs(bridge.volumeDifference))+'. Scope reconciliation: not validated. Recognized revenue is an independent accounting input; no conversion from processed volume is assumed. Matching amounts alone would not prove the same bill population.';
-
-  // Retry fee calculation
-  // Total declines at current vs target rate
-  var curDeclined=subs*(1-cur);
-  var tgtDeclined=subs*(1-tgt);
-  var addlRecovered=subs*lift; // additional subscribers recovered at target
-
-  // Each recovered subscriber requires nRetries attempts on average
-  // Failed retries on unrecovered population also cost fees
-  var successRetries=addlRecovered*nRetries;
-  var totalRetries=curDeclined*nRetries; // total retry attempts on full declined population
-
-  // Fee per successful retry attempt
-  var feePerSuccessAttempt=price*feePct+feeFixed;
-  // Fee per failed retry attempt (may be 0 or partial)
-  var feePerFailedAttempt=(price*feePct+feeFixed)*failedMult;
-
-  // Recovered subs pay fee on all nRetries attempts before succeeding (avg)
-  var recoveredSubsCost=addlRecovered*((nRetries-1)*feePerFailedAttempt+feePerSuccessAttempt);
-
-  // Unrecovered declined subs still get retried and fail \u2014 this is waste
-  var unrecovered=curDeclined-addlRecovered;
-  var wasteCost=unrecovered*nRetries*feePerFailedAttempt;
-
-  var totalFeeCost=recoveredSubsCost+wasteCost;
-  var netGain=grossGain-totalFeeCost;
-  var annNetGain=netGain*12;
-  var annGrossGain=grossGain*12;
-
-  var feeAsRevPct=grossGain>0?(totalFeeCost/grossGain*100):0;
-
-  // P&L / EBITDA calculations
-  var gmPct=+gvs('bt-gm_pct', 0)/100;
-  var ltvMo=+gvs('bt-ltv_mo', 0);
-  var ebitdaMonthly=netGain*gmPct;
-  var ebitdaAnnual=ebitdaMonthly*12;
-  var annualRevProcessed=pot*12;
-  var ebitdaBps=annualRevProcessed>0?Math.round((ebitdaAnnual/annualRevProcessed)*10000):0;
-  var churnValuePerSub=price*ltvMo;
-  var subsRec=Math.round(subs*lift);
-  var churnValPreserved=subsRec*churnValuePerSub;
-  // Annual contribution and lifetime value are different measures; no combined P&L.
-  var feePerSub=addlRecovered>0?totalFeeCost/addlRecovered:0;
-
-  // Update KPIs
-  bt_setKpi('bt-k1','bt-d1',lift>0?'+'+(lift*100).toFixed(1)+'pp':'0pp',(cur*100).toFixed(1)+'% to '+(tgt*100).toFixed(1)+'%',lift>0.04?'cu':lift>0?'cw':'cd');
-  bt_setKpi('bt-k2','bt-d2',bt_fmtU(grossGain),'Gross, before retry fees',grossGain>0?'cu':'cd');
-  bt_setKpi('bt-k5','bt-d5','Not sized','Retry fee model not validated','cw');
-  bt_setKpi('bt-k4',null,bt_fmtN(Math.max(0,subsRec)),null,'cg');
-
-  // P&L KPIs
-  var ebitdaEl=document.getElementById('bt-kebitda');
-  ebitdaEl.textContent='Not sized';
-  ebitdaEl.className='kv '+(ebitdaAnnual>0?'cu':'cd');
-  document.getElementById('bt-d-ebitda').textContent='Recognition and margin bridge not validated';
-  var bpsEl=document.getElementById('bt-kebitda-bps');
-  bpsEl.textContent='Not sized';
-  bpsEl.className='kv '+(ebitdaBps>20?'cu':ebitdaBps>5?'cw':'cd');
-  document.getElementById('bt-d-ebitda-bps').textContent='Denominator and EBITDA bridge not validated';
-  var cvEl=document.getElementById('bt-kchurn-val');
-  cvEl.textContent='Not sized';
-  cvEl.className='kv cg';
-  document.getElementById('bt-d-churn-val').textContent='Bills are not unique subscribers';
-  var plEl=document.getElementById('bt-kpl-total');
-  plEl.textContent='Not sized';
-  plEl.className='kv';
-
-  // Net revenue highlight
-  document.getElementById('bt-knet').textContent='Not sized';
-  document.getElementById('bt-knet').style.color=netGain>0?'var(--gl)':'var(--rl)';
-  document.getElementById('bt-knet-ann').textContent='Requires incremental baseline versus projected fees';
-
-  // Fee breakdown
-  document.getElementById('bt-fee-per-sub').textContent='Not sized';
-  document.getElementById('bt-fee-waste').textContent='Not sized';
-  document.getElementById('bt-fee-pct-rev').textContent='Not sized';
-
-  // Fee insight
-  var fi=document.getElementById('bt-fee-insight');
-  let ficls,fitxt;
-  if(feeAsRevPct>40){
-    ficls='cx-r';
-    fitxt='Retry fees consume more than 40% of gross recovery. At this cost structure, retry logic optimization is not the right investment. Review whether your PSP charges on failed attempts and whether reducing retries per declined subscriber improves net economics. Terminal decline suppression \u2014 stopping retries on unrecoverable failures \u2014 reduces the waste cost significantly.';
-  } else if(feeAsRevPct>20){
-    ficls='cx-a';
-    fitxt='Retry fees consume '+bt_fmtPct(feeAsRevPct)+' of gross recovery \u2014 material but manageable. The highest-leverage fee reduction is suppressing retries on terminal decline categories (fraud, hard declines) where every attempt is pure cost. Eliminating those retries reduces fee waste without affecting recoverable revenue.';
-  } else if(wasteCost>grossGain*0.1){
-    ficls='cx-a';
-    fitxt='Failed retry waste represents a significant share of total fee cost. Reducing average retries per declined subscriber from '+nRetries.toFixed(1)+' to fewer attempts \u2014 by suppressing retries on terminal decline codes earlier \u2014 would improve net economics without reducing recovery on genuinely retryable failures.';
-  } else {
-    ficls='cx-g';
-    fitxt='Retry fee cost is '+bt_fmtPct(feeAsRevPct)+' of gross recovery \u2014 well within an acceptable range. The net economics justify the retry investment at this configuration. Focus remains on billthrough improvement rather than fee optimization.';
-  }
-  fi.className='cx '+ficls;
-  fi.textContent='Fee economics not validated. Baseline and projected retry volumes and fees must be reconciled.';
-
-  // Waterfall \u2014 now net of fees
-  var wfData=[
-    {label:'First-attempt collected',val:curCol,color:'#2a7a4a'},
-    {label:'Retry recovered (gross)',val:curRetry,color:'#4aa86a'},
-    
-    {label:'Passive churn loss',val:Math.max(0,pot-curNet),color:'#c0392b'},
-    {label:'Incremental gross collections',val:grossGain,color:'#c9a84c'},
-  ];
+  var p=OS.profile;
+  g('bt-ltv_mo').value=p.ltv===null?'':Number(p.ltv.toFixed(2));bt_upd('bt-ltv_v',p.ltv===null?'Unbounded':String(Number(p.ltv.toFixed(2))));
+  var shared={'bt-retry':p.recovery,'bt-fee_pct':p.feeRate,'bt-fee_fixed':p.fixedFee,'bt-n_retries':p.avgRetries,'bt-fee_failed':p.failedFee,'bt-gm_pct':p.variableCost};
+  for(var id in shared){g(id).value=shared[id];g(id).disabled=true;}
+  bt_upd('bt-rv',p.recovery+'%');bt_upd('bt-fv',p.feeRate+'%');bt_upd('bt-ffv',p.fixedFee+'c');bt_upd('bt-nrv',String(p.avgRetries));bt_upd('bt-frv',String(p.failedFee));bt_upd('bt-gmv','$'+p.variableCost.toFixed(2));
+  var retryR=p.recovery/100,region=gvs('bt-region',''),method=gvs('bt-method',''),lift=tgt-cur,pot=subs*price;
+  var model=RevenueOSModel.paymentFeeBridge({attempts:subs,price:price,current:cur,target:tgt,recovery:retryR,avgRetries:p.avgRetries,feeRate:p.feeRate/100,fixedFee:p.fixedFee/100,failedFeeMultiplier:p.failedFee,variableCost:p.variableCost});
+  var base=model.baseline,projected=model.projected,delta=model.delta,show=p.mode==='canonical',grossGain=delta.collected;
+  var bridge=RevenueOSModel.billingScope({attempts:subs,price:price,current:cur,recovery:retryR,processed:p.vol*1e6,revenue:p.revenue===null?null:p.revenue*1e6});
+  g('bt-scope').textContent='Annual initial bill face value: '+bt_fmtU(bridge.billed)+'; first-attempt collections: '+bt_fmtU(bridge.firstCollected)+'; modeled collections after retry: '+bt_fmtU(bridge.modeledCollected)+'; profile successful payment volume: '+bt_fmtU(bridge.processed)+'; recognized revenue: '+(bridge.revenue===null?'Not supplied':bt_fmtU(bridge.revenue))+'; model minus profile volume: '+(bridge.volumeDifference>=0?'+':'−')+bt_fmtU(Math.abs(bridge.volumeDifference))+'. '+(show?'Synthetic scope reconciled by construction; actual merchant data not validated.':'Scope reconciliation: not validated.')+' No conversion from processed volume to recognized revenue.';
+  var money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+  var sized=n=>show?money(n):'Not sized';
+  bt_setKpi('bt-k1','bt-d1',lift>0?'+'+(lift*100).toFixed(1)+'pp':'0pp',(cur*100).toFixed(1)+'% to '+(tgt*100).toFixed(1)+'%',lift>0?'cu':'cd');
+  bt_setKpi('bt-k2','bt-d2',money(grossGain),'Incremental gross collections before fees',grossGain>0?'cu':'cd');
+  bt_setKpi('bt-k5','bt-d5',sized(delta.totalFees),'Projected minus baseline fees','cw');
+  bt_setKpi('bt-k4',null,bt_fmtN(Math.round(delta.success)),null,'cg');
+  g('bt-knet').textContent=sized(delta.netCash);
+  g('bt-knet-ann').textContent=show?money(delta.netCash*12)+' annualized; synthetic cash, not recognized revenue':'Requires scope reconciliation';
+  g('bt-kebitda').textContent=sized(delta.contribution);
+  g('bt-d-ebitda').textContent=show?money(delta.contribution*12)+' annualized; before other costs, not EBITDA':'Scope and contribution bridge not validated';
+  g('bt-kebitda-bps').textContent='Not sized';g('bt-d-ebitda-bps').textContent='Accounting attribution not validated';
+  g('bt-kchurn-val').textContent='Not sized';g('bt-d-churn-val').textContent='Bills are not unique subscribers';
+  g('bt-kpl-total').textContent='Not sized';
+  g('bt-fee-per-sub').textContent=sized(base.totalFees);g('bt-fee-waste').textContent=sized(projected.totalFees);g('bt-fee-pct-rev').textContent=sized(delta.totalFees);
+  g('bt-fee-insight').innerHTML=show?'<p>Monthly synthetic bridge. Each successful bill is counted once; fees cover initial and retry attempts. No amounts are added to the Decision Engine.</p><div style="overflow-x:auto"><table><thead><tr><th>Measure</th><th>Baseline</th><th>Target</th><th>Change</th></tr></thead><tbody>'+[['Gross collections','collected'],['Payment fees','totalFees'],['Cash after fees','netCash'],['Other variable costs','variableCosts'],['Illustrative cash contribution','contribution']].map(([label,key])=>'<tr><td>'+label+'</td><td>'+money(base[key])+'</td><td>'+money(projected[key])+'</td><td>'+money(delta[key])+'</td></tr>').join('')+'</tbody></table></div>':'Fee economics withheld for unreconciled reported scope.';
+  var wfData=[{label:'First-attempt collected',val:base.initialSuccess*price,color:'#2a7a4a'},{label:'Retry recovered (gross)',val:base.retrySuccess*price,color:'#4aa86a'},{label:'Uncollected face value',val:pot-base.collected,color:'#c0392b'},{label:'Incremental gross collections',val:grossGain,color:'#c9a84c'}];
   var wfMax=Math.max(...wfData.map(d=>Math.abs(d.val)),1);
-  document.getElementById('bt-wfBars').innerHTML=wfData.map(d=>`
-    <div class="bar">
-      <div class="bar-v" style="color:${d.val<0?'var(--al)':'var(--ink)'}">${d.val<0?'-':''} ${bt_fmtU(Math.abs(d.val))}<\/div>
-      <div class="bar-fill" style="height:${Math.max(4,(Math.abs(d.val)/wfMax)*160)}px;background:${d.color};width:100%"><\/div>
-      <div class="bar-lbl">${d.label}<\/div>
-    <\/div>`).join('');
-
+  g('bt-wfBars').innerHTML=wfData.map(d=>'<div class="bar"><div class="bar-v">'+bt_fmtU(d.val)+'</div><div class="bar-fill" style="height:'+Math.max(4,Math.abs(d.val)/wfMax*160)+'px;background:'+d.color+';width:100%"></div><div class="bar-lbl">'+d.label+'</div></div>').join('');
   // Benchmark bars
   var b=bench[region]||bench['us'];
   document.getElementById('bt-benchLabel').textContent=b.label;
@@ -2447,87 +2339,24 @@ function bt_calc(){
     var rev=totalFail*d.share;
     // Retry cost for this category: only retryable categories incur retry fees
     var catDeclined=subs*(1-cur)*d.share;
-    var catRetryFee=d.retryable
-      ? catDeclined*((nRetries-1)*feePerFailedAttempt+feePerSuccessAttempt)*retryR
-        + catDeclined*(1-retryR)*nRetries*feePerFailedAttempt
-      : 0;
     var pri=d.retryable&&d.share>.2?'<span class="badge b-g">HIGH<\/span>':d.retryable?'<span class="badge b-a">MEDIUM<\/span>':'<span class="badge b-r">LOW<\/span>';
     return `<tr>
       <td>${d.name}<\/td>
       <td>${(d.share*100).toFixed(0)}%<\/td>
       <td style="color:${d.retryable?'#4aa86a':'#e05a4a'}">${d.retryable?'Yes':'No'}<\/td>
       <td>${bt_fmtU(rev)}<\/td>
-      <td style="color:${catRetryFee>0?'var(--al)':'var(--i3)'}">Not sized<\/td>
+      <td style="color:${'var(--i3)'}">Not sized<\/td>
       <td style="color:var(--i2)">${d.action}<\/td>
       <td>${pri}<\/td>
     <\/tr>`;
   }).join('');
 
-  // Main insight
-  var el=document.getElementById('bt-insight');
-  let cls='cx',txt='';
-  if(netGain<=0){
-    txt='Net gain is negative at this fee configuration \u2014 retry costs exceed gross recovery. Before optimizing retry timing, review whether your PSP charges on failed attempts and consider reducing retries per declined subscriber. Terminal decline suppression alone often turns negative net economics positive.';
-    cls='cx cx-r';
-  } else if(lift<=0){
-    txt='Target is at or below current rate. Adjust target upward to model improvement scenarios.';
-    cls='cx cx-r';
-  } else if(feeAsRevPct>30){
-    txt='Gross recovery is '+bt_fmtU(grossGain)+' monthly but fees consume '+bt_fmtPct(feeAsRevPct)+'of it. Net gain of '+bt_fmtU(netGain)+' is real but the fee economics warrant scrutiny. Reducing retries on terminal decline categories is the fastest way to improve net economics without reducing billthrough.';
-    cls='cx cx-a';
-  } else if(annNetGain>1e6){
-    txt=bt_fmtU(annNetGain)+' net annualized after fees \u2014 this justifies dedicated product and engineering investment. Fee cost at '+bt_fmtPct(feeAsRevPct)+' of gross recovery is within acceptable range. Focus investment on decline taxonomy and retry timing optimization to maximize the net position.';
-    cls='cx cx-g';
-  } else {
-    txt='Net gain of '+bt_fmtU(netGain)+' monthly after '+bt_fmtU(totalFeeCost)+' in retry fees. The economics are sound. Fee cost at '+bt_fmtPct(feeAsRevPct)+' of gross recovery is efficient. Focus retry timing on pay period alignment for the insufficient funds category for the highest net return per retry attempt.';
-  }
-  el.className=cls;
-  var _bit=document.getElementById('bt-insightTxt');if(_bit)_bit.textContent='Gross collections scenario only. Net fees, revenue and investment case not validated.';
-var fmtPct_orig = function(n){return n.toFixed(1)+'%'};
-
-  // \u2500\u2500 DE INJECTION \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  if(OS._initializing) return;
+  g('bt-insightTxt').textContent=show?'Synthetic arithmetic only; neither cash contribution nor gross collections are recognized revenue or EBITDA. No investment claim is approved.':'Gross diagnostic only; scope not reconciled. Net economics withheld.';
+  if(OS._initializing)return;
   clearFindings('bt-');
-  var _btNetAnn = grossGain * 12; // same gross bridge as module; not net or incremental revenue
-  var _btRetryAnn = typeof annRetryGain !== 'undefined' ? annRetryGain : 0;
-  // Key insight callout
-  var _insightEl = document.getElementById('bt-key-insight');
-  if(_insightEl) {
-    var _isDestructive = _btRetryAnn > 0 && _btNetAnn > 0;
-    if(_isDestructive) {
-      _insightEl.style.display = 'block';
-      _insightEl.innerHTML = '<div style="font-family:var(--mon);font-size:.52rem;color:#166534;margin-bottom:.2rem;letter-spacing:.06em;text-transform:uppercase">Key Insight<\/div><div style="font-size:.88rem;color:#14532d;line-height:1.5">Retry costs are approaching recovered revenue. Reducing retry attempts from current rate improves net economics significantly.<\/div>';
-    }
-  }
-  if(_btNetAnn > 0)
-    addFinding('bt-billthrough', 2, 'Billthrough Simulator',
-      'Optimize failed payment recovery \u2014 ' + fmtPct_orig(cur*100) + ' \u2192 ' + fmtPct_orig(tgt*100) + ' billthrough',
-      Math.round(_btNetAnn), 'high', {
-        why: 'Failed payments are recoverable cash flow with high LTV leverage. Current recovery is under-optimized across retry timing, recovery duration, payment method redundancy, and network-level tools. Benchmark gap: 14-day recovery window vs 45+ day best-in-class.',
-        nextStep: 'Step 1: Classify declines (soft vs hard vs technical). Step 2: Build structured retry schedule aligned to payday cycles. Step 3: Enable account updater. Step 4: Add backup payment method flow on 2nd failure.',
-        owner: 'Payments + Engineering',
-        dependency: 'Decline taxonomy from PSP reporting; account updater availability; frontend access for backup payment UX',
-        confidence: 'high',
-        dimRevenue: 2, dimCost: -1
-      });
-  if(_btRetryAnn > 0)
-    addFinding('bt-retry', 2, 'Billthrough Simulator',
-      'Intelligent retry system \u2014 structured schedule + multi-PSP routing',
-      Math.round(_btRetryAnn * 0.5), 'medium', {
-        why: 'Not all failed payments should be retried. Not all retries should happen immediately. Retry only soft declines. Stop on hard declines. Align timing to payday cycles (1st, 15th, Fridays) for +3-8% recovery uplift. Route retries across PSPs \u2014 different acquirers have different issuer relationships.',
-        nextStep: 'T+0: immediate retry (technical failures only). T+6-12h: second attempt (soft declines). T+24h: third. T+3-5d: fourth. T+7d: fifth. T+14-45d: long-tail window. Max 4-6 attempts. Cool-off 48-72h after 2 consecutive declines. Attempt 2 via secondary PSP.',
-        owner: 'Payments + Engineering',
-        dependency: 'Decline code classification; secondary PSP configured; payday calendar data',
-        confidence: 'medium',
-        dimRevenue: 1, dimRisk: -1
-      });
-
-  // Standalone retry optimization findings - fire regardless of BT inputs
-  // These use business profile data so they always appear in the DE
-  bt_addRetryFindings(subs, price, cur);
+  if(grossGain>0)addFinding('bt-billthrough',2,'Billthrough Simulator','Review first-attempt collections and retry recovery',0,'high',{why:'Review the same unique bill population and residual failures; synthetic bridge is not an approved estimate.',nextStep:'Validate initial and retry outcomes and fees against settlement data.',owner:'Payments + Engineering',dimRevenue:2,dimCost:1});
+  bt_addRetryFindings(subs,price,cur);
 }
-
-
 
 
 function bt_addRetryFindings(subs, price, curBT) {
@@ -2635,7 +2464,7 @@ function initBT() {
   var container = document.getElementById('mod-bt');
   if(!container) return;
   container.innerHTML = `<p class="mod-title">Billthrough Simulator<\/p>
-<p class="mod-desc">Illustrative gross collections only. Initial bills, successful volume and recognized revenue are distinct. Fee impact and lifetime value are not validated.<\/p>
+<p class="mod-desc">Reconciled synthetic scenario models incremental collections, fees and cash contribution; reported-data scope remains gated. Change shared assumptions in Business Profile.<\/p>
 <div class="layout">
 
     <! -- LEFT: Controls -- >
@@ -2666,7 +2495,7 @@ function initBT() {
 
       <div class="f">
         <div class="fl"><span>Payment Method<\/span><\/div>
-        <select id="bt-method" onchange="bt_setFeeDefaults();bt_calc()">
+        <select id="bt-method" onchange="bt_calc()">
           <option value="card">Card (Visa / Mastercard)<\/option>
           <option value="carrier">Carrier Billing<\/option>
           <option value="wallet">Mobile Wallet<\/option>
@@ -2702,53 +2531,49 @@ function initBT() {
 
       <div class="f">
         <div class="fl"><span>Retry Recovery Rate<\/span><strong id="bt-rv">35%<\/strong><\/div>
-        <input type="range" id="bt-retry" min="0" max="70" step="1" value="35" oninput="bt_upd('bt-rv',this.value+'%');bt_calc()">
-        <div class="fs">Share of declined transactions recovered via retry<\/div>
+        <input type="number" id="bt-retry" disabled step="any">
+        <div class="fs">Share of unique initial failed bills ultimately recovered; shared profile assumption<\/div>
       <\/div>
 
       <hr>
 
       <! -- FEE SECTION -- >
-      <div class="pt pt-fee" style="margin-top:.25rem">Retry Fee Configuration<\/div>
+      <div class="pt pt-fee" style="margin-top:.25rem">Shared payment fee assumptions<\/div>
 
       <div class="f">
         <div class="fl"><span>PSP Transaction Fee<\/span><strong class="fee" id="bt-fv">2.9%<\/strong><\/div>
-        <input type="range" id="bt-fee_pct" min="0" max="5" step="0.05" value="2.9" oninput="bt_upd('bt-fv',parseFloat(this.value).toFixed(2)+'%');bt_calc()">
+        <input type="number" id="bt-fee_pct" disabled step="any">
         <div class="fs">% of transaction value charged per attempt (success or fail varies by PSP)<\/div>
       <\/div>
 
       <div class="f">
-        <div class="fl"><span>Per-Attempt Fixed Fee (&cent;)<\/span><strong class="fee" id="bt-ffv">30c<\/strong><\/div>
-        <input type="range" id="bt-fee_fixed" min="0" max="100" step="1" value="30" oninput="bt_upd('bt-ffv',this.value+'c');bt_calc()">
-        <div class="fs">Fixed cents per retry attempt (Visa/MC authorization fee)<\/div>
+        <div class="fl"><span>Successful-bill fixed fee (&cent;)<\/span><strong class="fee" id="bt-ffv">30c<\/strong><\/div>
+        <input type="number" id="bt-fee_fixed" disabled step="any">
+        <div class="fs">Fixed fee per successful bill; failed fee multiplier applied separately<\/div>
       <\/div>
 
       <div class="f">
-        <div class="fl"><span>Avg Retries per Declined Sub<\/span><strong class="fee" id="bt-nrv">2.4<\/strong><\/div>
-        <input type="range" id="bt-n_retries" min="1" max="8" step="0.2" value="2.4" oninput="bt_upd('bt-nrv',parseFloat(this.value).toFixed(1));bt_calc()">
-        <div class="fs">Average retry attempts before success or abandonment (Visa cap: 15/30d, MC: 35/30d)<\/div>
+        <div class="fl"><span>Average retries per initial failed bill<\/span><strong class="fee" id="bt-nrv">2.4<\/strong><\/div>
+        <input type="number" id="bt-n_retries" disabled step="any">
+        <div class="fs">Includes zero attempts for bills never retried<\/div>
       <\/div>
 
       <div class="f">
-        <div class="fl"><span>Failed Retry Charge<\/span><strong class="fee" id="bt-frv">No<\/strong><\/div>
-        <select id="bt-fee_failed" onchange="bt_calc()">
-          <option value="0">No \u2014 PSP only charges on success<\/option>
-          <option value="1">Yes \u2014 charged on every attempt<\/option>
-          <option value="0.5">Partial \u2014 half-rate on failed attempts<\/option>
-        <\/select>
-        <div class="fs">Whether your PSP charges for failed authorization attempts<\/div>
+        <div class="fl"><span>Failed-attempt fee multiplier<\/span><strong class="fee" id="bt-frv">No<\/strong><\/div>
+        <input type="number" id="bt-fee_failed" disabled step="any">
+        <div class="fs">Fraction of the successful-bill fee charged on each failed initial or retry attempt<\/div>
       <\/div>
 
       <div class="f">
-        <div class="fl"><span>Gross Margin on Revenue<\/span><strong class="fee" id="bt-gmv">70%<\/strong><\/div>
-        <input type="range" id="bt-gm_pct" min="20" max="95" step="1" value="70" oninput="bt_upd('bt-gmv',this.value+'%');bt_calc()">
-        <div class="fs">Contribution margin after payment processing, COGS, and variable costs<\/div>
+        <div class="fl"><span>Other variable cost per collected bill<\/span><strong class="fee" id="bt-gmv">70%<\/strong><\/div>
+        <input type="number" id="bt-gm_pct" disabled step="any">
+        <div class="fs">Excludes payment fees and other unmodeled costs<\/div>
       <\/div>
 
       <div class="f">
-        <div class="fl"><span>Profile lifetime assumption (months)<\/span><strong class="fee" id="bt-ltv_v">15<\/strong><\/div>
+        <div class="fl"><span>Profile expected / reported lifetime (months)<\/span><strong class="fee" id="bt-ltv_v">15<\/strong><\/div>
         <input type="number" id="bt-ltv_mo" readonly min="1" max="120" step="1" value="15">
-        <div class="fs">Shared profile assumption; not a derived or verified lifetime. Recovery valuation withheld.<\/div>
+        <div class="fs">Derived from shared churn in canonical mode; independent in reported mode. Recovery valuation withheld.<\/div>
       <\/div>
     <\/div>
 
@@ -2769,14 +2594,14 @@ function initBT() {
           <div class="kd" id="bt-d2">\u2014<\/div>
         <\/div>
         <div class="kpi">
-          <div class="kl">Total Retry Cost / Mo<\/div>
+          <div class="kl">Incremental payment fees / month<\/div>
           <div class="kv cw" id="bt-k5">\u2014<\/div>
           <div class="kd" id="bt-d5">\u2014<\/div>
         <\/div>
         <div class="kpi">
-          <div class="kl">Additional Initial Bills Collected<\/div>
+          <div class="kl">Additional unique bills collected<\/div>
           <div class="kv cg" id="bt-k4">\u2014<\/div>
-          <div class="kd">Before retries, per month at target rate<\/div>
+          <div class="kd">After retries, per month at target rate<\/div>
         <\/div>
       <\/div>
 
@@ -2788,12 +2613,12 @@ function initBT() {
       <\/div>
 
       <! -- P&L / EBITDA strip -- >
-      <div style="background:var(--s2);padding:.6rem 1.25rem;border-bottom:1px solid var(--b1)"><span style="font-family:var(--mon);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--i3)">P&amp;L Impact<\/span><\/div>
+      <div style="background:var(--s2);padding:.6rem 1.25rem;border-bottom:1px solid var(--b1)"><span style="font-family:var(--mon);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--i3)">Illustrative cash bridge (not P&amp;L)<\/span><\/div>
       <div class="g4">
         <div class="kpi">
-          <div class="kl">EBITDA Contribution<\/div>
+          <div class="kl">Incremental cash contribution / month<\/div>
           <div class="kv" id="bt-kebitda">\u2014<\/div>
-          <div class="kd" id="bt-d-ebitda">Net gain \u00D7 gross margin<\/div>
+          <div class="kd" id="bt-d-ebitda">Cash after fees less other modeled variable costs<\/div>
         <\/div>
         <div class="kpi">
           <div class="kl">EBITDA Impact (bps)<\/div>
@@ -2808,28 +2633,28 @@ function initBT() {
         <div class="kpi">
           <div class="kl">Combined P&amp;L (not sized)<\/div>
           <div class="kv cg" id="bt-kpl-total">\u2014<\/div>
-          <div class="kd">EBITDA + churn value / yr<\/div>
+          <div class="kd">Not additive<\/div>
         <\/div>
       <\/div>
 
       <! -- Fee breakdown -- >
       <div class="cw2">
-        <div class="ct">Retry Fee Breakdown<\/div>
+        <div class="ct">Payment Fee Bridge<\/div>
         <div class="fee-row">
           <div class="fee-cell">
-            <div class="fee-label">Cost per Recovered Sub<\/div>
+            <div class="fee-label">Baseline fees / month<\/div>
             <div class="fee-val" id="bt-fee-per-sub">\u2014<\/div>
-            <div class="fee-sub">Avg across all retries<\/div>
+            <div class="fee-sub">Initial and retry attempts<\/div>
           <\/div>
           <div class="fee-cell">
-            <div class="fee-label">Failed Retry Waste<\/div>
+            <div class="fee-label">Projected fees / month<\/div>
             <div class="fee-val" id="bt-fee-waste">\u2014<\/div>
-            <div class="fee-sub">Fees paid on unrecovered attempts<\/div>
+            <div class="fee-sub">Initial and retry attempts<\/div>
           <\/div>
           <div class="fee-cell">
-            <div class="fee-label">Fee as % of Recovery<\/div>
+            <div class="fee-label">Incremental fee change / month<\/div>
             <div class="fee-val" id="bt-fee-pct-rev">\u2014<\/div>
-            <div class="fee-sub">Retry cost / gross gain<\/div>
+            <div class="fee-sub">Projected minus baseline<\/div>
           <\/div>
         <\/div>
         <div id="bt-fee-insight" class="cx" style="margin-top:1px"><\/div>
@@ -2839,7 +2664,7 @@ function initBT() {
 
       <! -- Waterfall chart -- >
       <div class="cw2">
-        <div class="ct">Revenue Waterfall \u2014 Current vs Target (Net of Fees)<\/div>
+        <div class="ct">Gross collections diagnostic (before fees)<\/div>
         <div class="bars" id="bt-wfBars"><\/div>
       <\/div>
 
@@ -2874,7 +2699,7 @@ function initBT() {
     <\/div>
   <\/div>`;
   // Re-init any default state
-  if(typeof bt_setFeeDefaults === 'function') bt_setFeeDefaults();
+
   // Pre-populate from profile
   syncProfile();
   var p = OS.profile;
@@ -3244,7 +3069,7 @@ function isc_injectDE() {
     ? pmpSelectedMkts.map(function(m){return m.toLowerCase();})
     : null;
   if(!_selectedMkts) return;  // require PMP to be configured first
-  var _userRevenue = OS.profile.revenue * 1e6;
+  var _userRevenue = 0; // issuer population and approval amounts not reconciled
   var _weak = issuers.filter(function(d) {
     if(d.status !== 'investigate') return false;
     if(_selectedMkts) {
@@ -3256,11 +3081,11 @@ function isc_injectDE() {
   _weak.slice(0,3).forEach(function(d, i) {
     var _gap = Math.max(0, 90 - d.auth);
     var _rev = Math.round(_gap * 0.01 * _userRevenue * 0.12); // 1pp auth gap \u00D7 user's volume
-    if(_rev > 0)
+    if(_gap > 0)
       addFinding('isc-' + d.name.replace(/\s+/g,'-'), 2, 'Issuer Scorecard',
         d.name + ' (' + d.mkt + ') \u2014 auth rate gap ' + _gap.toFixed(1) + 'pp below benchmark',
         _rev, 'high', {
-          why: d.name+' is approving at '+d.auth+'% vs '+(d.auth - d.vs).toFixed(1)+'% market benchmark. A '+_gap.toFixed(1)+'pp gap at your volume = $'+fmt(_rev)+' in missed approvals annually.',
+          why: d.name+' is approving at '+d.auth+'% vs '+(d.auth - d.vs).toFixed(1)+'% market benchmark. A '+_gap.toFixed(1)+'pp illustrative gap; issuer-specific volume and opportunity are not sized.',
           nextStep: 'Request issuer-specific decline data from PSP. Identify top decline codes. Schedule issuer call to discuss program parameters.',
           owner: 'Payments',
           dependency: 'PSP must provide issuer-level decline breakdown',
@@ -3642,11 +3467,11 @@ function co_calcLTV(price,vchurn,pchurn,bt,dun){
 function co_update(){
   if(!document.getElementById('co-kpis')) return;
   var news=+gvs('co-news', 0),price=+gvs('co-price', 0),
-    vc=+gvs('co-vchurn', 0),pc=+gvs('co-pchurn', 0),
+    vc=OS.profile.voluntary,pc=+gvs('co-pchurn', 0),
     bt=+gvs('co-bt', 0),dun=+gvs('co-dun', 0);
   document.getElementById('co-news-v').textContent=co_fmtN(news);
   document.getElementById('co-price-v').textContent='$'+price.toFixed(2);
-  document.getElementById('co-vol-v').textContent=vc.toFixed(1)+'%';
+  g('co-vchurn').value=vc;g('co-vchurn').disabled=true;document.getElementById('co-vol-v').textContent=vc.toFixed(1)+'%';
   document.getElementById('co-pass-v').textContent=pc.toFixed(1)+'%';
   document.getElementById('co-bt-v').textContent=bt.toFixed(1)+'%';
   document.getElementById('co-dun-v').textContent=dun+'%';
@@ -3655,7 +3480,7 @@ function co_update(){
   var cohortRevM1=news*price;
   var passNet=Math.round(news*pc/100);
   document.getElementById('co-kpis').innerHTML=`
-    <div class="ti"><div class="tl">24-month modeled gross cohort value<\/div><div class="tv cg">${co_fmt(ltv)}<\/div><div class="ts2">Per acquired subscriber; ${modeled.billedMonths.toFixed(2)} modeled billable months within 24 months; uncapped expected lifetime: ${modeled.uncappedExpectedMonths===null?'unbounded at zero churn':modeled.uncappedExpectedMonths.toFixed(2)+' months'}. Profile lifetime assumption: ${OS.profile.ltv} months (not reconciled)<\/div><\/div>
+    <div class="ti"><div class="tl">24-month modeled gross cohort value<\/div><div class="tv cg">${co_fmt(ltv)}<\/div><div class="ts2">Per acquired subscriber; ${modeled.billedMonths.toFixed(2)} modeled billable months within 24 months; uncapped expected lifetime: ${modeled.uncappedExpectedMonths===null?'unbounded at zero churn':modeled.uncappedExpectedMonths.toFixed(2)+' months'}. Profile lifetime: ${OS.profile.ltv===null?'unbounded':OS.profile.ltv.toFixed(2)+' months'} (${OS.profile.mode==='canonical'?'derived from shared churn':'independent; not reconciled'})<\/div><\/div>
     <div class="ti"><div class="tl">Total monthly churn<\/div><div class="tv cw">${totalChurnPct.toFixed(1)}%<\/div><div class="ts2">${vc.toFixed(1)}% voluntary + ${pc.toFixed(1)}% net passive<\/div><\/div>
     <div class="ti"><div class="tl">Initial monthly cohort billings<\/div><div class="tv cg">${co_fmt(cohortRevM1)}<\/div><div class="ts2">Synthetic new subscribers; before collection<\/div><\/div>
     <div class="ti"><div class="tl">Net passive loss<\/div><div class="tv cd">${co_fmt(passNet*price)}<\/div><div class="ts2">Face value, not incremental revenue<\/div><\/div>`;
@@ -3672,7 +3497,7 @@ function co_update(){
   g('co-pass-net').textContent=co_fmtN(passNet)+' subs';
   g('co-v-title').textContent='Recovery sizing withheld';
   g('co-v-implication').textContent='Passive churn treated as net loss after recovery; confirm definition before modeling recovery.';
-  g('co-v-body').textContent='Actual churn, attempted renewals, failed bills and recovered subscribers must be reconciled for the same cohort. The profile lifetime is a separate assumption.';
+  g('co-v-body').textContent='Actual churn, attempted renewals, failed bills and recovered subscribers must be reconciled for the same cohort. Canonical expected lifetime derives from shared churn; reported lifetime remains independent.';
   g('co-ltv-insight').textContent='Billthrough sensitivity not sized: net passive churn cannot be reduced by retries a second time.';
 
 }
@@ -3748,7 +3573,7 @@ function initCohort() {
     <div class="ig">
       <div class="f"><div class="fl"><span>Monthly New Subscribers<\/span><strong id="co-news-v">50,000<\/strong><\/div><input type="range" id="co-news" min="1000" max="10000000" step="1000" value="50000" oninput="co_update()"><span class="fs">New subscribers acquired per month<\/span><\/div>
       <div class="f"><div class="fl"><span>Monthly Price (USD)<\/span><strong id="co-price-v">$12.00<\/strong><\/div><input type="number" id="co-price" readonly min="1" max="999" step="0.5" value="12" oninput="co_update()"><span class="fs">Average monthly subscription price<\/span><\/div>
-      <div class="f"><div class="fl"><span>Voluntary Churn Rate<\/span><strong id="co-vol-v">4.2%<\/strong><\/div><input type="range" id="co-vchurn" min="1" max="15" step="0.1" value="4.2" oninput="co_update()"><span class="fs">Monthly voluntary cancellation rate<\/span><\/div>
+      <div class="f"><div class="fl"><span>Voluntary Churn Rate<\/span><strong id="co-vol-v">4.2%<\/strong><\/div><input type="number" id="co-vchurn" disabled step="any" value="4.2" oninput="co_update()"><span class="fs">Monthly voluntary cancellation rate<\/span><\/div>
       <div class="f"><div class="fl"><span>Passive Churn Rate<\/span><strong id="co-pass-v">3.1%<\/strong><\/div><input type="number" id="co-pchurn" readonly min="0" max="30" step="0.1" value="3.1" oninput="co_update()"><span class="fs">Net monthly passive loss after recovery; confirm definition<\/span><\/div>
       <div class="f"><div class="fl"><span>Billthrough Rate<\/span><strong id="co-bt-v">78.0%<\/strong><\/div><input type="number" id="co-bt" readonly min="50" max="100" step="0.1" value="78.0" oninput="co_update()"><span class="fs">Share of billing attempts that succeed<\/span><\/div>
       <div class="f"><div class="fl"><span>Dunning Recovery Rate<\/span><strong id="co-dun-v">22%<\/strong><\/div><input type="range" disabled id="co-dun" min="5" max="60" step="1" value="22" oninput="co_update()"><span class="fs">Share of passive churn recovered via dunning<\/span><\/div>
@@ -4542,6 +4367,12 @@ function cop_buildCoP(){
     '<div class="kpi-cell"><div class="kpi-n good">Not sized<\/div><div class="kpi-l">Combined Addressable Savings<\/div><div class="kpi-bench">' + savings.length + ' candidate interventions · financial sizing withheld<\/div><\/div>' +
     '<\/div>';
 
+  var cp=OS.profile;
+  if(cp.mode==='canonical'){
+    var fee=RevenueOSModel.paymentFeeBridge({attempts:cp.attempts,price:cp.price,current:cp.bt/100,target:cp.bt/100,recovery:cp.recovery/100,avgRetries:cp.avgRetries,feeRate:cp.feeRate/100,fixedFee:cp.fixedFee/100,failedFeeMultiplier:cp.failedFee,variableCost:cp.variableCost}).baseline;
+    var formatMoney=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+    g('cop-kpi-area').insertAdjacentHTML('afterbegin','<div class="cx" id="cop-canonical-bridge">Shared subscription scenario: '+formatMoney(fee.totalFees*12)+' annual baseline processing fees; '+(fee.collected>0?(fee.totalFees/fee.collected*10000).toFixed(2)+' bps':'bps undefined at zero collections')+'. The detailed fee stack below is a separate illustrative scenario, not added to the shared bridge.</div>');
+  }
   // Fee breakdown table showing each component weighted by normalized volume share
   var shareNote = (Math.abs((psp1ShareInput + psp2ShareInput) - 1) > 0.01)
     ? ' · normalized from entered shares ' + Math.round(psp1ShareInput*100) + '% / ' + Math.round(psp2ShareInput*100) + '%'
@@ -5766,23 +5597,36 @@ function initAudit() {
 }
 function syncProfile() {
   var p = OS.profile;
-  p.vol      = +gvs('bp-vol',     p.vol     || 180);
-  p.revenue  = +gvs('bp-revenue', p.revenue || 50);
-  p.atv      = +gvs('bp-atv',     p.atv     || 14);
-  p.attempts = +gvs('bp-attempts',p.attempts|| 1200000);
-  p.bt       = +gvs('bp-bt',      p.bt      || 88);
-  p.auth     = +gvs('bp-auth',    p.auth    || 82);
-  p.churn    = +gvs('bp-churn',   p.churn   ?? 6.5);
-  p.ltv      = +gvs('bp-ltv',     p.ltv     || 15);
-  p.vamp     = +gvs('bp-vamp',    p.vamp    ?? 0.8);
-  p.price    = +gvs('bp-price',   p.price   || 14);
-  p.biz      = gvs('bp-biz',  p.biz  || 'sub');
-  p.market   = gvs('bp-market', p.market || 'us');
-  OS.annualRevenue = p.revenue;
+  var mode=g('bp-mode').value, prior=p.mode;
+  var proposed={};
+  var fields={attempts:'bp-attempts',bt:'bp-bt',auth:'bp-auth',churn:'bp-churn',vamp:'bp-vamp',price:'bp-price',recovery:'bp-recovery',voluntary:'bp-voluntary',feeRate:'bp-fee-rate',fixedFee:'bp-fixed-fee',avgRetries:'bp-avg-retries',failedFee:'bp-failed-fee',variableCost:'bp-variable-cost'};
+  try {
+    for(var k in fields){var el=g(fields[k]);if(el.value===''||!el.checkValidity())throw Error('Enter valid '+k);proposed[k]=Number(el.value);}
+    if(!Number.isSafeInteger(proposed.attempts)||proposed.attempts>1e9)throw Error('Monthly bills must be a whole number up to 1 billion');
+    if(proposed.voluntary+proposed.churn>100||proposed.avgRetries<proposed.recovery/100)throw Error('Churn must total at most 100%; average retries must cover recovered bills.');
+    var rev=g('bp-revenue').value===''?null:Number(g('bp-revenue').value);
+    if(!g('bp-revenue').checkValidity())throw Error('Invalid recognized revenue');
+    if(mode===prior && mode==='reported'){
+      if(['bp-vol','bp-atv','bp-ltv'].some(id=>g(id).value===''||!g(id).checkValidity()))throw Error('Enter valid reported volume, ticket and lifetime');
+      p.reportedVol=+g('bp-vol').value;p.reportedATV=+g('bp-atv').value;p.reportedLTV=+g('bp-ltv').value;p.reportedRevenue=rev;
+    }
+    if(prior==='canonical'&&mode==='canonical')p.canonicalRevenue=rev;
+    Object.assign(p,proposed);p.mode=mode;
+    if(mode==='canonical'){
+      var canonical=RevenueOSModel.canonicalSubscription({attempts:p.attempts,price:p.price,current:p.bt/100,recovery:p.recovery/100,voluntary:p.voluntary/100,passive:p.churn/100,revenue:p.canonicalRevenue==null?null:p.canonicalRevenue*1e6});
+      p.vol=canonical.annualSuccessfulVolume/1e6;p.atv=canonical.atv;p.ltv=canonical.cohort.uncappedExpectedMonths;p.revenue=p.canonicalRevenue??null;
+    }else{p.vol=p.reportedVol;p.atv=p.reportedATV;p.ltv=p.reportedLTV;p.revenue=p.reportedRevenue;}
+    for(var k2 of ['vol','atv','ltv']){var f=g('bp-'+k2);f.readOnly=mode==='canonical';f.value=p[k2]===null?'':Number(p[k2].toFixed(6));}
+    g('bp-revenue').value=p.revenue===null?'':p.revenue;
+    g('bp-scope-status').textContent=mode==='canonical'?'Synthetic fixed-price subscription: volume, ticket and expected lifetime are derived. Recognized revenue is independent; not verified.':'Independent reported-input illustration: volume and lifetime may not reconcile; no net cash sizing.';
+    p.biz=mode==='canonical'?'sub':g('bp-biz').value;g('bp-biz').value=p.biz;g('bp-biz').disabled=mode==='canonical';
+    p.market=g('bp-market').value;OS.annualRevenue=p.revenue;return true;
+  }catch(e){g('bp-scope-status').textContent='Input not applied: '+e.message+'. Outputs remain on the last valid profile.';return false;}
+
 }
 
 function profileRefresh() {
-  syncProfile();
+  if(!syncProfile())return;
   window._profileSaved = true;
   // Show saved confirmation on button
   var _btn = document.querySelector('#mod-profile .btn-primary');
@@ -5801,7 +5645,7 @@ function profileRefresh() {
     refresh('bt-',bt_calc);
   }
   if(g('co-kpis')) {
-    g('co-price').value=OS.profile.price; g('co-pchurn').value=OS.profile.churn; g('co-bt').value=OS.profile.bt;
+    g('co-price').value=OS.profile.price; g('co-vchurn').value=OS.profile.voluntary; g('co-pchurn').value=OS.profile.churn; g('co-bt').value=OS.profile.bt;
     refresh('co-',co_update);
   }
   if(g('cop-vol')) {
@@ -5819,7 +5663,7 @@ function initProfile() {
   var p = OS.profile;
   el.innerHTML =
     '<p class="mod-title">Business Profile<\/p>' +
-    '<p class="mod-desc">Your operating parameters \u2014 volume, pricing, and performance baselines. Profile values initialize relevant diagnostics. Module-specific inputs remain separate scenarios until reconciled.<\/p>' +
+    '<p class="mod-desc">Your operating parameters \u2014 volume, pricing, and performance baselines. Choose a reconciled synthetic subscription or independently reported inputs. No actual merchant accounting or combined opportunity sizing is approved.<\/p>' +
     '<p class="sec-label" style="margin-bottom:.75rem">Merchant Persona<\/p>' +
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:1.5rem" id="bp-persona-grid">' +
       ['subscription','growth','efficiency','enterprise','platform','balanced'].map(function(pid) {
@@ -5833,27 +5677,28 @@ function initProfile() {
       }).join('') +
     '<\/div>' +
     '<p class="sec-label" style="margin-bottom:.75rem">Operating Parameters<\/p>' +
+    '<div class="field"><div class="field-label">Scenario basis</div><select id="bp-mode" onchange="profileRefresh()"><option value="canonical">Reconciled synthetic subscription</option><option value="reported">Independent reported inputs (synthetic)</option></select><p class="cx" id="bp-scope-status"></p></div>' +
     '<div class="input-grid">' +
       '<div class="field"><div class="field-label">Annual Successful Payment Volume ($M)<\/div>' +
-        '<input type="number" id="bp-vol" value="'+(p.vol||180)+'" min="1" max="10000" step="10" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-vol" value="'+(p.vol||180)+'" min="1" max="10000" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Annual Recognized Revenue ($M)<\/div>' +
-        '<input type="number" id="bp-revenue" value="'+(p.revenue||50)+'" min="0.1" max="5000" step="1" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-revenue" value="'+(p.mode==='canonical'?(p.canonicalRevenue??''):(p.reportedRevenue??''))+'" min="0" max="5000" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Avg Transaction Value ($)<\/div>' +
-        '<input type="number" id="bp-atv" value="'+(p.atv||14)+'" min="1" max="1000" step="1" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-atv" value="'+(p.atv||14)+'" min="1" max="1000" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Monthly Unique Initial Bills (excludes retries)<\/div>' +
-        '<input type="number" id="bp-attempts" value="'+(p.attempts||1200000)+'" min="1000" step="10000" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-attempts" value="'+(p.attempts||1200000)+'" min="1000" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">First-attempt collection rate (%)<\/div>' +
-        '<input type="number" id="bp-bt" value="'+(p.bt||88)+'" min="50" max="100" step="0.1" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-bt" value="'+(p.bt||88)+'" min="50" max="100" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Auth Rate (%)<\/div>' +
-        '<input type="number" id="bp-auth" value="'+(p.auth||82)+'" min="50" max="100" step="0.1" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-auth" value="'+(p.auth||82)+'" min="50" max="100" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Monthly Price ($)<\/div>' +
-        '<input type="number" id="bp-price" value="'+(p.price||14)+'" min="1" max="999" step="0.5" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-price" value="'+(p.price||14)+'" min="1" max="999" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Net Passive Churn Rate (%/mo; assumed after recovery)<\/div>' +
-        '<input type="number" id="bp-churn" value="'+(p.churn||6.5)+'" min="0" max="30" step="0.1" oninput="profileRefresh()"><\/div>' +
-      '<div class="field"><div class="field-label">Assumed Subscriber Lifetime (months)<\/div>' +
-        '<input type="number" id="bp-ltv" value="'+(p.ltv||15)+'" min="1" max="120" step="1" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-churn" value="'+(p.churn||6.5)+'" min="0" max="30" step="any" oninput="profileRefresh()"><\/div>' +
+      '<div class="field"><div class="field-label">Expected / reported lifetime (months)<\/div>' +
+        '<input type="number" id="bp-ltv" value="'+(p.ltv||15)+'" min="1" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">VAMP Ratio (%)<\/div>' +
-        '<input type="number" id="bp-vamp" value="'+(p.vamp||0.8)+'" min="0" max="5" step="0.05" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-vamp" value="'+(p.vamp||0.8)+'" min="0" max="5" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Business Model<\/div>' +
         '<select id="bp-biz" onchange="profileRefresh()">' +
           '<option value="sub"'+(p.biz==='sub'?' selected':'')+'>Subscription / Recurring<\/option>' +
@@ -5871,8 +5716,16 @@ function initProfile() {
           '<option value="in"'+(p.market==='in'?' selected':'')+'>India<\/option>' +
           '<option value="global"'+(p.market==='global'?' selected':'')+'>Global / Multi-market<\/option>' +
         '<\/select><\/div>' +
+      '<div class="field"><div class="field-label">Retry recovery (% of initial failures)</div><input type="number" id="bp-recovery" value="'+p.recovery+'" min="0" max="100" step="any" oninput="profileRefresh()"></div>' +
+      '<div class="field"><div class="field-label">Voluntary churn (% of starting cohort/month)</div><input type="number" id="bp-voluntary" value="'+p.voluntary+'" min="0" max="100" step="any" oninput="profileRefresh()"></div>' +
+      '<div class="field"><div class="field-label">Success fee (% of collected bill)</div><input type="number" id="bp-fee-rate" value="'+p.feeRate+'" min="0" max="100" step="any" oninput="profileRefresh()"></div>' +
+      '<div class="field"><div class="field-label">Success fixed fee (cents)</div><input type="number" id="bp-fixed-fee" value="'+p.fixedFee+'" min="0" max="10000" step="any" oninput="profileRefresh()"></div>' +
+      '<div class="field"><div class="field-label">Average retry attempts per initial failed bill (including zero)</div><input type="number" id="bp-avg-retries" value="'+p.avgRetries+'" min="0" max="100" step="any" oninput="profileRefresh()"></div>' +
+      '<div class="field"><div class="field-label">Failed fee multiplier (0–1)</div><input type="number" id="bp-failed-fee" value="'+p.failedFee+'" min="0" max="1" step="any" oninput="profileRefresh()"></div>' +
+      '<div class="field"><div class="field-label">Other variable cost per collected bill ($, excludes payment fees)</div><input type="number" id="bp-variable-cost" value="'+p.variableCost+'" min="0" max="10000" step="any" oninput="profileRefresh()"></div>' +
     '<\/div>' +
     '<div class="btn-row"><button class="btn btn-primary" onclick="profileRefresh()">Save &amp; Refresh All Modules<\/button><\/div>';
+  g("bp-mode").value=p.mode;
   // After render, if we have saved values set them back
   if(window._profileSaved) {
     var _fields = {
@@ -5890,6 +5743,7 @@ function initProfile() {
     var _mkt = document.getElementById('bp-market');
     if(_mkt && p.market) _mkt.value = p.market;
   }
+  syncProfile();
 }
 
 function initModules() {
@@ -6339,7 +6193,7 @@ function initACQ() {
   // Set annual rev from profile
   var revSel = document.getElementById('acq-annual-rev');
   if(revSel) {
-    var r = p_synced.revenue || p.revenue || 50;
+    var r = 50; // independent synthetic acquisition scenario, not recognized revenue
     revSel.value = r < 10 ? '5' : r < 50 ? '25' : r < 100 ? '75' : r < 500 ? '200' : '750';
   }
 
