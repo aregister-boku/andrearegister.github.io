@@ -22,3 +22,9 @@ Owner UAT on hosted R0.1-rc.1; fix remaining draft labels (e.g. payment method h
 
 ## 2026-12-21: owner UAT of R0.1-rc.1 and next candidate
 Hosted staging R0.1-rc.1: https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/ — product owner accepted staging environment only; explicitly rejected model promotion. See UAT_R0.1-rc.1.md. R0.1-rc.2 source on draft PR #2: 14 local deterministic/source checks passed; browser unable to launch in local environment, CI pending. Do not publish rc.2 until browser integration passes. Do not promote production until remaining P0 gates and owner approval. 
+
+### Hosted rc.2 — ready for UAT, not production
+- Source CI [50856378643](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50856378643): PASS (model/source checks, browser regression & UAT export).
+- Staging snapshot PR [#4](https://github.com/aregister-boku/andrearegister.github.io/pull/4): isolated staging smoke CI [50856650237](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50856650237) PASS. Merged commit `3dfac814663f366495b2da709f2bfa3078c26246`; diff restricted to staging snapshot and staging-specific test.
+- Live browser verified title and banner R0.1-rc.2, return-to-production link, canonical profile labels. Hosted stage ready for owner UAT. Production root unchanged by this deployment.
+- Remaining production gates: owner approval of metric definitions, full independent module fee/cost/recognition and overlap reconciliation, verified benchmark provenance, additional edge-case/browser/accessibility tests, explicit owner acceptance. No actual outcome claims, aggregate or business exports approved.
