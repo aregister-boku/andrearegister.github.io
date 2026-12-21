@@ -34,7 +34,11 @@
     const b=collectionBridge({attempts,price,current,target:current,recovery});
     within(processed,0,Number.MAX_SAFE_INTEGER,'processed');
     within(revenue,0,Number.MAX_SAFE_INTEGER,'revenue');
-    return {billed:b.billings*12,firstCollected:b.billings*current*12,modeledCollected:b.baseline*12,processed,revenue};
+    const modeledCollected=b.baseline*12;
+    return {billed:b.billings*12,firstCollected:b.billings*current*12,modeledCollected,processed,revenue,
+      recovered:(b.baseline-b.billings*current)*12,uncollected:(b.billings-b.baseline)*12,
+      volumeDifference:modeledCollected-processed};
+    // Even a zero difference does not establish population or recognition equivalence.
   }
   // Voluntary and net passive loss must be mutually exclusive shares of the starting cohort.
   // Month 1 is acquisition; a cohort earns price at month 1, then renews with constant survival.
@@ -44,8 +48,13 @@
     within(voluntary+passive,0,1,'total churn'); within(months,1,120,'horizon');
     if(!Number.isInteger(months)) throw new RangeError('horizon');
     const churn=voluntary+passive;
-    let grossValue=0; for(let m=0;m<months;m++) grossValue+=price*Math.pow(1-churn,m);
-    return {churn,grossValue};
+    const periods=[]; let grossValue=0, billedMonths=0;
+    for(let m=1;m<=months;m++) {
+      const startRetention=Math.pow(1-churn,m-1),endRetention=Math.pow(1-churn,m);
+      billedMonths+=startRetention;grossValue+=price*startRetention;
+      periods.push({month:m,startRetention,endRetention,grossBillingsPerSubscriber:price*startRetention});
+    }
+    return {churn,grossValue,billedMonths,uncappedExpectedMonths:churn>0?1/churn:null,periods};
   }
   function flatFeeBps(rate,fixed,ticket) {
     within(rate,0,1,'rate'); within(fixed,0,Number.MAX_SAFE_INTEGER,'fixed');
@@ -59,10 +68,34 @@
     // Cost module also includes recovery and revenue levers; do not infer measure from layer.
     return 'unknown';
   }
+  const TOKEN_FAMILY='credential-lifecycle';
+  // Explicit overlap family; retain original diagnostic provenance without adding their amounts.
+  function candidateRegistry(records) {
+    const groups=new Map(), plain=[], ids=new Set();
+    for(const f of records) {
+      if(ids.has(f.id)) throw new Error('Duplicate opportunity ID: '+f.id);
+      ids.add(f.id);
+      if(!f.family) {plain.push(f);continue;}
+      const items=groups.get(f.family)||[];
+      items.push(f);groups.set(f.family,items);
+    }
+    for(const [family,items] of groups) {
+      if(family!==TOKEN_FAMILY) throw new Error('Unregistered overlap family: '+family);
+      items.sort((a,b)=>a.id.localeCompare(b.id));
+      const modules=[...new Set(items.map(x=>x.module))].sort();
+      plain.push({id:'family-'+family,family,title:'Review network tokenization and credential lifecycle',
+        module:modules.join(' / '),layers:[...new Set(items.map(x=>x.layer))].sort(),
+        sourceIds:items.map(x=>x.id),measure:'unknown',validation:'legacy',revenue:0,amountCents:null,scope:null,
+        effortWeeks:Math.max(...items.map(x=>x.effortWeeks||1)),owner:'Payments + Engineering',
+        nextStep:'Reconcile eligible stored credentials; evaluate account updater, network token coverage, authorization, fee and penalty effects separately. Do not add these effects.',
+        dimRevenue:2,dimCost:2,dimPerf:1,dimRisk:0});
+    }
+    return plain.sort((a,b)=>a.id.localeCompare(b.id));
+  }
   // Values can be totaled only if reviewed for the same scenario, measure and horizon
   // and their mutually exclusive source populations are attested. No cross-measure sum.
   function reconcile(records) {
-    const buckets = Object.create(null), excluded = [], seen = new Set();
+    const buckets = Object.create(null), excluded = [], seen = new Set(), families = new Set();
     for (const f of records) {
       if (seen.has(f.id)) throw new Error('Duplicate opportunity ID: '+f.id);
       seen.add(f.id);
@@ -70,6 +103,11 @@
           !['collections','cost'].includes(f.measure) || f.horizon !== '12m' ||
           !Number.isSafeInteger(f.amountCents) || f.amountCents < 0) {
         excluded.push(f.id); continue;
+      }
+      if(f.family) {
+        const familyKey=f.scenario+'|'+f.horizon+'|'+f.family;
+        if(families.has(familyKey)) throw new Error('Overlapping intervention family: '+f.family);
+        families.add(familyKey);
       }
       const key = f.scenario+'|'+f.measure+'|'+f.horizon;
       const b = buckets[key] ||= {measure:f.measure, scenario:f.scenario, horizon:f.horizon, amountCents:0, scopes:new Set(), ids:[]};
@@ -88,5 +126,5 @@
       (f.dimPerf||0)*weight('auth')+(f.dimRisk||0)*weight('risk'))/Math.max(1,f.effortWeeks||1);
     return records.slice().sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id));
   }
-  return {measures, classify, collectionBridge, billingScope, cohortBaseline, flatFeeBps, reconcile, rank};
+  return {measures, classify, collectionBridge, billingScope, cohortBaseline, flatFeeBps, candidateRegistry, reconcile, rank};
 });
