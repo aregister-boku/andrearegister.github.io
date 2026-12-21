@@ -12,8 +12,8 @@
 | ROS-007 | P0 | CoP economics/fee mix/benchmark | Partial: exact volume/VAMP, suppress unsupported total, no arbitrary saving floor; audit levers and actual fee conventions |
 | ROS-008 | P0 | Acquisition, issuer, anomaly, cohort, stack calculations | Open: independently reproduce each formula; remove unsupported legacy numeric claims |
 | ROS-009 | P0 | Capacity, dependencies and strategy independence | Partial: rank by strategic relevance, no FTE claim or committed plan; true role-weeks scheduler pending |
-| ROS-010 | P0 | Single result across executive/table/exports, data quality | Partial: candidate view and CSV align, unsupported rollups removed; legacy module panels/other output audit and browser test pending |
-| ROS-011 | P0 | CI, staging, golden fixtures and release gates | Partial: local unit/source tests; browser CI, hosted staging, owner UAT, branch protection, rollback and Pages smoke pending |
+| ROS-010 | P0 | Single result across executive/table/exports, data quality | Partial: candidate view and CSV align, unsupported rollups removed; legacy module panels/other output audit pending; basic registry/CSV browser smoke passed |
+| ROS-011 | P0 | CI, staging, golden fixtures and release gates | Partial: 11 local and GitHub unit/source checks + basic browser/CSV smoke PASS (run 50846667871); expanded browser regression, hosted staging, owner UAT, branch protection and Pages smoke pending |
 | ROS-012 | P0 | Benchmark register and provenance | Open: validate every source/definition/date/geography and classify actual vs synthetic |
 | ROS-013 | P1 | Accessibility, mobile layouts, design cohesion, explanatory diagrams | Open after P0 |
 | ROS-014 | P1 | Canonical portfolio URL, cross-link, search preview, visual proof | Open; retain nested Pages URL until domain/routing decision |
