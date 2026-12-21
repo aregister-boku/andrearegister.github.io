@@ -626,7 +626,7 @@ body.tab-de .de-strip { display: flex; }
   </span>
 </nav>
 
-<aside role="note" style="padding:.85rem 1.25rem;background:var(--bg2);border-bottom:2px solid var(--acc);color:var(--ink);font-size:.85rem;line-height:1.55"><strong>Prototype — financial model under validation.</strong> Manual or synthetic inputs only. Individual estimates may overlap and mix financial measures; combined results, staffing plans and exports are not validated for business decisions.</aside>
+<aside role="note" style="padding:.85rem 1.25rem;background:var(--bg2);border-bottom:2px solid var(--acc);color:var(--ink);font-size:.85rem;line-height:1.55"><strong>Staging R0.1 — financial model under validation.</strong> Manual or synthetic inputs only. Individual estimates may overlap and mix financial measures; combined results, staffing plans and exports are not validated for business decisions.</aside>
 
 <!-- TAB NAVIGATION -->
 <div class="os-tabs-wrapper" id="os-tabs-wrapper">
@@ -658,7 +658,7 @@ body.tab-de .de-strip { display: flex; }
       </div>
     </div>
   </div>
-  <div style="font-family:var(--mon);font-size:.46rem;color:rgba(74,222,128,.5);flex-shrink:0;white-space:nowrap">Execution-ready decisions ranked by weighted ROI</div>
+  <div style="font-family:var(--mon);font-size:.46rem;color:rgba(74,222,128,.5);flex-shrink:0;white-space:nowrap">Candidate actions ranked by strategic relevance</div>
 
   <!-- Centre: strategy mode + chips -->
   <div style="flex:1;display:flex;align-items:center;gap:.75rem;overflow:hidden;min-width:0;margin:0 1rem">
@@ -700,7 +700,7 @@ body.tab-de .de-strip { display: flex; }
           <div style="font-family:var(--ser);font-size:1.5rem;color:#f2efea;line-height:1.1;margin-bottom:.4rem">Diagnose &nbsp;&#8594;&nbsp; Decide &nbsp;&#8594;&nbsp; Configure &nbsp;&#8594;&nbsp; Deploy &nbsp;&#8594;&nbsp; Learn</div>
           <div style="font-family:var(--mon);font-size:.5rem;color:rgba(255,255,255,.4);margin-bottom:.5rem">Coverage: Payments &middot; Recovery &middot; Revenue &middot; Cost</div>
           <div class="de-panel-title" id="de-title" style="font-family:var(--ser);font-size:1.4rem;color:#f2efea;line-height:1.1;margin-bottom:.25rem">Waiting for decisions</div>
-          <div id="de-sub" style="font-family:var(--mon);font-size:.52rem;color:rgba(255,255,255,.6);line-height:1.5">Run any module — Identifies, prioritizes, and defines execution-ready revenue decisions across the payments lifecycle with measurable ROI.</div>
+          <div id="de-sub" style="font-family:var(--mon);font-size:.52rem;color:rgba(255,255,255,.6);line-height:1.5">Run an analysis module to identify candidates for review; financial and staffing validation is pending.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:.4rem;align-items:flex-end;flex-shrink:0;margin-left:2rem;margin-top:.2rem">
           <div style="display:flex;gap:.4rem">
@@ -961,7 +961,7 @@ body.tab-de .de-strip { display: flex; }
           </div>
           <div>
             <div style="font-family:var(--mon);font-size:.44rem;letter-spacing:.08em;text-transform:uppercase;color:var(--go);margin-bottom:.4rem">With</div>
-            <div style="font-family:var(--mon);font-size:.5rem;color:var(--i2);line-height:1.7">Centralized decision logic<br>ROI-backed prioritization<br>Consistent execution<br>Measured outcomes</div>
+            <div style="font-family:var(--mon);font-size:.5rem;color:var(--i2);line-height:1.7">Centralized decision logic<br>Strategy-based candidate prioritization<br>Consistent execution<br>Measured outcomes</div>
           </div>
         </div>
         <div style="border-top:1px solid var(--bd);padding-top:.75rem;font-family:var(--mon);font-size:.5rem;color:var(--i3);line-height:1.6">Replaces coordination overhead, not teams. One system, shared across PSP, product, and finance.</div>
@@ -1051,6 +1051,7 @@ body.tab-de .de-strip { display: flex; }
   <a href="index.html" style="font-family:var(--mon);font-size:.56rem;letter-spacing:.08em;color:#999;text-transform:uppercase;text-decoration:none">← Portfolio</a>
 </footer>
 
+<script src="revenue-os-model.js"></script>
 <script>
 
 // \u2500\u2500 GLOBAL STATE \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
@@ -1080,7 +1081,7 @@ var OS = {
   profile: {
     vol: 180, attempts: 1200000, atv: 14, revenue: 50,
     market: 'us', biz: 'sub', bt: 88, auth: 82,
-    price: 14, pchurn: 65, ltv: 15, mkt: 5, eng: 2
+    price: 14, churn: 6.5, vamp: 0.8, ltv: 15, mkt: 5, eng: 2
   }
 };
 
@@ -1151,7 +1152,7 @@ function touchModule(p) { if(!OS._initializing) OS.touched[p] = true; }
 function addFinding(id, layerNum, moduleName, title, revenueDollars, effort, meta) {
   var prefix = id.split('-')[0];  // prefix kept for future use
   OS.findings = OS.findings.filter(function(f){return f.id !== id;});
-  if(revenueDollars > 0) {
+  if(Number.isFinite(revenueDollars) && (revenueDollars > 0 || moduleName === "Payment Method Planner")) {
     var m = meta || {};
     // Effort cost estimate: rough eng cost per week ~$5K loaded
     var effortWeeks = m.effortWeeks || guessEffortWeeks(effort);
@@ -1164,6 +1165,11 @@ function addFinding(id, layerNum, moduleName, title, revenueDollars, effort, met
       module:       moduleName,
       title:        title,
       revenue:      revenueDollars,
+      measure:      RevenueOSModel.classify(id, moduleName),
+      validation:   "legacy", // no module is approved for portfolio aggregation
+      horizon:      id === "bt-billthrough" ? "12m" : null,
+      amountCents:  null,
+      scope:        null,
       effort:       effort || 'medium',
       effortWeeks:  effortWeeks,
       effortCost:   effortCost,
@@ -1264,884 +1270,42 @@ function removeTracking(i) {
   renderDE();
 }
 
+function escapeModelText(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function(c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function candidateImpact(f) {
+  if(f.id === 'bt-billthrough') return '$'+Math.round(f.revenue).toLocaleString('en-US')+' / year (gross collections; fixed retry assumption)';
+  return 'Not sized for decision use';
+}
 function renderDE() {
-  // \u2500\u2500 APPLY CALIBRATION before scoring: ranking + totals use calibrated revenue,
-  // raw estimates retained in _rawRevenue so recalibration never compounds.
-  var _cal = getCalibration();
-  OS.findings.forEach(function(f){
-    if(f._rawRevenue === undefined) f._rawRevenue = f.revenue;
-    f.revenue = Math.round(f._rawRevenue * _cal.factor);
-    if(f.effortCost > 0) f.roi = Math.round(f.revenue / f.effortCost);
-  });
-  // \u2500\u2500 COMPUTE OBJECTIVE-WEIGHTED SCORE FOR EACH FINDING \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  var obj = OS.objective || {revenue:50,cost:25,perf:15,risk:10};
-  var wSum = (obj.revenue + obj.cost + obj.perf + obj.risk) || 100;
-  var wR = obj.revenue / wSum;
-  var wC = obj.cost    / wSum;
-  var wP = (obj.auth !== undefined ? obj.auth : (obj.perf || 0)) / wSum;
-  var wK = obj.risk    / wSum;
-
-  // Persona-driven module multipliers
-  var _persona = OS.persona || 'subscription';
-  var _moduleMult = {
-    subscription: {'Billthrough Simulator':3.0,'Cohort Revenue Modeler':2.5,'Issuer Scorecard':1.8,'Cost of Payments':0.5,'Payment Method Planner':0.7,'Acquisition Conversion':0.6},
-    growth:       {'Payment Method Planner':3.0,'Acquisition Conversion':2.8,'Billthrough Simulator':1.2,'Issuer Scorecard':1.0,'Cost of Payments':0.5,'Cohort Revenue Modeler':0.7},
-    efficiency:   {'Cost of Payments':3.5,'Issuer Scorecard':1.8,'Billthrough Simulator':0.8,'Cohort Revenue Modeler':0.6,'Payment Method Planner':0.6,'Acquisition Conversion':0.5},
-    enterprise:   {'Issuer Scorecard':3.0,'Cost of Payments':2.0,'Billthrough Simulator':1.0,'Cohort Revenue Modeler':0.8,'Payment Method Planner':0.6,'Acquisition Conversion':0.5},
-    platform:     {'Payment Method Planner':2.2,'Billthrough Simulator':2.0,'Cost of Payments':1.8,'Issuer Scorecard':1.5,'Cohort Revenue Modeler':1.3,'Acquisition Conversion':1.4}
-  };
-  var _mults = _moduleMult[_persona] || {};
-
-  // Persona targets \u2014 used throughout renderDE for gap display and capital plan
-  var _personaTgt = window.PERSONAS && PERSONAS[_persona] ? PERSONAS[_persona].targets : {};
-  var _authTgt = (_personaTgt.authRate || OS.targets.authRate || 88) / 100;
-  var _copTgt  = _personaTgt.copBps   || OS.targets.copBps   || 200;
-  var _vampTgt = _personaTgt.vamp     || OS.targets.vamp     || 0.8;
-
-  var findings = OS.findings.slice().map(function(f) {
-    var dimScore = (f.dimRevenue||0)*wR + (f.dimCost||0)*wC + (f.dimPerf||0)*wP + (f.dimRisk||0)*wK;
-    var moduleMult = _mults[f.module] || 1.0;
-    var roiScore = (f.revenue / Math.max(1, f.effortWeeks||4)) * Math.max(0.3, dimScore) * moduleMult;
-    var confAdj = f.confidence === 'high' ? 1.0 : f.confidence === 'low' ? 0.6 : 0.85;
-    f._score = roiScore * confAdj;
-    f._personaMultiplier = moduleMult;
-    return f;
-  }).sort(function(a,b){ return b._score - a._score; });
-
-  var total = findings.reduce(function(s,f){return s+f.revenue;},0);
+  var findings = RevenueOSModel.rank(OS.findings, OS.objective);
   var count = findings.length;
-
-  // \u2500\u2500 UPDATE STRIP \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  document.getElementById('de-count').textContent = count > 0 ? count + ' decision' + (count!==1?'s':'') : '\u2014';
-  var _deTitle = document.getElementById('de-title');
-  if(_deTitle) _deTitle.textContent = count > 0 ? count + ' candidate actions identified' : 'Waiting for decisions';
-  var _deSub = document.getElementById('de-sub');
-  if(_deSub && count > 0) _deSub.textContent = count + ' high-impact action' + (count!==1?'s':'') + ' recommended \u00B7 ranked by ROI against your strategy';
-  document.getElementById('de-total').textContent = count > 0 ? 'Not validated' : '\u2014';
-
-  var badge = document.getElementById('de-badge');
-  var tabSub = document.getElementById('de-tab-sub');
-  if(badge) { badge.textContent = count; badge.style.display = count > 0 ? 'inline-block' : 'none'; }
-  // Update System Verdict panel
-  var _verdict = document.getElementById('system-verdict');
-  var _vHead = document.getElementById('verdict-headline');
-  var _vSub = document.getElementById('verdict-sub');
-  if(_verdict) {
-    if(count > 0) {
-      _verdict.style.display = 'block';
-      var _pct = OS.profile.revenue > 0 ? Math.round(total / (OS.profile.revenue * 1e6) * 1000) / 10 : 0;
-      var _topModule = findings[0] ? findings[0].module : '';
-      var _constraint = findings[0] ? findings[0].title.split(' ').slice(0,4).join(' ') : 'payment optimization';
-      if(_vHead) _vHead.textContent = count + ' candidate actions identified — combined financial impact not validated';
-      if(_vSub) _vSub.textContent = 'Primary constraint: ' + _constraint + ' \u00B7 Focus: ' + (_topModule || 'run modules to generate verdict');
-    } else {
-      _verdict.style.display = 'none';
-    }
-  }
-
-  // Update strategy label in strip
-  var _stratLabel = document.getElementById('de-strategy-label');
-  if(_stratLabel) {
-    var _pNames = {subscription:'Subscription / Retention',growth:'Growth / Acquisition',efficiency:'Efficiency / Margin',enterprise:'Enterprise / Compliance',platform:'Platform / Partners',balanced:'Balanced'};
-    _stratLabel.textContent = 'Strategy: ' + (_pNames[OS.persona] || 'Custom');
-  }
-  var _ss2=document.querySelector('#de-strip select'); if(_ss2&&_ss2.value!==OS.persona) _ss2.value=OS.persona;
-  // Update persona context in panel header
-  var _pcEl = document.getElementById('de-persona-context');
-  if(_pcEl && window.PERSONAS && PERSONAS[OS.persona]) {
-    var _aap=PERSONAS[OS.persona]; var _emStr=_aap.emphasis?_aap.emphasis.slice(0,2).join(' \u00B7 '):''; _pcEl.innerHTML='<span>'+_aap.label+'<\/span>'+(_emStr?' <span style="opacity:.6">\u2014 prioritising: '+_emStr+'<\/span>':'');
-  }
-  if(tabSub) tabSub.textContent = count > 0 ? count + ' candidate action' + (count!==1?'s':'') + ' · estimates not additive' : 'Results appear here after running modules';
-
-  if(count === 0) {
-    var _bd0 = document.getElementById('sys-ctx-budget'); if(_bd0) _bd0.textContent = '\u2014';
-    var _rd0 = document.getElementById('sys-ctx-return'); if(_rd0) _rd0.textContent = '\u2014';
-    var _nd0 = document.getElementById('sys-ctx-net');    if(_nd0) _nd0.textContent = '\u2014';
-  }
-  var deOut = document.getElementById('de-output');
-  // Always update strip even if panel is hidden
-  if(!deOut) {
-    var _sub = document.getElementById('de-tab-sub');
-    if(_sub) _sub.textContent = count > 0 ? 'Candidate actions identified' : 'Results appear here after running modules';
-    return;
-  }
-
-  // Empty state
-  if(count === 0) {
-    deOut.innerHTML = '<div style="padding:3rem 2rem;text-align:center"><div style="font-family:var(--mon);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--i3);margin-bottom:1rem">No decisions yet<\/div><p style="font-size:.9rem;color:var(--i2);max-width:42ch;margin:0 auto 2rem;line-height:1.7">Open a module on the Analysis tab, enter your numbers \u2014 decisions populate here automatically.<\/p><button onclick="switchTab(\x27modules\x27)" style="font-family:var(--mon);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;padding:.65rem 1.75rem;background:var(--ink);color:#fff;border:none;cursor:pointer">Go to Analysis Modules \u2192<\/button><\/div>';
-    return;
-  }
-
-  var out = '';
-
-  // \u2500\u2500 TAR KPIs \u2500\u2500
-  var highConf    = findings.filter(function(f){return f.confidence==='high';}).reduce(function(s,f){return s+f.revenue;},0);
-  var atRisk      = total - highConf; // modeled but not yet high-confidence
-  var topPayback  = findings.reduce(function(mn,f){return Math.min(mn,f.paybackDays||999);},999);
-  var topROI      = findings.reduce(function(mx,f){return Math.max(mx,f.roi||0);},0);
-  var highConfStr = highConf > 0 ? '$' + fmt(highConf) + '/yr' : 'Model pending';
-  var highConfSub = highConf > 0 ? 'Based on deterministic data' : 'Run additional modules';
-  out += '<div class="de-kpi-grid">';
-  out += kpi('Not validated', 'Combined financial impact', 'Overlapping estimates require reconciliation', true);
-  out += kpi(String(findings.filter(function(f){return f.confidence==='high';}).length), 'Higher-confidence actions', 'Model-assigned confidence; not independently verified');
-  out += kpi(topPayback < 999 ? topPayback + 'd' : '\u2014', 'Time to Impact', 'Fastest payback to break even');
-  out += kpi(topROI + 'x', 'Best ROI', 'Revenue \u00F7 effort cost');
-  out += '<\/div>';
-  if(_cal.n > 0) {
-    var _cpc = Math.round(_cal.factor * 100);
-    var _inBand = _cal.factor >= 0.85 && _cal.factor <= 1.15;
-    out += '<div style="font-family:var(--mon);font-size:.52rem;padding:.45rem .7rem;background:var(--bg2);border-left:3px solid ' + (_inBand ? '#16a34a' : '#c87c2a') + ';margin-bottom:1rem;line-height:1.6">'
-      + '<span style="letter-spacing:.08em;text-transform:uppercase;color:var(--i3)">Calibration active<\/span> \u2014 '
-      + 'all estimates adjusted to <strong>' + _cpc + '%<\/strong> of model output, based on ' + _cal.n + ' measured outcome' + (_cal.n > 1 ? 's' : '') + ' in Execution Tracking '
-      + '(actuals ran at ' + Math.round(_cal.raw * 100) + '% of forecast; small samples are shrunk toward 100%). Log more measured results to tighten the model.'
-      + '<\/div>';
-  }
-  if(window.PERSONAS&&PERSONAS[_persona]){var _apb=PERSONAS[_persona],_emb=(_apb.emphasis||[]).slice(0,3);out+='<div style="font-family:var(--mon);font-size:.5rem;padding:.35rem .65rem;background:var(--bg2);border:1px solid var(--bd);margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem"><span><span style="font-size:.44rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3)">Active strategy: <\/span><strong style="color:var(--ink)">'+_apb.label+'<\/strong><\/span>'+(_emb.length?'<span style="display:flex;gap:.35rem">'+_emb.map(function(e){return'<span style="font-size:.44rem;padding:.1rem .4rem;border:1px solid var(--bd);color:var(--i2)">'+e+'<\/span>';}).join('')+'<\/span>':'')+'<\/div>';}
-
-  // \u2500\u2500 CONFIDENCE SCORE \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  var _highCount = findings.filter(function(f){return f.confidence==='high';}).length;
-  var _lowCount  = findings.filter(function(f){return f.confidence==='low';}).length;
-  var _cs = _highCount >= Math.ceil(count/2) ? 'High' : _lowCount > Math.floor(count/2) ? 'Low' : 'Medium';
-  var _cd = _cs==='High' ? 'historical data' : _cs==='Low' ? 'modeled only' : 'partial data + modeled assumptions';
-  // Confidence + data quality
-  var _hasProfile  = window._profileSaved;
-  var _hasPMP      = (typeof pmpSelectedMkts !== 'undefined' && pmpSelectedMkts.length > 0);
-  var _hasBT       = findings.some(function(f){return f.id && f.id.indexOf('bt-')===0;});
-  var _hasCop      = findings.some(function(f){return f.id && f.id.indexOf('cop-')===0;});
-  var _dqScore     = (_hasProfile ? 1 : 0) + (_hasPMP ? 1 : 0) + (_hasBT ? 1 : 0) + (_hasCop ? 1 : 0);
-  var _dqLabel     = _dqScore >= 3 ? 'High' : _dqScore >= 2 ? 'Medium' : 'Low';
-  var _dqColor     = _dqScore >= 3 ? 'var(--go)' : _dqScore >= 2 ? '#f59e0b' : '#ef4444';
-  var _missing     = [];
-  if(!_hasProfile) _missing.push('Business profile');
-  if(!_hasPMP)     _missing.push('Payment method selection');
-  if(!_hasBT)      _missing.push('Billthrough data');
-  if(!_hasCop)     _missing.push('Cost of payments');
-
-  out += '<div style="display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--bd)">';
-  // Confidence
-  out += '<div>';
-  out += '<div style="font-family:var(--mon);font-size:.46rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.2rem">Model Confidence<\/div>';
-  out += '<div style="font-family:var(--mon);font-size:.82rem;color:var(--i1);font-weight:600">' + _cs + '<\/div>';
-  out += '<div style="font-family:var(--mon);font-size:.48rem;color:var(--i3)">' + _cd + '<\/div>';
-  out += '<\/div>';
-  // Data quality
-  out += '<div>';
-  out += '<div style="font-family:var(--mon);font-size:.46rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.2rem">Data Quality<\/div>';
-  out += '<div style="font-family:var(--mon);font-size:.82rem;color:' + _dqColor + ';font-weight:600">' + _dqLabel + '<\/div>';
-  out += '<div style="font-family:var(--mon);font-size:.48rem;color:var(--i3)">' + (_missing.length ? 'Missing: ' + _missing.slice(0,2).join(', ') : 'All key inputs present') + '<\/div>';
-  out += '<\/div>';
-  // Benchmark row
-  if(OS.profile.auth > 0) {
-    var _authBench = 86; var _retrBench = 18;
-    var _authGap = OS.profile.auth - _authBench;
-    out += '<div>';
-    out += '<div style="font-family:var(--mon);font-size:.46rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.2rem">vs Industry Benchmark<\/div>';
-    out += '<div style="font-family:var(--mon);font-size:.52rem;color:var(--i2)">';
-    out += 'Auth rate: <strong style="color:' + (_authGap >= 0 ? 'var(--go)' : '#ef4444') + '">' + OS.profile.auth + '%<\/strong> vs ' + _authBench + '% benchmark';
-    out += (_authGap < 0 ? ' <span style="color:#ef4444">(' + _authGap.toFixed(1) + 'pp gap)<\/span>' : ' <span style="color:var(--go)">(+' + _authGap.toFixed(1) + 'pp above)<\/span>');
-    out += '<\/div>';
-    if(OS.profile.bt > 0) {
-      var _btGap = OS.profile.bt - 90;
-      out += '<div style="font-family:var(--mon);font-size:.52rem;color:var(--i2)">';
-      out += 'Billthrough: <strong style="color:' + (_btGap >= 0 ? 'var(--go)' : '#ef4444') + '">' + OS.profile.bt + '%<\/strong> vs 90% benchmark';
-      out += '<\/div>';
-    }
-    out += '<\/div>';
-  }
-  out += '<\/div>'; // flex row
-
-  // \u2500\u2500 SYSTEM COHESION LINE \u2500\u2500
-  out += '<div style="font-family:var(--mon);font-size:.52rem;color:var(--i3);padding:.5rem 0 1rem;line-height:1.6">All modules feed a unified prioritization engine weighted by strategy. Payment methods \u2192 revenue. Retry \u2192 recovery. Cost \u2192 margin. Cohort \u2192 LTV. Decisions ranked by weighted ROI.<\/div>';
-
-  // \u2500\u2500 OPERATING CADENCE \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  out += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i3);padding:.5rem .75rem;background:var(--bg2);border:1px solid var(--bd);border-left:3px solid var(--acc);margin-bottom:1rem;line-height:1.7">';
-  out += '<strong style="color:var(--i2);font-size:.52rem">Weekly cadence:<\/strong> ';
-  out += 'Payments &amp; Product review priorities &middot; Engineering commits bandwidth &middot; Finance tracks realized vs expected. ';
-  out += 'This system defines what to execute, why it matters, and how to configure it. ';
-  out += '<span style="color:var(--acc)">Every execution feeds back \u2014 improving prediction accuracy over time.<\/span>';
-  out += '<\/div>';
-
-  // \u2500\u2500 DRIVER ATTRIBUTION \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  var _byMod = {};
-  findings.forEach(function(f){ _byMod[f.module] = (_byMod[f.module]||0) + f.revenue; });
-  var _topMods = Object.keys(_byMod).sort(function(a,b){return _byMod[b]-_byMod[a];}).slice(0,3);
-  if(_topMods.length > 1) {
-    out += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i3);margin-bottom:1rem">';
-    out += '<span style="letter-spacing:.08em;text-transform:uppercase;font-size:.44rem;margin-right:.5rem">Key drivers:<\/span>';
-    out += _topMods.map(function(m){
-      var pct = Math.round(_byMod[m]/total*100);
-      var n = m.replace('Payment Method Planner','Method coverage').replace('Billthrough Simulator','Retry recovery').replace('Cost of Payments','CoP reduction').replace('Acquisition Conversion','Checkout').replace('Issuer Scorecard','Issuer routing').replace('Cohort Revenue Modeler','LTV');
-      return '<span style="color:var(--i2)"><strong style="color:var(--ink)">' + n + '<\/strong> ' + pct + '%<\/span>';
-    }).join('<span style="color:var(--bd);margin:0 .35rem">|<\/span>');
-    out += '<\/div>';
-  }
-
-  // \u2500\u2500 DIMENSION HEALTH (from dimension data on findings) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  function dimHealth(dimKey) {
-    // Compute from findings contributions and profile
-    var contribution = findings.reduce(function(s,f){ return s + Math.max(0, f[dimKey]||0); }, 0);
-    var profileScore = {
-      dimRevenue: OS.profile.bt   ? Math.min(95, OS.profile.bt)   : 50,
-      dimCost:    50,
-      dimPerf:    OS.profile.auth ? Math.min(95, OS.profile.auth) : 50,
-      dimRisk:    50
-    }[dimKey] || 50;
-    return Math.min(95, Math.max(10, profileScore - contribution * 3));
-  }
-  var health = {
-    cost:  dimHealth('dimCost'),
-    perf:  dimHealth('dimPerf'),
-    risk:  dimHealth('dimRisk'),
-    rev:   dimHealth('dimRevenue')
-  };
-
-  // \u2500\u2500 OBJECTIVE WEIGHT BAR \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  var wDims = [
-    {l:'Revenue', w:obj.revenue},
-    {l:'Cost',    w:obj.cost},
-    {l:'Auth',    w:(obj.auth !== undefined ? obj.auth : (obj.perf||0))},
-    {l:'Risk',    w:obj.risk}
-  ].filter(function(d){return d.w>0;});
-  out += '<div style="font-family:var(--mon);font-size:.52rem;color:var(--i3);margin-bottom:1.25rem">';
-  out += '<span style="letter-spacing:.08em;text-transform:uppercase;font-size:.46rem;margin-right:.5rem">Ranked by:<\/span>';
-  out += wDims.map(function(d){return '<span style="color:var(--i2)"><strong style="color:var(--ink)">' + d.l + '<\/strong> ' + d.w + '%<\/span>';}).join('<span style="color:var(--bd);margin:0 .4rem">|<\/span>');
-  out += '<\/div>';
-
-  // \u2500\u2500 URGENCY LINE \u2500\u2500
-  if(false) { // Withheld until combined financial impact is reconciled.
-    var monthly = Math.round(total / 12);
-    var weekly  = Math.round(total / 52);
-    out += '<div style="background:#fef2f2;border:1px solid #fecaca;padding:.75rem 1.25rem;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem">';
-    out += '<div>';
-    out += '<div style="font-family:var(--mon);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;color:#b91c1c;margin-bottom:.2rem">If you do nothing<\/div>';
-    out += '<div style="font-size:.88rem;color:#374151">You leave <strong style="color:#b91c1c">$' + fmt(total) + '/yr<\/strong> on the table \u2014 12-month impact<\/div>';
-    out += '<\/div>';
-    out += '<div style="display:flex;gap:1rem">';
-    out += '<div style="text-align:center"><div style="font-family:var(--mon);font-size:.62rem;color:#b91c1c;font-weight:700">$' + fmt(weekly) + '<\/div><div style="font-family:var(--mon);font-size:.46rem;color:#6b7280">/ week<\/div><\/div>';
-    out += '<div style="text-align:center"><div style="font-family:var(--mon);font-size:.62rem;color:#b91c1c;font-weight:700">$' + fmt(monthly) + '<\/div><div style="font-family:var(--mon);font-size:.46rem;color:#6b7280">/ month<\/div><\/div>';
-    out += '<\/div>';
-    out += '<\/div>';
-    // Primary driver callout
-    var _top = findings[0];
-    if(_top) {
-      out += '<div style="font-family:var(--mon);font-size:.54rem;color:#374151;padding:.4rem .75rem;background:#fff7ed;border:1px solid #fed7aa;margin-bottom:.25rem">Primary driver: <strong>' + _top.title + '<\/strong><\/div>';
-    }
-  }
-
-  // \u2500\u2500 EXECUTIVE MODE \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  if(window._execMode) {
-    // EXECUTIVE SUMMARY: top 3, compound impact, timeline, kill decisions
-    var top3f = findings.slice(0,3);
-    var top3rev = top3f.reduce(function(s,f){return s+f.revenue;},0);
-    var allRev  = total;
-    var killCandidates = findings.slice(3).filter(function(f){ return f.confidence==='low' || f.effortWeeks > 12; }).slice(0,2);
-
-    out += '<div style="padding:1.5rem;background:var(--bg2);border:1px solid var(--bd);margin-bottom:1rem">';
-    out += '<div style="font-family:var(--mon);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--i3);margin-bottom:1rem">If you do only 3 things this quarter<\/div>';
-
-    top3f.forEach(function(f,i) {
-      var revLow  = Math.round(f.revenue * 0.80 / 1e6 * 10) / 10;
-      var revHigh = Math.round(f.revenue * 1.25 / 1e6 * 10) / 10;
-      // Target gap note driven by active persona targets
-      var _tgtNote = '';
-      if(f.module && f.module.indexOf('Issuer') > -1 && _authTgt) {
-        var _gapA = Math.round((_authTgt*100 - (OS.profile.auth||82))*10)/10;
-        if(_gapA > 0) _tgtNote = ' target: +' + _gapA + 'pp auth';
-      } else if(f.module && f.module.indexOf('Cost') > -1 && _copTgt) {
-        var _gapC = Math.max(0, (OS.profile.cop||250) - _copTgt);
-        if(_gapC > 0) _tgtNote = ' target: -' + _gapC + ' bps CoP';
-      } else if(f.module && f.module.indexOf('Billthrough') > -1 && _vampTgt) {
-        var _gapV = Math.round((_vampTgt - (OS.profile.vamp||1.2))*100)/100;
-        if(_gapV < 0) _tgtNote = ' target: VAMP ' + _vampTgt + '%';
-      };
-      out += '<div style="display:flex;gap:1rem;align-items:baseline;padding:.55rem 0;border-bottom:1px solid var(--bd)">';
-      out += '<div style="font-family:var(--mon);font-size:1.1rem;color:var(--i3);flex-shrink:0;width:1.5rem">' + (i+1) + '<\/div>';
-      out += '<div style="flex:1">';
-      out += '<div style="font-size:.88rem;font-weight:600;color:var(--i1)">' + f.title + '<\/div>';
-      if(f.nextStep) out += '<div style="font-family:var(--mon);font-size:.54rem;color:var(--i3);margin-top:.25rem">Monday: ' + f.nextStep.split('.')[0] + '<\/div>';
-      out += '<\/div>';
-      out += '<div style="text-align:right;flex-shrink:0"><div style="font-family:var(--mon);font-size:.7rem;color:#4ade80;font-weight:600">$' + revLow + 'M\u2013$' + revHigh + 'M' + (_tgtNote ? '<span style="opacity:.5;font-size:.42rem"> (' + _tgtNote + ')<\/span>' : '') + '<\/div>';
-      out += '<div style="font-family:var(--mon);font-size:.48rem;color:var(--i3)">' + (f.effortWeeks <= 2 ? f.effortWeeks + ' wk' : f.effortWeeks + ' wks') + ' &middot; ' + (f.owner||'Payments') + '<\/div><\/div>';
-      out += '<\/div>';
-    });
-
-    // Combined impact
-    out += '<div style="margin-top:1rem;padding:.75rem;background:#f0fdf4;border:1px solid #86efac;display:flex;justify-content:space-between;align-items:center">';
-    out += '<span style="font-family:var(--mon);font-size:.58rem;color:var(--i2)">Combined impact &mdash; these 3 actions<\/span>';
-    out += '<span style="font-family:var(--mon);font-size:.95rem;color:#16a34a;font-weight:700">$' + fmt(top3rev) + '<\/span>';
-    out += '<\/div>';
-    out += '<\/div>';
-
-    // Kill decisions
-    if(killCandidates.length) {
-      out += '<div style="padding:1rem 1.25rem;background:#fef2f2;border:1px solid #fecaca;margin-bottom:1rem">';
-      out += '<div style="font-family:var(--mon);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(239,68,68,.6);margin-bottom:.5rem">Do NOT start these yet<\/div>';
-      killCandidates.forEach(function(f) {
-        var reason = f.confidence==='low' ? 'Low confidence \u2014 needs data validation first' : 'High effort (' + f.effortWeeks + ' wks) \u2014 sequence after quick wins are complete';
-        out += '<div style="display:flex;gap:.75rem;padding:.35rem 0;border-bottom:1px solid rgba(255,255,255,.04)">';
-        out += '<div style="font-size:.78rem;color:var(--i2);flex:1">' + f.title + '<\/div>';
-        out += '<div style="font-family:var(--mon);font-size:.5rem;color:#b91c1c;max-width:200px;text-align:right">' + reason + '<\/div>';
-        out += '<\/div>';
-      });
-      out += '<\/div>';
-    }
-
-    // Positioning statement
-    out += '<div style="padding:.75rem 1rem;background:var(--bg2);border-left:3px solid var(--ink);margin-bottom:1rem">';
-    
-    out += '<\/div>';
-
-    deOut.innerHTML = out;
-    showExportBar();
-    return;
-  }
-
-  // \u2500\u2500 CAPITAL ALLOCATION PLAN \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  var highImpact = findings.slice(0, Math.min(7, findings.length));
-  var _highIds = new Set(highImpact.map(function(f){ return f.id; }));
-  var deferred = findings.filter(function(f){
-    return !_highIds.has(f.id) && (f.effortWeeks > 10 || f.confidence === 'low');
-  }).slice(0,3);
-
-  var statusColors = {'not-started':'rgba(255,255,255,.25)','in-progress':'#fb923c','completed':'#4ade80','deferred':'rgba(239,68,68,.6)'};
-  var statusLabels = {'not-started':'Not Started','in-progress':'In Progress','completed':'Completed','deferred':'Deferred'};
-  function effortLabel(w) { return w <= 2 ? 'Low' : w <= 6 ? 'Med' : 'High'; }
-  function effortColor(w) { return w <= 2 ? '#4ade80' : w <= 6 ? '#fb923c' : '#f87171'; }
-
-  // Capacity constraint
-  var engCapacity = 3; var paymentsCapacity = 5;
-  var engCount = 0; var paymentsCount = 0;
-  highImpact.forEach(function(f) {
-    if((f.owner||'').toLowerCase().indexOf('eng') > -1) engCount++;
-    else paymentsCount++;
+  var registry = RevenueOSModel.reconcile(findings);
+  function set(id, value) { var el=g(id); if(el) el.textContent=value; }
+  set('de-count', count ? count+' candidates' : '—');
+  set('de-title', count ? count+' candidate actions identified' : 'Waiting for decisions');
+  set('de-sub', 'Strategy-based review order · financial reconciliation pending');
+  set('de-total', count ? 'Not validated' : '—');
+  set('de-badge', count); if(g('de-badge')) g('de-badge').style.display=count?'inline-block':'none';
+  set('de-tab-sub', count ? count+' candidates · impact not additive' : 'Results appear here after running modules');
+  set('verdict-headline', count+' candidate actions identified — combined financial impact not validated');
+  set('verdict-sub','Ranked by strategic relevance and estimated effort, not ROI.');
+  if(g('system-verdict')) g('system-verdict').style.display=count?'block':'none';
+  set('sys-ctx-budget','Not sized'); set('sys-ctx-return','Not validated'); set('sys-ctx-net','Not validated');
+  set('de-strategy-label','Strategy: '+(OS.persona||'balanced'));
+  var out=g('de-output'); if(!out) return;
+  if(!count) { out.innerHTML='<p style="padding:2rem">Run an analysis module to identify candidate actions. No financial impact has been calculated.</p>'; showExportBar(); return; }
+  var html='<div class="verdict-bar"><div class="verdict-label">Financial integrity gate · staging</div><div class="verdict-main">Combined financial impact: not validated</div><div class="verdict-sub">'+registry.excluded.length+' candidates excluded from aggregation. Gross collections, processing savings, benchmarks and cohort value are different measures. No committed staffing plan, ROI or payback until inputs, overlap and effort are reviewed.</div></div>';
+  html+='<p style="margin:1rem 0;font-size:.82rem">Review order: '+escapeModelText(OS.persona)+'. Strategy changes order, not the underlying financial scenario. All rows are candidates, not approved actions.</p>';
+  html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.78rem"><thead><tr>'+['#','Candidate / source','Measure','Standalone impact','Estimated effort / owner','Next step'].map(function(h){return '<th style="text-align:left;padding:.6rem;border-bottom:1px solid var(--bd)">'+h+'</th>'}).join('')+'</tr></thead><tbody>';
+  findings.forEach(function(f,i) {
+    html+='<tr data-opportunity-id="'+escapeModelText(f.id)+'">'+[i+1, f.title+' · '+f.module, RevenueOSModel.measures[f.measure]||RevenueOSModel.measures.unknown, candidateImpact(f), f.effortWeeks+' weeks · '+f.owner, f.nextStep||'Validate source data and scope'].map(function(v){return '<td style="padding:.7rem;border-bottom:1px solid var(--bd);vertical-align:top">'+escapeModelText(v)+'</td>'}).join('')+'</tr>';
   });
-
-  out += '<div class="cap-plan">';
-
-  // Header
-  out += '<div class="cap-plan-hd">';
-  out += '<div style="font-family:var(--mon);font-size:.54rem;letter-spacing:.12em;text-transform:uppercase;color:#f2efea">Capital Allocation Plan &mdash; Next 90 Days<\/div>';
-  out += '<div style="display:flex;gap:1rem;align-items:center">';
-  out += '<div style="font-family:var(--mon);font-size:.46rem;color:var(--i3)">Capacity: Eng ' + engCount + '/' + engCapacity + ' &middot; Payments ' + paymentsCount + '/' + paymentsCapacity + '<\/div>';
-  out += '<div style="font-family:var(--mon);font-size:.46rem;color:rgba(255,255,255,.25)">' + count + ' decisions &middot; $' + fmt(total) + '/yr modeled<\/div>';
-  out += '<\/div><\/div>';
-
-  // Table header
-  out += '<div style="display:grid;grid-template-columns:1.4rem 1fr 5.5rem 3rem 4.5rem 5rem 6.5rem 6rem 5.5rem 5rem;gap:0;padding:.4rem 1.25rem;border-bottom:1px solid var(--bd);background:var(--bg2)">';
-  ['#','Decision','Impact (12mo)','Cost','Payback','Time','Owner','Status','Conf.'].forEach(function(h) {
-    out += '<div style="font-family:var(--mon);font-size:.42rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3)">' + h + '<\/div>';
-  });
-  out += '<\/div>';
-
-  // Action rows with interactive status + owner
-  highImpact.forEach(function(f, i) {
-    var revLow  = Math.round(f.revenue * 0.80 / 1e6 * 10) / 10;
-    var revHigh = Math.round(f.revenue * 1.25 / 1e6 * 10) / 10;
-    var _tgtNote = '';
-    if(f.module && f.module.indexOf('Issuer') > -1 && _authTgt) {
-      var _gapAx = Math.round((_authTgt*100 - (OS.profile.auth||82))*10)/10;
-      if(_gapAx > 0) _tgtNote = 'target: +' + _gapAx + 'pp auth';
-    } else if(f.module && f.module.indexOf('Cost') > -1 && _copTgt) {
-      var _gapCx = Math.max(0, (OS.profile.cop||250) - _copTgt);
-      if(_gapCx > 0) _tgtNote = 'target: -' + _gapCx + ' bps CoP';
-    } else if(f.module && f.module.indexOf('Billthrough') > -1 && _vampTgt) {
-      var _gapVx = (OS.profile.vamp||1.2) - _vampTgt;
-      if(_gapVx > 0) _tgtNote = 'target: VAMP ' + _vampTgt + '%';
-    }
-    var status  = f.status || 'not-started';
-    var sc = statusColors[status] || statusColors['not-started'];
-    var isTop = i < 3;
-    var overCapacity = (f.owner||'').toLowerCase().indexOf('eng') > -1 ? engCount > engCapacity : paymentsCount > paymentsCapacity;
-    var rowBg = status === 'completed' ? 'rgba(74,222,128,.04)' : status === 'deferred' ? 'rgba(239,68,68,.03)' : isTop ? 'rgba(255,255,255,.015)' : 'transparent';
-    var fid = f.id.replace(/[^a-z0-9]/gi,'-');
-
-    out += '<div class="cap-row" style="background:' + rowBg + ';align-items:start">';
-    out += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i3)">' + (i+1) + '<\/div>';
-
-    // Title + next step on hover
-    out += '<div style="padding-right:.5rem">';
-    out += '<div style="font-size:.82rem;color:var(--i1);font-weight:500;line-height:1.3">' + f.title + '<\/div>';
-    if(f.nextStep) out += '<div style="font-family:var(--mon);font-size:.48rem;color:var(--i3);margin-top:.1rem">&#8594; ' + f.nextStep.split('.')[0] + '<\/div>';
-    out += '<\/div>';
-
-    // Impact range
-    out += '<div><div style="font-family:var(--mon);font-size:.58rem;color:var(--go);font-weight:700">+$' + revLow + 'M\u2013$' + revHigh + 'M' + (_tgtNote ? '<span style="opacity:.5;font-size:.42rem"> (' + _tgtNote + ')<\/span>' : '') + '<\/div>';
-    out += '<div style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">' + f.roi + 'x ROI<\/div><\/div>';
-
-    // Effort
-    out += '<div style="font-family:var(--mon);font-size:.52rem;color:' + effortColor(f.effortWeeks) + '">' + effortLabel(f.effortWeeks) + '<\/div>';
-
-    // Time to impact (LOE effort weeks)
-    var _loeWks = f.effortWeeks || 2;
-    var _tti = _loeWks <= 1 ? '<1 wk' : _loeWks === 1 ? '1 wk' : _loeWks + ' wks';
-    out += '<div style="font-family:var(--mon);font-size:.52rem;color:var(--i2)">' + _tti + '<\/div>';
-
-    // Owner dropdown
-    out += '<select data-fid="' + fid + '" onchange="setActionOwner(this.dataset.fid,this.value)">';
-    ['Payments','Product','Engineering','Finance','Legal'].forEach(function(o) {
-      out += '<option value="' + o + '"' + ((f.owner||'Payments')===o?' selected':'') + '>' + o + '<\/option>';
-    });
-    out += '<\/select>';
-
-    // Status dropdown
-    out += '<select data-fid="' + fid + '" onchange="setActionStatus(this.dataset.fid,this.value)" style="color:' + sc + ';border-color:' + sc + '66">';
-    Object.keys(statusLabels).forEach(function(k) {
-      out += '<option value="' + k + '"' + (status===k?' selected':'') + '>' + statusLabels[k] + '<\/option>';
-    });
-    out += '<\/select>';
-
-    // Confidence
-    var confColor = f.confidence === 'high' ? '#4ade80' : f.confidence === 'low' ? '#f87171' : '#fb923c';
-    out += '<div style="font-family:var(--mon);font-size:.52rem;font-weight:600;color:' + confColor + '">' + (f.confidence||'med') + '<\/div>';
-
-    // Validated column
-    // Implementation cost estimate
-    // Persona targets moved to top of renderDE \u2014 see _personaTgt/_copTgt/_authTgt/_vampTgt
-    // Loaded weekly cost: Eng $3K/wk, mixed $2K/wk, Finance $1.5K/wk
-    var _implCost = Math.round(f.effortWeeks * (
-      f.owner && f.owner.indexOf('Eng') > -1 ? 3000 :
-      f.owner && f.owner.indexOf('Finance') > -1 ? 1500 : 2000
-    ));
-    // For CoP decisions: show target gap instead of generic impl cost
-    if(f.module && f.module.indexOf('Cost') > -1) {
-      var _vol = OS.profile.vol || 180;
-      var _curCop = OS.profile.cop || 250;
-      var _copGapBps = Math.max(0, _curCop - _copTgt);
-      var _copSaving = Math.round(_copGapBps * _vol * 1e6 / 1000000 / 10000 * 0.4);
-      if(_copSaving > 0) _implCost = Math.max(_implCost, 0); // use actual f.revenue from cop_buildCoP
-    }
-    var _implCostStr = _implCost >= 1000 ? '$' + Math.round(_implCost/1000) + 'K' : '$' + _implCost;
-
-    // Payback period
-    var _paybackWeeks = f.revenue > 0 && _implCost > 0 ? Math.max(f.effortWeeks||4, Math.round(_implCost/(f.revenue/52))) : (f.paybackDays<999?Math.ceil(f.paybackDays/7):null);
-    var _paybackStr = _paybackWeeks===null ? '\u2014' : _paybackWeeks<=12 ? _paybackWeeks+' wks' : Math.round(_paybackWeeks/4.3)+' mo';
-
-    out += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i2)">' + _implCostStr + '<\/div>';
-    out += '<div style="font-family:var(--mon);font-size:.5rem;color:' + (f.roi >= 10 ? 'var(--go)' : 'var(--i2)') + '">' + _paybackStr + '<\/div>';
-
-    out += '<\/div>'; // row
-  });
-
-  // Deprioritize section
-  if(deferred.length) {
-    out += '<div style="padding:.6rem 1.25rem;border-top:1px solid var(--bd);background:#fef2f2">';
-    out += '<div style="font-family:var(--mon);font-size:.44rem;letter-spacing:.08em;text-transform:uppercase;color:#b91c1c;margin-bottom:.15rem">&#10007; Deprioritize &mdash; not this quarter<\/div>';
-    out += '<div style="font-family:var(--mon);font-size:.48rem;color:#7f1d1d;margin-bottom:.35rem;line-height:1.5">Trade-off: committing capacity here delays top-priority actions. Revisit when top-3 are delivered.<\/div>';    out += '<div style="display:grid;grid-template-columns:1fr auto;gap:1rem">';
-    deferred.forEach(function(f) {
-      var reason = f.effortWeeks > 10 ? 'High effort (' + f.effortWeeks + ' wks) &mdash; sequence after quick wins complete' : 'Low confidence &mdash; validate with real data before committing';
-      out += '<div style="font-size:.74rem;color:var(--i2);padding:.2rem 0">' + f.title + '<\/div>';
-      out += '<div style="font-family:var(--mon);font-size:.48rem;color:#b91c1c;text-align:right">' + reason + '<\/div>';
-    });
-    out += '<\/div><\/div>';
-  }
-  out += '<\/div>'; // capital plan box
-
-
-    // \u2500\u2500 TOP PRIORITY HERO ACTION \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  if(findings.length > 0) {
-    var _hero = findings[0];
-    var _heroLow  = Math.round(_hero.revenue * 0.80 / 1e6 * 10) / 10;
-    var _heroHigh = Math.round(_hero.revenue * 1.25 / 1e6 * 10) / 10;
-    var _heroEff  = _hero.effortWeeks <= 2 ? 'Low' : _hero.effortWeeks <= 6 ? 'Medium' : 'High';
-    var _heroPct  = total > 0 ? Math.round(_hero.revenue/total*100) : 0;
-    var _heroTTI  = _hero.paybackDays < 7 ? '<1 wk' : _hero.paybackDays < 30 ? Math.ceil(_hero.paybackDays/7) + ' wks' : Math.ceil(_hero.paybackDays/30) + ' mo';
-
-    out += '<div style="border-left:4px solid var(--go);padding:1.1rem 1.25rem;background:var(--bg2);margin-bottom:1.25rem">';
-    out += '<div style="font-family:var(--mon);font-size:.46rem;letter-spacing:.1em;text-transform:uppercase;color:var(--go);margin-bottom:.4rem">Top priority action<\/div>';
-    out += '<div style="font-family:var(--ser);font-size:1.25rem;color:var(--ink);line-height:1.2;margin-bottom:.6rem">' + _hero.title + '<\/div>';
-    out += '<div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:.5rem">';
-    out += '<div><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.08em;color:var(--i3);margin-bottom:.15rem">Impact<\/div><div style="font-family:var(--mon);font-size:.72rem;color:var(--go);font-weight:700">$' + _heroLow + 'M\u2013$' + _heroHigh + 'M<\/div><\/div>';
-    out += '<div><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.08em;color:var(--i3);margin-bottom:.15rem">ROI<\/div><div style="font-family:var(--mon);font-size:.72rem;color:var(--ink)">' + _hero.roi + 'x<\/div><\/div>';
-    out += '<div><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.08em;color:var(--i3);margin-bottom:.15rem">Impl. + Go-Live<\/div><div style="font-family:var(--mon);font-size:.72rem;color:var(--ink)">' + _heroTTI + '<\/div><\/div>';
-    out += '<div><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.08em;color:var(--i3);margin-bottom:.15rem">Effort<\/div><div style="font-family:var(--mon);font-size:.72rem;color:var(--ink)">' + _heroEff + '<\/div><\/div>';
-    out += '<div><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.08em;color:var(--i3);margin-bottom:.15rem">Confidence<\/div><div style="font-family:var(--mon);font-size:.72rem;color:var(--ink)">' + (_hero.confidence||'Med') + '<\/div><\/div>';
-    out += '<\/div>';
-    if(_hero.why) out += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i3);line-height:1.6;margin-bottom:.3rem">' + _hero.why + '<\/div>';
-    out += '<div style="font-family:var(--mon);font-size:.52rem;color:var(--go);margin-bottom:.6rem">Captures ' + _heroPct + '% of total recoverable value<\/div>';
-
-    // CFO-grade: confidence bands + impl cost + payback + measurement plan
-    var _heroCost = Math.round(_hero.effortWeeks * (_hero.owner && _hero.owner.indexOf('Eng') > -1 ? 6000 : 4500));
-    // Hero payback in weeks: max(effortWeeks, implCost \u00F7 (rev/52))
-    var _heroPaybackWks = _heroCost > 0 && _hero.revenue > 0
-      ? Math.max(_hero.effortWeeks, Math.round(_heroCost / (_hero.revenue / 52)))
-      : Math.ceil((_hero.paybackDays || 30) / 7);
-    var _heroConf = _hero.confidence === 'high' ? 'High \u2014 deterministic model' : _hero.confidence === 'low' ? 'Low \u2014 market heuristics only' : 'Medium \u2014 modeled assumptions + benchmarks';
-    var _heroConfBand = _hero.confidence === 'high' ? '\u00B110%' : _hero.confidence === 'low' ? '\u00B150%' : '\u00B125%';
-
-    out += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--bd);margin-bottom:.6rem">';
-    out += '<div style="padding:.5rem .65rem;background:var(--bg)"><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.2rem">Confidence<\/div><div style="font-family:var(--mon);font-size:.56rem;color:var(--i1);font-weight:600">' + (_hero.confidence||'med') + '<\/div><div style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">' + _heroConfBand + ' variance<\/div><\/div>';
-    out += '<div style="padding:.5rem .65rem;background:var(--bg)"><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.2rem">Impl. cost<\/div><div style="font-family:var(--mon);font-size:.56rem;color:var(--i1);font-weight:600">~$' + (_heroCost >= 1000 ? Math.round(_heroCost/1000) + 'K' : _heroCost) + '<\/div><div style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">' + _hero.effortWeeks + ' wk eng. effort<\/div><\/div>';
-    out += '<div style="padding:.5rem .65rem;background:var(--bg)"><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.2rem">Payback<\/div><div style="font-family:var(--mon);font-size:.56rem;color:var(--go);font-weight:600">' + (_heroPaybackWks <= 12 ? _heroPaybackWks + ' wks' : Math.round(_heroPaybackWks/4.3) + ' mo') + '<\/div><div style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">time to break even<\/div><\/div>';
-    out += '<div style="padding:.5rem .65rem;background:var(--bg)"><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.2rem">Bankable?<\/div><div style="font-family:var(--mon);font-size:.56rem;color:' + (_hero.confidence==='high'?'var(--go)':'#f59e0b') + ';font-weight:600">' + (_hero.confidence==='high'?'Yes \u2014 commit':'Forecast only') + '<\/div><div style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">' + _heroConfBand + ' confidence band<\/div><\/div>';
-    out += '<\/div>';
-
-    // Measurement plan
-    var _heroMeasure = _hero.module && _hero.module.indexOf('Billthrough') > -1
-      ? 'Track billthrough rate weekly via PSP dashboard. Baseline 30d pre/post. Auth rate, retry rate, net revenue per cohort.'
-      : _hero.module && _hero.module.indexOf('Planner') > -1
-      ? 'Measure incremental revenue from new method. Compare conversion rate pre/post. Track attach rate by market.'
-      : _hero.module && _hero.module.indexOf('Cost') > -1
-      ? 'Compare blended PSP rate month-over-month. Track effective bps vs benchmark. Net margin impact.'
-      : 'Track KPI weekly vs baseline. Measure revenue impact over 30/60/90-day windows.';
-    out += '<div style="padding:.4rem .65rem;background:var(--bg2);border:1px solid var(--bd)">';
-    out += '<div style="font-family:var(--mon);font-size:.42rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.15rem">Measurement plan<\/div>';
-    out += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i2);line-height:1.6">' + _heroMeasure + '<\/div>';
-    out += '<\/div>';
-    out += '<\/div>';
-  }
-
-  // \u2500\u2500 DECISIONS LIST \u2014 clean table layout \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  out += '<div style="font-family:var(--mon);font-size:.48rem;letter-spacing:.1em;text-transform:uppercase;color:var(--i3);margin-bottom:.6rem">All decisions<\/div>';
-
-  // Table header
-  out += '<div style="display:grid;grid-template-columns:1.4rem 1fr 5.5rem 3rem 4.5rem 5rem 6.5rem 6rem 5.5rem 5rem;gap:0;padding:.35rem 1rem;background:var(--bg2);border:1px solid var(--bd);border-bottom:2px solid var(--bd)">';
-  ['','Decision','Impact','Effort','Time','Owner','Confidence'].forEach(function(h){
-    out += '<div style="font-family:var(--mon);font-size:.42rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3)">' + h + '<\/div>';
-  });
-  out += '<\/div>';
-
-  out += '<div>';
-  findings.forEach(function(f, i) {
-    var confColor = f.confidence === 'high' ? 'var(--go)' : f.confidence === 'low' ? '#ef4444' : '#f59e0b';
-    var confLabel = f.confidence === 'high' ? 'High' : f.confidence === 'low' ? 'Low' : 'Med';
-    var revLow  = Math.round(f.revenue * 0.80 / 1e6 * 10) / 10;
-    var revHigh = Math.round(f.revenue * 1.25 / 1e6 * 10) / 10;
-    var _tgtNote = '';
-    if(f.module && f.module.indexOf('Issuer') > -1 && _authTgt) {
-      var _gapA2 = Math.round((_authTgt*100 - (OS.profile.auth||82))*10)/10;
-      if(_gapA2 > 0) _tgtNote = 'target: +' + _gapA2 + 'pp auth';
-    } else if(f.module && f.module.indexOf('Cost') > -1 && _copTgt) {
-      var _gapC2 = Math.max(0, (OS.profile.cop||250) - _copTgt);
-      if(_gapC2 > 0) _tgtNote = 'target: -' + _gapC2 + ' bps CoP';
-    } else if(f.module && f.module.indexOf('Billthrough') > -1 && _vampTgt) {
-      var _gapV2 = (OS.profile.vamp||1.2) - _vampTgt;
-      if(_gapV2 > 0) _tgtNote = 'target: VAMP ' + _vampTgt + '%';
-    };
-    var _tti = f.paybackDays < 7 ? '<1 wk' : f.paybackDays < 30 ? Math.ceil(f.paybackDays/7) + 'w' : f.paybackDays < 90 ? Math.ceil(f.paybackDays/30) + 'mo' : '>3mo';
-    var _effortWks = f.effortWeeks || 4;
-    var _effortLabel = _effortWks <= 2 ? 'Low' : _effortWks <= 6 ? 'Med' : 'High';
-    var _effortColor = _effortWks <= 2 ? 'var(--go)' : _effortWks <= 6 ? '#f59e0b' : '#ef4444';
-    // Owner: derive from module context
-    var _owner = f.owner && f.owner !== 'Payments' ? f.owner :
-      f.module && f.module.indexOf('Cost') > -1 ? 'Finance + Payments' :
-      f.module && f.module.indexOf('Planner') > -1 ? 'Payments + Product' :
-      f.module && f.module.indexOf('Acquisition') > -1 ? 'Product + Eng' :
-      f.module && f.module.indexOf('Billthrough') > -1 ? 'Payments + Eng' :
-      f.module && f.module.indexOf('Issuer') > -1 ? 'Payments' :
-      f.module && f.module.indexOf('Cohort') > -1 ? 'Finance + Payments' :
-      'Payments';
-    var isTop = i < 3;
-    var rowBg = isTop ? 'var(--bg)' : 'var(--bg)';
-    var borderLeft = isTop ? '2px solid var(--go)' : '2px solid transparent';
-
-    out += '<div style="display:grid;grid-template-columns:1.4rem 1fr 5.5rem 3rem 4.5rem 5rem 6.5rem 6rem 5.5rem 5rem;gap:0;padding:.6rem 1rem;border-bottom:1px solid var(--bd);background:' + rowBg + ';border-left:' + borderLeft + ';align-items:start" >';
-
-    // Rank
-    var _rmult=f._personaMultiplier||1.0,_rmc=_rmult>=2.5?'var(--go)':_rmult>=1.5?'#f59e0b':_rmult<0.8?'#ef4444':'var(--i3)'; out+='<div style="font-family:var(--mon);font-size:.5rem;color:var(--i3);padding-top:.1rem"><div>'+(i+1)+'<\/div>'+(Math.abs(_rmult-1)>0.05?'<div style="font-size:.4rem;color:'+_rmc+';line-height:1">'+(_rmult>=1?'+':'')+Math.round((_rmult-1)*100)+'%<\/div>':'')+'<\/div>';
-
-    // Decision + why + next step
-    out += '<div style="padding-right:.75rem">';
-    out += '<div style="font-size:.82rem;font-weight:500;color:var(--ink);line-height:1.3;margin-bottom:.15rem">' + f.title + '<\/div>';
-    if(f.why) out += '<div style="font-family:var(--mon);font-size:.48rem;color:var(--i3);line-height:1.5;margin-bottom:.15rem">' + f.why.substring(0,120) + (f.why.length>120?'...':'') + '<\/div>';
-    if(f.nextStep) out += '<div style="font-family:var(--mon);font-size:.48rem;color:var(--go)">&#8594; ' + f.nextStep.split('.')[0] + '<\/div>';
-    out += '<div style="font-family:var(--mon);font-size:.44rem;color:var(--i3);margin-top:.1rem">Implementation path: configured within payment orchestration / PSP systems<\/div>';
-    // Show persona target gap for relevant decisions
-    if(f.module && f.module.indexOf('Issuer') > -1 && _authTgt) {
-      var _curAuth = OS.profile.auth || 82;
-      var _authGap = Math.round((_authTgt * 100 - _curAuth) * 10) / 10;
-      if(_authGap > 0) out += '<div style="font-family:var(--mon);font-size:.44rem;color:var(--acc);margin-top:.1rem">Strategy target: ' + Math.round(_authTgt*100) + '% auth rate (gap: +' + _authGap + 'pp)<\/div>';
-    }
-    if(f.module && f.module.indexOf('Cost') > -1 && _copTgt) {
-      var _curCopBps = OS.profile.cop || 250;
-      var _copGapBps2 = Math.max(0, _curCopBps - _copTgt);
-      if(_copGapBps2 > 0) out += '<div style="font-family:var(--mon);font-size:.44rem;color:var(--acc);margin-top:.1rem">Strategy target: ' + _copTgt + ' bps CoP (gap: -' + _copGapBps2 + ' bps)<\/div>';
-    }
-    if(f.dependency) out += '<div style="font-family:var(--mon);font-size:.46rem;color:#f59e0b;margin-top:.1rem">&#9888; ' + f.dependency + '<\/div>';
-    out += '<\/div>';
-
-    // Impact
-    out += '<div><div style="font-family:var(--mon);font-size:.56rem;color:var(--go);font-weight:700">$' + revLow + 'M-' + revHigh + 'M/yr<\/div>';
-    out += '<div style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">' + f.roi + 'x ROI<\/div><\/div>';
-
-    // Effort
-    out += '<div style="font-family:var(--mon);font-size:.56rem;color:' + _effortColor + ';font-weight:600">' + _effortLabel + '<\/div>';
-
-    // Time to impact
-    out += '<div style="font-family:var(--mon);font-size:.52rem;color:var(--i2)">' + _tti + '<\/div>';
-
-    // Owner
-    out += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i2)">' + _owner + '<\/div>';
-
-    // Confidence
-    out += '<div style="font-family:var(--mon);font-size:.52rem;color:' + confColor + ';font-weight:600">' + confLabel + '<\/div>';
-
-    out += '<\/div>'; // row
-
-    // #1 reason box \u2014 inline under first row
-    if(i === 0 && findings.length > 1) {
-      var _isRecovery = f.module && f.module.indexOf('Billthrough') > -1;
-      out += '<div style="border-left:2px solid var(--go);background:var(--bg2);border-bottom:1px solid var(--bd)">';
-
-      // Header
-      out += '<div style="padding:.5rem .85rem;border-bottom:1px solid var(--bd)">';
-      out += '<div style="font-family:var(--mon);font-size:.44rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.15rem">Why this is prioritized #1<\/div>';
-      out += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i2)">&#10003; ' + f.roi + 'x ROI &middot; &#10003; 90-day cash: ~$' + fmt(Math.round(f.revenue * 0.25)) + (f.dependency ? '' : ' &middot; &#10003; No external dependencies') + '<\/div>';
-      if(f.why) out += '<div style="font-family:var(--mon);font-size:.48rem;color:var(--i3);margin-top:.2rem;line-height:1.6">' + f.why + '<\/div>';
-      out += '<\/div>';
-
-      if(_isRecovery) {
-        var _ltv = OS.profile.ltv || 15;
-        var _ltvMult = Math.round(_ltv / 12 * 100) / 100;
-        var _ltvAmp = Math.round(f.revenue * _ltvMult);
-        var _t1 = Math.round(f.revenue * 0.38);
-        var _t2 = Math.round(f.revenue * 0.26);
-        var _t3 = Math.round(f.revenue * 0.16);
-        var _t4 = Math.round(f.revenue * 0.19);
-        var _t5 = Math.round(f.revenue * 0.17);
-
-        // Impact row
-        out += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bd);border-bottom:1px solid var(--bd)">';
-        out += '<div style="padding:.45rem .85rem;background:var(--bg)"><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.1rem">Transaction impact<\/div><div style="font-family:var(--ser);font-size:1.05rem;color:var(--go);font-weight:600">+$' + fmt(f.revenue) + '/yr<\/div><\/div>';
-        out += '<div style="padding:.45rem .85rem;background:var(--bg)"><div style="font-family:var(--mon);font-size:.4rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.1rem">LTV-adjusted impact<\/div><div style="font-family:var(--ser);font-size:1.05rem;color:var(--acc);font-weight:600">+$' + fmt(_ltvAmp) + '/yr<\/div><div style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">' + _ltvMult + 'x multiplier (' + _ltv + 'mo avg LTV)<\/div><\/div>';
-        out += '<\/div>';
-
-        // Benchmark gap
-        out += '<div style="padding:.45rem .85rem;border-bottom:1px solid var(--bd)">';
-        out += '<div style="font-family:var(--mon);font-size:.42rem;letter-spacing:.07em;text-transform:uppercase;color:var(--i3);margin-bottom:.25rem">Benchmark gap<\/div>';
-        out += '<div style="display:grid;grid-template-columns:1fr 4rem 5.5rem 4rem;gap:.12rem;font-family:var(--mon);font-size:.44rem">';
-        out += '<span style="color:var(--i3)">Metric<\/span><span style="color:var(--i3)">You<\/span><span style="color:var(--i3)">Best-in-class<\/span><span style="color:var(--i3)">Gap<\/span>';
-        out += '<span style="color:var(--i2)">Recovery window<\/span><span style="color:#ef4444">14d<\/span><span style="color:var(--go)">45+ days<\/span><span style="color:var(--go)">+$' + fmt(_t1) + '<\/span>';
-        out += '<span style="color:var(--i2)">Recovery rate<\/span><span style="color:#ef4444">42%<\/span><span style="color:var(--go)">70\u201380%<\/span><span style="color:var(--go)">+$' + fmt(Math.round(f.revenue * 0.58)) + '<\/span>';
-        out += '<span style="color:var(--i2)">Backup card use<\/span><span style="color:#ef4444">12%<\/span><span style="color:var(--go)">40%+<\/span><span style="color:var(--go)">+$' + fmt(_t5) + '<\/span>';
-        out += '<\/div><\/div>';
-
-        // Execution plan
-        out += '<div style="padding:.45rem .85rem;border-bottom:1px solid var(--bd)">';
-        out += '<div style="font-family:var(--mon);font-size:.42rem;letter-spacing:.07em;text-transform:uppercase;color:var(--i3);margin-bottom:.25rem">Execution plan (configuration layer)<\/div>';
-        var _tactics = [
-          {n:'1. Extend recovery horizon', d:'14 \u2192 45 days \u00b7 captures 2nd + 3rd pay cycles', v:_t1},
-          {n:'2. Smart retry schedule', d:'T+6h, T+24h, T+3d, T+7d \u00b7 payday-aligned (1st, 15th, Fri)', v:_t2},
-          {n:'3. Multi-PSP retry routing', d:'Attempt 1 \u2192 PSP A \u00b7 Attempt 2 \u2192 PSP B \u00b7 best issuer performer', v:_t3},
-          {n:'4. Enable account updater', d:'Auto-refresh expired / reissued cards', v:_t4},
-          {n:'5. Backup payment method flow', d:'Prompt after 2nd failure \u00b7 increase redundancy', v:_t5}
-        ];
-        _tactics.forEach(function(tc) {
-          out += '<div style="display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mon);padding:.15rem 0;border-bottom:1px solid var(--bd)">';
-          out += '<div><span style="font-size:.48rem;color:var(--ink);font-weight:600">' + tc.n + '<\/span> <span style="font-size:.44rem;color:var(--i3)">' + tc.d + '<\/span><\/div>';
-          out += '<span style="font-size:.48rem;color:var(--go);font-weight:600;flex-shrink:0;margin-left:.5rem">+$' + fmt(tc.v) + '/yr<\/span>';
-          out += '<\/div>';
-        });
-        out += '<\/div>';
-
-        // Retry logic rules
-        out += '<div style="padding:.45rem .85rem;border-bottom:1px solid var(--bd)">';
-        out += '<div style="font-family:var(--mon);font-size:.42rem;letter-spacing:.07em;text-transform:uppercase;color:var(--i3);margin-bottom:.2rem">Retry logic rules<\/div>';
-        out += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.1rem .75rem;font-family:var(--mon);font-size:.46rem">';
-        out += '<span style="color:var(--i2)">Soft decline<\/span><span style="color:var(--go)">&#10003; Retry<\/span>';
-        out += '<span style="color:var(--i2)">Hard decline<\/span><span style="color:#ef4444">&#10007; No retry<\/span>';
-        out += '<span style="color:var(--i2)">Technical failure<\/span><span style="color:#f59e0b">&#9888; Immediate only<\/span>';
-        out += '<span style="color:var(--i2)">Max attempts<\/span><span style="color:var(--i2)">4\u20136 per transaction<\/span>';
-        out += '<span style="color:var(--i2)">2 consecutive fails<\/span><span style="color:var(--i2)">Pause 48\u201372h<\/span>';
-        out += '<\/div><\/div>';
-
-        // Segmented strategy
-        out += '<div style="padding:.45rem .85rem;border-bottom:1px solid var(--bd)">';
-        out += '<div style="font-family:var(--mon);font-size:.42rem;letter-spacing:.07em;text-transform:uppercase;color:var(--i3);margin-bottom:.2rem">Segmented strategy<\/div>';
-        out += '<div style="display:grid;grid-template-columns:auto 1fr;gap:.1rem .5rem;font-family:var(--mon);font-size:.46rem">';
-        out += '<span style="color:var(--go);font-weight:600">High LTV (&gt;' + Math.round(_ltv * 1.3) + 'mo)<\/span><span style="color:var(--i2)">Full 45-day schedule + backup card + account updater + outreach<\/span>';
-        out += '<span style="color:#f59e0b;font-weight:600">Mid LTV<\/span><span style="color:var(--i2)">Standard retries + backup card \u00b7 21-day window<\/span>';
-        out += '<span style="color:var(--i3);font-weight:600">Low LTV (&lt;' + Math.round(_ltv * 0.7) + 'mo)<\/span><span style="color:var(--i3)">Capped retries \u00b7 7-day window \u00b7 cost-controlled<\/span>';
-        out += '<\/div><\/div>';
-
-        // Implementation path + time to value
-        out += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bd);border-bottom:1px solid var(--bd)">';
-        out += '<div style="padding:.45rem .85rem;background:var(--bg)"><div style="font-family:var(--mon);font-size:.42rem;letter-spacing:.07em;text-transform:uppercase;color:var(--i3);margin-bottom:.2rem">Implementation path<\/div><div style="font-family:var(--mon);font-size:.46rem;color:var(--i2);line-height:1.7">\u2192 Retry rules \u2192 orchestration / PSP config<br>\u2192 Account updater \u2192 network tokenization<br>\u2192 Backup card \u2192 frontend / checkout<br>\u2192 Routing \u2192 PSP layer<\/div><\/div>';
-        out += '<div style="padding:.45rem .85rem;background:var(--bg)"><div style="font-family:var(--mon);font-size:.42rem;letter-spacing:.07em;text-transform:uppercase;color:var(--i3);margin-bottom:.2rem">Time to value<\/div><div style="font-family:var(--mon);font-size:.46rem;color:var(--i2);line-height:1.7">Configure: 2\u20135 days<br>Impact: 2\u20134 weeks<br>Payback: &lt;30 days<br><span style="color:var(--go)">Confidence: ' + (f.confidence || 'medium') + '<\/span><\/div><\/div>';
-        out += '<\/div>';
-
-      } else {
-        // Non-recovery decisions
-        out += '<div style="padding:.5rem .85rem">';
-        out += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--i2);line-height:1.7">';
-        out += '&#10003; Highest impact per unit effort (' + f.roi + 'x ROI)<br>';
-        out += '&#10003; Payback in ' + (f.paybackDays < 14 ? f.paybackDays + 'd' : Math.ceil(f.paybackDays / 7) + ' wks') + '<br>';
-        out += '&#10003; Cash impact (90d): ~$' + fmt(Math.round(f.revenue * 0.25));
-        if(!f.dependency) out += '<br>&#10003; No external dependencies';
-        out += '<\/div><\/div>';
-      }
-
-      // Config spec
-      var _hook = f.module && f.module.indexOf('Billthrough') > -1 ? 'POST /retry/rules { "schedule":[1,3,7], "max_attempts":4 }' :
-                  f.module && f.module.indexOf('Planner') > -1 ? 'POST /payment-methods/enable { "method":"..." }' :
-                  f.module && f.module.indexOf('Cost') > -1 ? 'POST /routing/rules { "action":"least_cost_psp" }' : '';
-      if(_hook) {
-        out += '<div style="padding:.35rem .85rem;border-top:1px solid var(--bd);background:var(--bg2)">';
-        out += '<div style="font-family:var(--mon);font-size:.42rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.1rem">Configuration spec<\/div>';
-        out += '<pre style="font-family:var(--mon);font-size:.42rem;color:var(--i2);margin:0">' + _hook + '<\/pre>';
-        out += '<div style="font-family:var(--mon);font-size:.42rem;color:var(--i3);margin-top:.1rem">Execution-ready spec \u2014 configure in your orchestration or retry layer.<\/div>';
-        out += '<\/div>';
-      }
-
-      // Expected vs Actual
-      var _tracked = (typeof OS_tracking !== 'undefined') ? OS_tracking.filter(function(t) { return t.action && f.title && t.action.toLowerCase().indexOf(f.title.toLowerCase().split(' ').slice(0, 3).join(' ').toLowerCase()) > -1; }) : [];
-      if(_tracked.length > 0) {
-        var _tr = _tracked[0];
-        var _var2 = _tr.actual !== null && _tr.expected > 0 ? Math.round((_tr.actual - _tr.expected) / _tr.expected * 100) : null;
-        var _vc2 = _var2 === null ? 'var(--i3)' : _var2 >= 0 ? 'var(--go)' : '#ef4444';
-        out += '<div style="padding:.35rem .85rem;border-top:1px solid var(--bd);display:flex;gap:1.5rem">';
-        out += '<span style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">Expected: $' + fmt(_tr.expected) + '<\/span>';
-        out += '<span style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">Actual: ' + (_tr.actual !== null ? '$' + fmt(_tr.actual) : '\u2014') + '<\/span>';
-        if(_var2 !== null) out += '<span style="font-family:var(--mon);font-size:.44rem;color:' + _vc2 + '">Variance: ' + (_var2 >= 0 ? '+' : '') + _var2 + '%<\/span>';
-        out += '<\/div>';
-      } else {
-        out += '<div style="padding:.3rem .85rem;border-top:1px solid var(--bd);font-family:var(--mon);font-size:.44rem;color:var(--i3)">Expected vs actual: log in Execution Feedback Loop (Layer 05)<\/div>';
-      }
-
-      out += '<\/div>'; // card close
-    }
-
-  });
-  out += '<\/div>'; // decisions table
-
-;
-  out += '<\/div>';
-
-  // \u2500\u2500 CROSS-LAYER COMPOUND IMPACT \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  var byLayer = [0,0,0,0];
-  findings.forEach(function(f){ if(f.layer>=1&&f.layer<=4) byLayer[f.layer-1]+=f.revenue; });
-  var layerNames = ['Revenue Capture','Payment Optimization','Revenue Intelligence','Payments Economics'];
-  var layerColors = ['var(--l1)','var(--l2)','var(--l3)','var(--l4)'];
-  var activeLayers = byLayer.filter(function(v){return v>0;});
-  if(activeLayers.length >= 2) {
-    out += '<div style="border-top:1px solid var(--bd);padding:1.1rem 0;margin-top:1.25rem">';
-    out += '<div style="font-family:var(--mon);font-size:.48rem;letter-spacing:.1em;text-transform:uppercase;color:var(--i3);margin-bottom:.65rem">Combined layer impact<\/div>';
-    out += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-bottom:.75rem">';
-    byLayer.forEach(function(v,i){
-      if(!v) return;
-      out += '<div style="padding:.5rem .75rem;border-left:3px solid ' + layerColors[i] + ';background:var(--bg2)">';
-      out += '<div style="font-family:var(--mon);font-size:.44rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.2rem">' + layerNames[i] + '<\/div>';
-      out += '<div style="font-family:var(--ser);font-size:1.1rem;color:var(--go);font-weight:600">+$' + fmt(v) + '<\/div>';
-      out += '<\/div>';
-    });
-    out += '<\/div>';
-    if(OS.profile.revenue > 0) {
-      var ebitdaImpact = Math.round(total * 0.6 / 1e6 * 10) / 10;
-      out += '<div style="font-family:var(--mon);font-size:.52rem;color:var(--i2);padding:.4rem 0;margin-top:.5rem">';
-      out += 'Est. EBITDA flow-through: <strong style="color:#16a34a">~$' + ebitdaImpact + 'M<\/strong> (60% assumption)';
-      out += (OS.profile.ltv > 0 ? ' &middot; LTV window: ' + OS.profile.ltv + ' months' : '') + '<\/div>';
-    }
-    out += '<\/div>';
-  }
-
-  // \u2500\u2500 CFO FINANCIAL SUMMARY \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  if(OS.profile.revenue > 0 && total > 0) {
-    var baseRev   = OS.profile.revenue;            // $M
-    var upliftRev = Math.round(total / 1e4) / 100; // $M, total DE uplift
-    var afterRev  = Math.round((baseRev + upliftRev) * 10) / 10;
-    var baseCop   = 2.4; // default bps-derived %, override with actual if available
-    var afterCop  = Math.round((baseCop * 0.88) * 10) / 10;  // rough 12% CoP reduction
-    var baseConv  = OS.profile.auth || 82;
-    var authGain  = findings.filter(function(f){return f.dimPerf>0;}).reduce(function(s,f){return s + (f.dimPerf||0)*0.5;},0);
-    var afterConv = Math.min(98, Math.round((baseConv + authGain) * 10) / 10);
-    var ebitdaBase  = Math.round(baseRev  * 0.21 * 10) / 10;  // ~21% EBITDA margin
-    var ebitdaAfter = Math.round(afterRev * 0.26 * 10) / 10;  // improved margin from CoP
-
-    out += '<div style="border-top:1px solid var(--bd);padding:1.1rem 0;margin-top:1.25rem">';
-    out += '<div style="font-family:var(--mon);font-size:.48rem;letter-spacing:.1em;text-transform:uppercase;color:var(--i3);margin-bottom:.65rem">Financial impact<\/div>';
-    out += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--bd)">';
-
-    var netRev = Math.round((total * 0.6 - total * 0.05) / 1e6 * 10) / 10; // net after est. fees
-    var metrics = [
-      {label:'Annual Revenue', before:'$'+baseRev+'M', after:'$'+afterRev+'M', positive:true},
-      {label:'Payment Cost', before:baseCop+'%', after:afterCop+'%', positive:false},
-      {label:'Est. EBITDA', before:'$'+ebitdaBase+'M', after:'$'+ebitdaAfter+'M', positive:true},
-      {label:'Net Rev Impact', before:'\u2014', after:'+$'+netRev+'M', positive:true}
-    ];
-    metrics.forEach(function(m) {
-      var arrowColor = m.positive ? '#4ade80' : '#f87171';
-      out += '<div style="padding:.65rem .85rem;background:var(--bg)">';
-      out += '<div style="font-family:var(--mon);font-size:.42rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.3rem">' + m.label + '<\/div>';
-      out += '<div style="display:flex;align-items:baseline;gap:.3rem;flex-wrap:wrap">';
-      out += '<span style="font-family:var(--mon);font-size:.58rem;color:var(--i3)">' + m.before + '<\/span>';
-      out += '<span style="font-family:var(--mon);font-size:.5rem;color:var(--i3)">&#8594;<\/span>';
-      out += '<span style="font-family:var(--mon);font-size:.74rem;font-weight:700;color:' + arrowColor + '">' + m.after + '<\/span>';
-      out += '<\/div><\/div>';
-    });
-    out += '<\/div>';
-    out += '<div style="font-family:var(--mon);font-size:.46rem;color:var(--i3);margin-top:.5rem">Assumptions: based on modeled cohort performance. 60% flow-through, 12% CoP reduction. Validate against actuals before committing budget.<\/div>';
-    out += '<div style="font-family:var(--mon);font-size:.5rem;color:var(--acc);margin-top:.4rem;padding:.35rem .65rem;border-left:2px solid var(--acc)">Every executed decision feeds back into this model &mdash; improving prediction accuracy over time. Not a static model.<\/div>';
-    // Portfolio roll-up
-    var _cash30 = Math.round(total * 0.6 * 30/365);
-    out += '<div style="margin-top:.75rem;padding:.75rem 1rem;background:var(--bg);border:1px solid var(--bd);display:flex;gap:2rem;flex-wrap:wrap">';
-    out += '<div><div style="font-family:var(--mon);font-size:.42rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.15rem">Revenue uplift<\/div><div style="font-family:var(--mon);font-size:.7rem;color:var(--go);font-weight:700">$' + fmt(total) + '/yr<\/div><\/div>';
-    out += '<div><div style="font-family:var(--mon);font-size:.42rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.15rem">Cash (30 days)<\/div><div style="font-family:var(--mon);font-size:.7rem;color:var(--ink);font-weight:600">$' + fmt(_cash30) + '<\/div><\/div>';
-    out += '<div><div style="font-family:var(--mon);font-size:.42rem;text-transform:uppercase;letter-spacing:.07em;color:var(--i3);margin-bottom:.15rem">EBITDA (est.)<\/div><div style="font-family:var(--mon);font-size:.7rem;color:var(--ink);font-weight:600">$' + fmt(Math.round(total*0.6)) + '<\/div><\/div>';
-    out += '<\/div>';
-    out += '<\/div>';
-  }
-
-  // \u2500\u2500 TRACKING VARIANCE TABLE (if any logged) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  if(window.OS_tracking && OS_tracking.length > 0) {
-    var tracked = OS_tracking.filter(function(t){ return t.actual !== null; });
-    if(tracked.length) {
-      out += '<div style="margin-top:1rem;padding:1rem 1.25rem;background:rgba(255,255,255,.015);border:1px solid rgba(255,255,255,.07)">';
-      out += '<div style="font-family:var(--mon);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.6rem">Execution Tracking &mdash; Expected vs Actual<\/div>';
-      out += '<div style="display:grid;grid-template-columns:1fr 5rem 5rem 5rem 6rem;gap:0;padding:.3rem .5rem;border-bottom:1px solid var(--bd)">';
-      ['Action','Expected','Actual','Variance','Confidence'].forEach(function(h){
-        out += '<div style="font-family:var(--mon);font-size:.4rem;letter-spacing:.07em;text-transform:uppercase;color:var(--i3)">' + h + '<\/div>';
-      });
-      out += '<\/div>';
-      tracked.forEach(function(t) {
-        var variance = t.expected > 0 ? Math.round((t.actual - t.expected) / t.expected * 100) : 0;
-        var vc = variance >= 10 ? '#4ade80' : variance >= -10 ? '#fb923c' : '#f87171';
-        var confShift = variance >= 10 ? '&#8593; High' : variance >= -20 ? 'Med' : '&#8595; Low';
-        out += '<div style="display:grid;grid-template-columns:1fr 5rem 5rem 5rem 6rem;gap:0;padding:.35rem .5rem;border-bottom:1px solid var(--bd);align-items:center">';
-        out += '<div style="font-size:.78rem;color:var(--i1)">' + t.action + '<\/div>';
-        out += '<div style="font-family:var(--mon);font-size:.54rem;color:var(--i2)">$' + fmt(t.expected) + '<\/div>';
-        out += '<div style="font-family:var(--mon);font-size:.54rem;color:var(--i2)">$' + fmt(t.actual) + '<\/div>';
-        out += '<div style="font-family:var(--mon);font-size:.54rem;color:' + vc + ';font-weight:600">' + (variance >= 0 ? '+' : '') + variance + '%<\/div>';
-        out += '<div style="font-family:var(--mon);font-size:.5rem;color:' + vc + '">' + confShift + '<\/div>';
-        out += '<\/div>';
-      });
-      out += '<\/div>';
-    }
-  }
-
-  // \u2500\u2500 TOP 3 CONCENTRATION \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  var top3 = findings.slice(0,3).reduce(function(s,f){return s+f.revenue;},0);
-  var top3pct = total > 0 ? Math.round(top3/total*100) : 0;
-  var _top1pct = total > 0 ? Math.round(findings[0].revenue/total*100) : 0;
-  var _confScore = findings.filter(function(f){return f.confidence==='high';}).length > findings.length/2 ? 'High' : findings.filter(function(f){return f.confidence==='low';}).length > findings.length/2 ? 'Low' : 'Medium';
-  out += '<div style="margin-top:1.25rem;background:#f0fdf4;border:1px solid #86efac;padding:.85rem 1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem">';
-  out += '<div>';
-  out += '<div style="font-family:var(--mon);font-size:.58rem;color:#166534;font-weight:600">';
-  out += (findings.length === 1 ? '1 action captures 100% of modeled opportunity' : 'Top action captures ' + _top1pct + '% of modeled opportunity') + '<\/div>';
-  out += '<div style="font-family:var(--mon);font-size:.5rem;color:#4b7c59;margin-top:.2rem">Confidence: ' + _confScore + ' &middot; Based on ' + count + ' modeled scenario' + (count!==1?'s':'') + '<\/div>';
-  out += '<\/div>';
-  out += '<span style="font-family:var(--mon);font-size:.82rem;color:#16a34a;font-weight:700">$' + fmt(top3) + '/yr<\/span>';
-  out += '<\/div>';
-
-  // P&L summary removed per user request
-
-  deOut.innerHTML = out;
-  // Update system context capital view with actual numbers
-  var _topFinding = findings[0];
-  if(_topFinding) {
-    var _budgetEst = _topFinding.effortWeeks ? Math.round(_topFinding.effortWeeks * 3000) : 0;
-    var _returnEst = Math.round(total * 0.6);  // 60% flow-through year 1
-    var _netEst = _returnEst - _budgetEst;
-    var _bd = document.getElementById('sys-ctx-budget');
-    var _rd = document.getElementById('sys-ctx-return');
-    var _nd = document.getElementById('sys-ctx-net');
-    if(_bd) _bd.textContent = _budgetEst > 0 ? '$' + fmt(_budgetEst) : '\u2014';
-    if(_rd) _rd.textContent = 'Not validated';
-    if(_nd) _nd.textContent = 'Not validated';
-  }
+  out.innerHTML=html+'</tbody></table></div>';
   showExportBar();
 }
-
-
-
 function kpi(val, label, sub, pending) {
   var valStyle = pending ? 'font-family:var(--mon);font-size:.72rem;color:var(--i3);line-height:1.2;margin-bottom:.3rem' : 'font-family:var(--ser);font-size:1.5rem;color:var(--go);line-height:1;margin-bottom:.3rem;font-weight:600';
   return '<div style="padding:.85rem 1.1rem;background:var(--bg)">' +
@@ -2167,7 +1331,7 @@ function renderLayerPreviews() {
     var lf = OS.findings.filter(function(f){return f.layer===ln;});
     if(lf.length === 0) { el.innerHTML = ''; return; }
     el.innerHTML = lf.slice(0,3).map(function(f){
-      return '<span class="lfp-chip">$' + fmt(f.revenue) + ' \u2014 ' + f.title.slice(0,30) + (f.title.length>30?'\u2026':'') + '<\/span>';
+      return '<span class="lfp-chip">' + escapeModelText(candidateImpact(f)) + ' — ' + escapeModelText(f.title.slice(0,30)) + (f.title.length>30?'…':'') + '<\/span>';
     }).join('');
   });
 }
@@ -2437,6 +1601,7 @@ function gv(id){var el=g(id);return el?+el.value:0;}
 
 function pmpBuild() {
   if(!document.getElementById('pmp-bm')) return; // not yet rendered
+  clearFindings('pmp-');
   if(pmpSelectedMkts.length === 0) {
     var _noMktRes = document.getElementById('pmp-results');
     if(_noMktRes) _noMktRes.innerHTML = '<p style="font-size:.82rem;color:var(--i3);padding:1rem 0">Select one or more markets above, then click Analyze Gaps.<\/p>';
@@ -2444,7 +1609,6 @@ function pmpBuild() {
   }
 
   var bm = gvs('pmp-bm','sub');
-  var rev = gvs('pmp-rev','mid');
   var goal = gvs('pmp-goal','both');
   var orgScore = (
     +gvs('pmp-r-fin','2') +
@@ -2486,72 +1650,23 @@ function pmpBuild() {
     });
   });
 
-  // \u2500\u2500 REVENUE CALCULATIONS \u2014 fire per market-method pair (before dedup) \u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  // Each market-method pair gets its own addFinding so revenue accumulates per market
-  var _rbVol = OS.profile.vol || OS.profile.revenue || 50;
-  var _rbSlider = document.getElementById('pmp-rev') ? (REV_MID[gvs('pmp-rev','mid')] || null) : null;
-  var _rb = _rbSlider || _rbVol;
+  // Market-method pairs are distinct coverage gaps, not additive revenue.
   all.forEach(function(m) {
     if(m.alreadyHave) return;
-    var _csRaw2 = (m.checkoutShare||'').replace(/[^0-9.]/g,'');
-    var _csPct2 = _csRaw2 ? parseFloat(_csRaw2)/100 : ({'very-high':0.40,'high':0.12,'medium':0.05}[m.revenueImpact]||0.08);
-    var _selMkts2 = typeof pmpSelectedMkts!=='undefined' ? pmpSelectedMkts : [];
-    var _isNewMkt2 = _selMkts2.length===0 || !_selMkts2.some(function(sm){return sm.toLowerCase().indexOf((m.market||'').toLowerCase().split(':')[0])>-1;});
-    var _liftFactor2 = Math.min(_csPct2 * 0.15, 0.08);
-    var _haircut2 = _isNewMkt2 ? 0.5 : 1.0;
-    var _rv2 = Math.round(_rb * _liftFactor2 * _haircut2 * 1e6);
-    var _rv2capped = Math.min(Math.max(_rv2, 1000), Math.round(_rb * 0.03 * 1e6));
-    var _findingId = 'pmp-' + m.name.replace(/[^a-z0-9]/gi,'-') + '-' + (m.market||'').replace(/[^a-z0-9]/gi,'-');
-    if(_rv2capped > 0 || m.tag === 'must') {
-      addFinding(_findingId, 1,
-        'Payment Method Planner', 'Add ' + m.name + ' (' + m.market + ')', _rv2capped,
-        m.tag === 'must' ? '6-10 weeks' : 'medium', {
-          why: (_isNewMkt2 ? '\u26A0 New market \u2014 conservative estimate (' + Math.round(_csPct2*100) + '% checkout share; no existing user base). ' : 'Based on ' + Math.round(_csPct2*100) + '% checkout share. ') +
-               (m.orgCost && m.orgCost.legal && m.orgCost.legal.toLowerCase().indexOf('licens')>-1 ? '\u26A0 Entity/licence required: ' + m.orgCost.legal + '. ' : '') +
-               (m.why||''),
-          dependency: m.orgCost && m.orgCost.legal ? 'Legal / Compliance' : null,
-          confidence: m.tag === 'must' ? 'medium' : 'low',
-          nextStep: 'Confirm PSP supports ' + m.name + ' in ' + m.market + '. Request integration spec.',
-          module: 'Payment Method Planner'
-        });
-    }
+    var id='pmp-'+m.name.replace(/[^a-z0-9]/gi,'-')+'-'+m.market.replace(/[^a-z0-9]/gi,'-');
+    addFinding(id,1,'Payment Method Planner','Add '+m.name+' ('+m.market+')',0,m.tag==='must'?'6-10 weeks':'medium',{
+      why:m.why, confidence:'low', dimRevenue:m.tag==='must'?3:1,
+      nextStep:'Confirm eligible checkout population, incremental conversion and PSP support in '+m.market+'. Do not use published checkout share as incremental lift.'
+    });
   });
-
-  // Deduplicate for UI display \u2014 keep highest priority version
-  var seen = {};
-  var deduped = [];
-  all.forEach(function(m){
-    if(!seen[m.name]) {seen[m.name] = m; deduped.push(m);}
-    else if(m.tag === 'must' && seen[m.name].tag !== 'must') seen[m.name].tag = 'must';
-  });
-
-  // \u2500\u2500 REVENUE CALCULATIONS \u2014 must run before sort \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  var revBase = REV_MID[rev] || 50;
-  var ADOPTION_SHARE = {'very-high': 0.40, 'high': 0.12, 'medium': 0.05};
-  var ADOPTION_BASIS = {
-    'very-high': 'Primary rail \u2014 published adoption ~40% of addressable market. Estimate: your revenue \u00D7 40% \u00D7 40\u2013100% capture rate',
-    'high':      'Major rail \u2014 published adoption ~12% of addressable market. Estimate: your revenue \u00D7 12% \u00D7 40\u2013100% capture rate',
-    'medium':    'Secondary rail \u2014 published adoption ~5% of addressable market. Estimate: your revenue \u00D7 5% \u00D7 40\u2013100% capture rate'
-  };
-
-  var totalRevRisk = 0;
-  deduped.forEach(function(m){
-    if(!m.alreadyHave) {
-      var share = ADOPTION_SHARE[m.revenueImpact] || 0.08;
-      m.revLow  = Math.round(revBase * share * 0.4);
-      m.revHigh = Math.round(revBase * share * 1.0);
-      m.revBasis = ADOPTION_BASIS[m.revenueImpact] || '';
-      if(m.tag === 'must') totalRevRisk += revBase * share * 0.7;
-    }
-  });
-
+  var deduped=all;
   // Sort: already-have last, then must before high, within each tag sort by revHigh descending
   var tagOrder = {'must':0,'high':1,'watch':2};
   deduped.sort(function(a,b){
     if(a.alreadyHave !== b.alreadyHave) return a.alreadyHave ? 1 : -1;
     var tp = tagOrder[a.tag] - tagOrder[b.tag];
     if(tp !== 0) return tp;
-    return (b.revHigh || 0) - (a.revHigh || 0);
+    return a.market.localeCompare(b.market)||a.name.localeCompare(b.name);
   });
 
   var mustCount = deduped.filter(function(m){return m.tag === 'must' && !m.alreadyHave;}).length;
@@ -2588,7 +1703,7 @@ function pmpBuild() {
     ? '<div class="impact-grid">' +
       '<div class="impact-cell"><div class="impact-n">' + mustCount + '<\/div><div class="impact-l">Must-have methods not yet in your stack<\/div><\/div>' +
       '<div class="impact-cell"><div class="impact-n">' + gapCount + '<\/div><div class="impact-l">Total payment method gaps across ' + pmpSelectedMkts.length + ' markets<\/div><\/div>' +
-      '<div class="impact-cell"><div class="impact-n">$' + Math.round(totalRevRisk) + 'M<\/div><div class="impact-l">Total annual revenue opportunity \u2014 midpoint across all must-have gaps. See each method card below.<\/div><\/div>' +
+      '<div class="impact-cell"><div class="impact-n">Not sized<\/div><div class="impact-l">Market-specific eligible checkout and incremental conversion data required<\/div><\/div>' +
       (haveCount > 0 ? '<div class="impact-cell"><div class="impact-n">' + haveCount + '<\/div><div class="impact-l">Methods already in your stack<\/div><\/div>' : '') +
       '<\/div>'
     : '';
@@ -2667,7 +1782,7 @@ function pmpBuild() {
       : '';
 
     // Revenue estimate block \u2014 all non-have cards
-    var revSection = (m.revLow !== undefined)
+    var revSection = true
       ? '<div class="mc-revenue">' +
         '<div class="mc-rev-row">' +
         '<div>' +
@@ -2679,11 +1794,7 @@ function pmpBuild() {
           '<div class="mc-rev-stat">' + (m.checkoutShare || '\u2014') + '<\/div>' +
         '<\/div>' +
         '<\/div>' +
-        (m.tag === 'must'
-          ? '<div class="mc-rev-amount">$' + m.revLow + 'M \u2013 $' + m.revHigh + 'M opportunity<\/div>' +
-            '<div class="mc-rev-basis">' + m.revBasis + ' \u00B7 ' + (m.source || '') + '<\/div>'
-          : '<div class="mc-rev-basis">' + (m.source || '') + '<\/div>'
-        ) +
+        '<div class="mc-rev-basis">Sizing pending · published market share is not incremental conversion. ' + (m.source || '') + '<\/div>' +
         '<\/div>'
       : '';
 
@@ -2723,7 +1834,7 @@ function pmpBuild() {
   var rest = gapCards.slice(3);
   var top3Html = '';
   top3.forEach(function(m, idx) {
-    var revStr = m.revHigh ? '$' + (m.revHigh >= 1000 ? (m.revHigh/1000).toFixed(0) + 'B' : m.revHigh + 'M') : '--';
+    var revStr = 'Not sized';
     var whyNow = m.tag === 'must'
       ? 'High volume + missing coverage + ' + (m.psp && m.psp.some(function(p){return p.t==='global';}) ? 'fast global PSP implementation' : 'local integration required')
       : m.tag === 'high'
@@ -2750,7 +1861,7 @@ function pmpBuild() {
     // Revenue clarification note
     top3Html += '<div style="font-family:var(--mon);font-size:.44rem;color:var(--i3);margin-top:.3rem;padding:.3rem .5rem;background:var(--bg);border:1px solid var(--bd)">';
     top3Html += '<span style="font-weight:600;color:var(--i2)">About this estimate: <\/span>';
-    top3Html += 'Incremental uplift from adding this method only (checkout share \u00D7 annual revenue \u00D7 attach rate). Use for individual business cases. The Revenue Action Engine total combines all decisions \u2014 use that for portfolio planning.';
+    top3Html += 'No dollar estimate without market-specific eligible checkout volume, incremental conversion and overlap evidence.';
     top3Html += '<\/div>';
     // Gotchas: fx, settlement, disputes, legal
     var _gotchas = [];
@@ -2769,7 +1880,7 @@ function pmpBuild() {
       top3Html += '<\/div>';
     }
     top3Html += '<\/div>';
-    top3Html += '<div style="text-align:right;flex-shrink:0;margin-left:1rem"><div style="font-family:var(--ser);font-size:1.1rem;color:var(--go);font-weight:600">' + revStr + '<\/div><div style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">annual upside<\/div><\/div>';
+    top3Html += '<div style="text-align:right;flex-shrink:0;margin-left:1rem"><div style="font-family:var(--ser);font-size:1.1rem;color:var(--go);font-weight:600">' + revStr + '<\/div><div style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">sizing status<\/div><\/div>';
     top3Html += '<\/div>';
   });
   var restHtml = '';
@@ -2784,7 +1895,7 @@ function pmpBuild() {
         if(_rg) restHtml += '<div style="font-family:var(--mon);font-size:.44rem;color:var(--i3)">PSPs: ' + _rg + '<\/div>';
       }
       restHtml += '<\/div>';
-      var rv2 = m.revHigh ? '$' + (m.revHigh >= 1000 ? (m.revHigh/1000).toFixed(0) + 'B' : m.revHigh + 'M') : '--';
+      var rv2 = 'Not sized';
       restHtml += '<div style="font-family:var(--mon);font-size:.62rem;color:var(--go);font-weight:600;flex-shrink:0;margin-left:1rem">' + rv2 + '<\/div><\/div>';
     });
     restHtml += '<\/div>';
@@ -2935,8 +2046,7 @@ function acqBuild(){
   var grossMarginPct=(gv('acq-gross-margin')||70)/100;  // default 70% gross margin
   var churnCostMonths=gv('acq-churn-cost')||3;         // default: 3 months LTV at risk per churned sub
   var _revMap={'small':5e6,'mid':50e6,'large':500e6,'enterprise':2000e6};
-  var _pmpRevEl=document.getElementById('pmp-rev');
-  var annualRev=gv('acq-annual-rev')>0?gv('acq-annual-rev')*1e6:(_pmpRevEl?(_revMap[_pmpRevEl.value]||50e6):50e6);
+  var annualRev=gv('acq-annual-rev')>0?gv('acq-annual-rev')*1e6:OS.profile.revenue*1e6;
   var market=(pmpSelectedMkts&&pmpSelectedMkts.length>0)?(pmpSelectedMkts[0]||'us'):(g('acq-primary-market')?gvs('acq-primary-market', ''):'us');
   var csr=(gv('acq-funnel-1')||65)/100;  // 65% = industry median checkout start rate (Baymard 2024)
   var ccr=(gv('acq-funnel-3')||80)/100;  // 80% = of those who start, complete (Baymard 2024)
@@ -3005,13 +2115,13 @@ function acqBuild(){
   }
 
   findings.sort(function(a,b){return b.saving-a.saving;});
-  var totalOpp=findings.reduce(function(s,f){return s+f.saving;},0);
+
   var ovrConv=csr*ccr;
   var cc=ovrConv>0.55?'good':ovrConv>0.40?'warn':'bad';
 
-  g('acq-verdict').innerHTML='<div class="verdict-bar"><div class="verdict-label">Acquisition Conversion Analysis &middot; '+(acqModel==='sub'?'Subscription':'E-commerce')+' Model<\/div><div class="verdict-main">'+Math.round(ovrConv*100)+'% end-to-end conversion &mdash; '+findings.length+' improvement'+(findings.length!==1?'s':'')+' identified<\/div><div class="verdict-sub">Of every 100 visitors, '+Math.round(ovrConv*100)+' complete a purchase. Total addressable revenue improvement: $'+fmt(totalOpp)+' annually.<\/div><\/div>';
+  g('acq-verdict').innerHTML='<div class="verdict-bar"><div class="verdict-label">Acquisition Conversion Analysis &middot; '+(acqModel==='sub'?'Subscription':'E-commerce')+' Model<\/div><div class="verdict-main">'+Math.round(ovrConv*100)+'% end-to-end conversion &mdash; '+findings.length+' improvement'+(findings.length!==1?'s':'')+' identified<\/div><div class="verdict-sub">Of every 100 visitors, '+Math.round(ovrConv*100)+' complete a purchase. Standalone diagnostic estimates can overlap; combined improvement not sized.<\/div><\/div>';
 
-  g('acq-kpis').innerHTML='<div class="kpi-strip"><div class="kpi-cell"><div class="kpi-n '+cc+'">'+Math.round(ovrConv*100)+'%<\/div><div class="kpi-l">End-to-End Conversion Rate<\/div><div class="kpi-bench">Benchmark: '+(acqModel==='sub'?'48-55%':'42-52%')+'<\/div><\/div><div class="kpi-cell"><div class="kpi-n '+(pfr>0.08?'bad':pfr>0.05?'warn':'good')+'">'+Math.round(pfr*100)+'%<\/div><div class="kpi-l">Payment Failure Rate at Checkout<\/div><div class="kpi-bench">Benchmark: 4-6%<\/div><\/div><div class="kpi-cell"><div class="kpi-n '+(rrr>0.5?'good':rrr>0.3?'warn':'bad')+'">'+Math.round(rrr*100)+'%<\/div><div class="kpi-l">Failed Payment Recovery Rate<\/div><div class="kpi-bench">Benchmark: 55-65%<\/div><\/div><div class="kpi-cell"><div class="kpi-n good">$'+fmt(totalOpp)+'/yr<\/div><div class="kpi-l">Total Addressable Revenue Improvement<\/div><\/div><\/div>';
+  g('acq-kpis').innerHTML='<div class="kpi-strip"><div class="kpi-cell"><div class="kpi-n '+cc+'">'+Math.round(ovrConv*100)+'%<\/div><div class="kpi-l">End-to-End Conversion Rate<\/div><div class="kpi-bench">Benchmark: '+(acqModel==='sub'?'48-55%':'42-52%')+'<\/div><\/div><div class="kpi-cell"><div class="kpi-n '+(pfr>0.08?'bad':pfr>0.05?'warn':'good')+'">'+Math.round(pfr*100)+'%<\/div><div class="kpi-l">Payment Failure Rate at Checkout<\/div><div class="kpi-bench">Benchmark: 4-6%<\/div><\/div><div class="kpi-cell"><div class="kpi-n '+(rrr>0.5?'good':rrr>0.3?'warn':'bad')+'">'+Math.round(rrr*100)+'%<\/div><div class="kpi-l">Failed Payment Recovery Rate<\/div><div class="kpi-bench">Benchmark: 55-65%<\/div><\/div><div class="kpi-cell"><div class="kpi-n good">Not sized<\/div><div class="kpi-l">Combined Revenue Improvement<\/div><\/div><\/div>';
 
   // SVG funnel
   var _ann=visitors*12,_chk=Math.round(_ann*csr),_cmp=Math.round(_ann*csr*ccr);
@@ -3186,7 +2296,7 @@ function bt_calc(){
   var tgtRetry=pot*(1-tgt)*retryR;
   var curNet=curCol+curRetry;
   var tgtNet=tgtCol+tgtRetry;
-  var grossGain=tgtNet-curNet;
+  var grossGain=RevenueOSModel.collectionBridge({attempts:subs,price:price,current:cur,target:tgt,recovery:retryR}).grossMonthly;
 
   // Retry fee calculation
   // Total declines at current vs target rate
@@ -3228,7 +2338,7 @@ function bt_calc(){
   var churnValuePerSub=price*ltvMo;
   var subsRec=Math.round(subs*lift);
   var churnValPreserved=subsRec*churnValuePerSub;
-  var totalPLBenefit=ebitdaAnnual+churnValPreserved;
+  // Annual contribution and lifetime value are different measures; no combined P&L.
   var feePerSub=addlRecovered>0?totalFeeCost/addlRecovered:0;
 
   // Update KPIs
@@ -3251,8 +2361,8 @@ function bt_calc(){
   cvEl.className='kv cg';
   document.getElementById('bt-d-churn-val').textContent=bt_fmtN(Math.max(0,subsRec))+' subs \u00D7 '+ltvMo+'mo LTV';
   var plEl=document.getElementById('bt-kpl-total');
-  plEl.textContent=bt_fmtU(totalPLBenefit);
-  plEl.className='kv '+(totalPLBenefit>0?'cg':'cd');
+  plEl.textContent='Not sized';
+  plEl.className='kv';
 
   // Net revenue highlight
   document.getElementById('bt-knet').textContent=bt_fmtU(netGain);
@@ -3366,7 +2476,7 @@ var fmtPct_orig = function(n){return n.toFixed(1)+'%'};
   // \u2500\u2500 DE INJECTION \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   if(OS._initializing) return;
   clearFindings('bt-');
-  var _btNetAnn = (tgt - cur) * subs * price * 12;
+  var _btNetAnn = grossGain * 12; // same gross bridge as module; not net or incremental revenue
   var _btRetryAnn = typeof annRetryGain !== 'undefined' ? annRetryGain : 0;
   // Key insight callout
   var _insightEl = document.getElementById('bt-key-insight');
@@ -3521,9 +2631,9 @@ function initBT() {
       <div class="pt">Configuration<\/div>
 
       <div class="f">
-        <div class="fl"><span>Merchant Tier<\/span><\/div>
+        <div class="fl"><span>Merchant Strategy<\/span><\/div>
         <select id="bt-tier" onchange="bt_calc()">
-          <option value="ent">Enterprise (10M+ subscribers)<\/option>
+          <option value="ent">Enterprise (strategy, not subscriber count)<\/option>
           <option value="mid">Mid-Market<\/option>
           <option value="growth">Growth / Acquisition<\/option>
         <\/select>
@@ -3568,13 +2678,13 @@ function initBT() {
       <hr>
 
       <div class="f">
-        <div class="fl"><span>Current Billthrough Rate<\/span><strong id="bt-cv">76%<\/strong><\/div>
+        <div class="fl"><span>Current first-attempt collection rate<\/span><strong id="bt-cv">76%<\/strong><\/div>
         <input type="range" id="bt-cur" min="40" max="97" step="0.5" value="76" oninput="bt_upd('bt-cv',this.value+'%');bt_calc()">
-        <div class="fs">Actual collection rate after all retry attempts<\/div>
+        <div class="fs">Collection rate on the initial billing attempt, before retries<\/div>
       <\/div>
 
       <div class="f">
-        <div class="fl"><span>Target Billthrough Rate<\/span><strong id="bt-tv">82%<\/strong><\/div>
+        <div class="fl"><span>Target first-attempt collection rate<\/span><strong id="bt-tv">82%<\/strong><\/div>
         <input type="range" id="bt-tgt" min="40" max="98" step="0.5" value="82" oninput="bt_upd('bt-tv',this.value+'%');bt_calc()">
       <\/div>
 
@@ -3683,7 +2793,7 @@ function initBT() {
           <div class="kd" id="bt-d-churn-val">LTV \u00D7 subscribers recovered<\/div>
         <\/div>
         <div class="kpi">
-          <div class="kl">Total P&amp;L Benefit<\/div>
+          <div class="kl">Combined P&amp;L (not sized)<\/div>
           <div class="kv cg" id="bt-kpl-total">\u2014<\/div>
           <div class="kd">EBITDA + churn value / yr<\/div>
         <\/div>
@@ -4962,7 +4072,8 @@ function cop_buildCoP(){
   }
   // Show Stripe model row since Stripe is default PSP1
   var biz      = gvs('cop-biz', 'sub');
-  var vol      = +gvs('cop-vol', 50) || 50;
+  var vol      = +gvs('cop-vol', OS.profile.vol);
+  if(!Number.isFinite(vol)||vol<=0) { clearFindings('cop-'); return; }
   var atv      = gvs('cop-atv', 'mid');
   var geo      = gvs('cop-geo', 'us');
   var pricingModel = gvs('cop-pricing-model', 'flat');
@@ -5000,7 +4111,7 @@ function cop_buildCoP(){
   var mcc        = gvs('cop-mcc', 'digital');
 
   // Penalty fee inputs
-  var vampRatio    = +(gvs('cop-vamp', 0) || gvs('cop-vamp-ratio', 0.8)) / 100;
+  var vampRatio    = +gvs('cop-vamp', OS.profile.vamp || 0) / 100;
   var disputeCount = +(gvs('cop-cb-count', 0) || gvs('cop-dispute-count', 50));
   var cbFeePerDispute = +gvs('cop-cb-fee', 25);
   var fxMarkupPct  = +gvs('cop-fx-markup', 1.5) / 100;
@@ -5434,7 +4545,7 @@ function cop_buildCoP(){
 
   // \u2500\u2500 SORT BY ROI SCORE (not raw dollar value) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   savings.sort(function(a,b){ return b.roiScore - a.roiScore; });
-  var totalSavings = savings.reduce(function(s,o){ return s+o.saving; }, 0);
+
 
   // \u2500\u2500 RENDER VERDICT \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   var copClass = copGap > 30 ? 'bad' : copGap > 0 ? 'warn' : 'good';
@@ -5459,7 +4570,7 @@ function cop_buildCoP(){
     '<div class="kpi-cell"><div class="kpi-n ' + copClass + '">' + Math.round(currentCoP) + '<\/div><div class="kpi-l">Cost of Processing (bps)<\/div><div class="kpi-bench">Benchmark: ' + benchCoP + ' bps<\/div><\/div>' +
     '<div class="kpi-cell"><div class="kpi-n ' + (copGap > 0 ? 'bad' : 'good') + '">$' + fmt(Math.abs(annualOverpay)) + '<\/div><div class="kpi-l">' + (copGap > 0 ? 'Annual Overpayment vs Benchmark' : 'Annual Saving vs Benchmark') + '<\/div><div class="kpi-bench">At $' + vol + 'M volume<\/div><\/div>' +
     '<div class="kpi-cell"><div class="kpi-n ' + (operatingLossBps > 3 ? 'bad' : 'good') + '">$' + Math.round((operatingLossBps/10000)*volDollars/1000) + 'K<\/div><div class="kpi-l">Payment Operating Losses<\/div><div class="kpi-bench">Chargebacks \u00B7 VAMP \u00B7 COF \u00B7 retry penalties<\/div><\/div>' +
-    '<div class="kpi-cell"><div class="kpi-n good">$' + Math.round(totalSavings/1000).toLocaleString() + 'K<\/div><div class="kpi-l">Total Addressable Savings<\/div><div class="kpi-bench">' + savings.length + ' opportunities \u00B7 ranked by ROI<\/div><\/div>' +
+    '<div class="kpi-cell"><div class="kpi-n good">Not sized<\/div><div class="kpi-l">Combined Addressable Savings<\/div><div class="kpi-bench">' + savings.length + ' opportunities \u00B7 standalone estimates under review<\/div><\/div>' +
     '<\/div>';
 
   // Fee breakdown table showing each component weighted by normalized volume share
@@ -5560,7 +4671,7 @@ function cop_buildCoP(){
     (document.getElementById('cop-findings-area')||{innerHTML:''}).innerHTML =
       '<div style="padding:2rem;text-align:center;font-family:var(--mon);font-size:.72rem;color:var(--i3)">No significant savings opportunities identified. CoP is at or below benchmark with minimal penalty exposure.<\/div>';
   } else {
-    var tbl = '<div style="font-family:var(--mon);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.75rem">Ranked by ROI score (annual saving \u00F7 effort weeks \u00D7 probability) \u2014 highest-return actions first<\/div>';
+    var tbl = '<div style="font-family:var(--mon);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.75rem">Standalone estimates under review score (annual saving \u00F7 effort weeks \u00D7 probability) \u2014 highest-return actions first<\/div>';
     tbl += '<table class="findings-table"><thead><tr><th>#<\/th><th>Opportunity<\/th><th>Category<\/th><th>Annual Saving<\/th><th>Effort<\/th><th>Priority<\/th><\/tr></thead><tbody>';
     savings.forEach(function(s,i){
       var sevClass = s.severity === 'high' ? 'sev-high' : s.severity === 'med' ? 'sev-med' : 'sev-low';
@@ -5655,6 +4766,7 @@ function cop_buildCoP(){
   // Use annualOverpay directly \u2014 no text scraping
   // \u2500\u2500 DE INJECTION: each savings opportunity becomes a finding \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   // Use top opportunities by ROI score; always inject if user has entered real data
+  clearFindings('cop-');
   var _copSavingsToInject = savings.filter(function(o){ return o.saving > 0; }).slice(0, 5);
 
   // Always inject a combined finding if there's any overpayment vs benchmark
@@ -5684,26 +4796,6 @@ function cop_buildCoP(){
     });
   });
 
-  // Always fire at least a cost review finding if user has entered real data
-  if(annualOverpay <= 0 && _copSavingsToInject.length === 0) {
-    var _topSave = savings.length > 0 ? savings[0] : null;
-    var _reviewSaving = Math.round(volDollars * 0.002); // conservative 20bps saving floor
-    var _finding_title = _topSave && _topSave.saving > 0
-      ? _topSave.title
-      : 'Review PSP fee structure \u2014 target ' + Math.max(10, Math.round(benchCoP - currentCoP + 20)) + 'bps reduction';
-    var _finding_rev = _topSave && _topSave.saving > 0 ? Math.round(_topSave.saving) : _reviewSaving;
-    var _finding_why = currentCoP <= benchCoP
-      ? 'Your effective rate of ' + currentCoP.toFixed(0) + 'bps is at or below the ' + benchCoP.toFixed(0) + 'bps benchmark \u2014 but fee structure review, routing optimization, and penalty reduction can unlock further margin.'
-      : 'Your effective rate of ' + currentCoP.toFixed(0) + 'bps vs ' + benchCoP.toFixed(0) + 'bps benchmark. Closing this gap recovers significant margin.';
-    addFinding('cop-top', 4, 'Cost of Payments', _finding_title, _finding_rev, 'medium', {
-      why: _finding_why,
-      nextStep: 'Request PSP commercial review. Run routing optimization analysis. Benchmark blended rate by BIN/country.',
-      owner: 'Finance + Payments',
-      dependency: 'PSP contract access',
-      dimCost: 2, dimRevenue: 1,
-      confidence: 'medium'
-    });
-  }
 }
 
 
@@ -5713,7 +4805,7 @@ function initCoP() {
   var h = '';
   h += '<p class="mod-title">Cost of Payments Diagnostic<\/p>';
   h += '<p class="mod-desc">Benchmark your true cost of payments in basis points -- PSP fees, interchange, scheme fees, and optimization levers. Findings update the Decision Engine automatically.<\/p>';
-  h += '     <p class="sec-label">Step 01<\/p>     <p class="sec-title">Volume Profile<\/p>     <p class="sec-desc">Your payment volume and mix determine your benchmark CoP and the magnitude of every savings opportunity. All estimates are based on your inputs -- no data leaves this tool.<\/p>      <div class="input-grid">       <div class="field">         <div class="field-label">Annual Payment Volume (USD)<\/div>         <div class="field-hint">Total value of transactions processed annually<\/div>         <select id="cop-vol" onchange="cop_buildCoP()">           <option value="5">Under $10M<\/option>           <option value="50" selected>$10M - $100M<\/option>           <option value="250">$100M - $500M<\/option>           <option value="750">$500M - $1B<\/option>           <option value="2000">Over $1B<\/option>         <\/select>       <\/div>       <div class="field">         <div class="field-label">Business Model<\/div>         <select id="cop-biz" onchange="cop_buildCoP()">           <option value="sub" selected>Subscription / Recurring<\/option>           <option value="ecom">E-commerce / One-time<\/option>           <option value="marketplace">Marketplace<\/option>           <option value="b2b">B2B / Invoice<\/option>         <\/select>       <\/div>       <div class="field">         <div class="field-label">Average Transaction Value<\/div>         <select id="cop-atv" onchange="cop_buildCoP()">           <option value="low">Under $20 (micro-transactions)<\/option>           <option value="mid" selected>$20 - $100<\/option>           <option value="high">$100 - $500<\/option>           <option value="enterprise">Over $500<\/option>         <\/select>       <\/div>       <div class="field">         <div class="field-label">Exact ATV (optional, $)<\/div>         <div class="field-hint">Overrides the bucket. Fixed per-txn fees are extremely ATV-sensitive at low tickets<\/div>         <input type="number" id="cop-atv-exact" placeholder="e.g. 12" step="0.5" min="0.5" oninput="cop_buildCoP()">       <\/div>       <div class="field">         <div class="field-label">Primary Geography<\/div>         <select id="cop-geo" onchange="cop_buildCoP()">           <option value="us" selected>United States<\/option>           <option value="europe">Europe<\/option>           <option value="latam">Latin America<\/option>           <option value="apac">Asia Pacific<\/option>           <option value="global">Global / Multi-region<\/option>         <\/select>       <\/div>     <\/div>      <p class="sec-label" style="margin-bottom:.75rem">Payment Method Mix<\/p>     <p style="font-size:.82rem;color:var(--i2);line-height:1.7;max-width:60ch;margin-bottom:1.25rem">Approximate % of volume by method. Does not need to sum to 100 -- tool will normalize.<\/p>      <div class="input-grid">       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Credit Cards<\/div><div class="field-val" id="cop-v-card">65%<\/div><\/div>         <input type="range" id="cop-mix-card" min="0" max="100" value="65" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Debit Cards<\/div><div class="field-val" id="cop-v-debit">15%<\/div><\/div>         <input type="range" id="cop-mix-debit" min="0" max="100" value="15" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Digital Wallets<\/div><div class="field-val" id="cop-v-wallet">12%<\/div><\/div>         <input type="range" id="cop-mix-wallet" min="0" max="100" value="12" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">ACH / Bank Transfer<\/div><div class="field-val" id="cop-v-ach">5%<\/div><\/div>         <input type="range" id="cop-mix-ach" min="0" max="100" value="5" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Local / Alternative Methods<\/div><div class="field-val" id="cop-v-local">3%<\/div><\/div>         <input type="range" id="cop-mix-local" min="0" max="100" value="3" oninput="cop_mixInput(this)">       <\/div>     <\/div>      <div class="btn-row">       <button class="btn btn-primary" onclick="cop_goTo(1)">Configure PSPs -&gt;<\/button><button class="btn" onclick="cop_buildCoP();" style="background:#166534;color:#fff;border:none;margin-left:.5rem">Save &amp; Recalculate<\/button>     <\/div> \n<div class="sec-label" style="margin:1.5rem 0 .75rem;padding-top:1.5rem;border-top:1px solid var(--rule)">PSP Configuration & Fees<\/div>\n     <p class="sec-label">Step 02<\/p>     <p class="sec-title">PSP Configuration<\/p>     <p class="sec-desc">Enter your current PSP fee structure. Use your actual contract rates where you have them -- or leave defaults for benchmark estimates. Most merchants are surprised by their effective rate once all fees are included.<\/p>      <div class="psp-section">       <div class="psp-section-label">Primary PSP<\/div>       <div class="psp-row">         <div><div class="psp-label">PSP<\/div><select id="cop-psp1-name" style="width:160px;font-size:.7rem;padding:.35rem .5rem" onchange="cop_onPspChange(this.value,1);cop_buildCoP()">           <option value="stripe">Stripe<\/option>           <option value="adyen">Adyen<\/option>           <option value="checkout">Checkout.com<\/option>           <option value="braintree">Braintree<\/option>           <option value="worldpay">Worldpay<\/option>           <option value="other">Other<\/option>         <\/select><\/div>         <div id="cop-stripe-model-row"><div class="psp-label">Stripe Model<\/div><select id="cop-stripe-model" style="width:180px;font-size:.7rem;padding:.35rem .5rem" onchange="cop_onStripeModelChange();cop_buildCoP()"><option value="allin">All-in (2.9% + 30\u00A2) \u2014 60%<\/option><option value="icc">IC+ (0.25% + 10\u00A2) \u2014 40%<\/option><\/select><\/div>         <div><div class="psp-label">% Fee per Txn<\/div><input type="number" id="cop-psp1-pct" value="2.9" step="0.1" min="0" max="5" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Fixed Fee (c)<\/div><input type="number" id="cop-psp1-fixed" value="30" step="1" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Monthly Fee ($)<\/div><input type="number" id="cop-psp1-monthly" value="0" step="10" min="0" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Vol Share (%)<\/div><input type="number" id="cop-psp1-share" value="80" step="5" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>       <\/div>     <\/div>      <div class="psp-section">       <div class="psp-section-label">Secondary PSP (leave at 0% share if single PSP)<\/div>       <div class="psp-row">         <div><div class="psp-label">PSP<\/div><select id="cop-psp2-name" style="width:160px;font-size:.7rem;padding:.35rem .5rem">           <option value="none">None / Not applicable<\/option>           <option value="adyen">Adyen<\/option>           <option value="stripe">Stripe<\/option>           <option value="checkout">Checkout.com<\/option>           <option value="braintree">Braintree<\/option>           <option value="worldpay">Worldpay<\/option>           <option value="boku">Boku<\/option>           <option value="other">Other<\/option>         <\/select><\/div>         <div><div class="psp-label">% Fee per Txn<\/div><input type="number" id="cop-psp2-pct" value="1.8" step="0.1" min="0" max="5" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Fixed Fee (c)<\/div><input type="number" id="cop-psp2-fixed" value="20" step="1" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Monthly Fee ($)<\/div><input type="number" id="cop-psp2-monthly" value="0" step="10" min="0" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Vol Share (%)<\/div><input type="number" id="cop-psp2-share" value="20" step="5" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>       <\/div>     <\/div>      <div class="psp-section">       <div class="psp-section-label">Interchange &amp; Scheme Fees<\/div>       <div class="input-grid">         <div class="field">           <div class="field-label">Pricing Model<\/div>           <select id="cop-pricing-model" onchange="cop_buildCoP()">             <option value="blended">Blended rate (PSP marks up interchange)<\/option>             <option value="ic-plus">Interchange++ \/ IC+ (pass-through)<\/option>             <option value="flat" selected>Flat rate (e.g. Stripe all-in 2.9%+30c)<\/option>           <\/select>         <\/div>         <div class="field">           <div class="field-label">Effective Interchange Rate (bps)<\/div>           <div class="field-hint">If on IC++, enter avg interchange. Blended: leave at 0.<\/div>           <input type="number" id="cop-interchange" value="0" step="5" min="0" max="350" oninput="cop_buildCoP()">         <\/div>         <div class="field">           <div class="field-label">Scheme / Network Fees (bps)<\/div>           <div class="field-hint">Visa / Mastercard assessment fees -- typically 10-20 bps<\/div>           <input type="number" id="cop-scheme-fees" value="0" step="1" min="0" max="50" oninput="cop_buildCoP()">         <\/div>         <div class="field">           <div class="field-label">Chargeback Rate (%)<\/div>           <div class="field-hint">Chargebacks as % of transaction volume<\/div>           <input type="number" id="cop-cb-rate" value="0.3" step="0.05" min="0" max="5" oninput="cop_buildCoP()">         <\/div>       <\/div>     <\/div>      <div class="field-group" style="margin-top:1.25rem">';
+  h += '     <p class="sec-label">Step 01<\/p>     <p class="sec-title">Volume Profile<\/p>     <p class="sec-desc">Your payment volume and mix determine your benchmark CoP and the magnitude of every savings opportunity. All estimates are based on your inputs -- no data leaves this tool.<\/p>      <div class="input-grid">       <div class="field">         <div class="field-label">Annual Payment Volume (USD)<\/div>         <div class="field-hint">Total value of transactions processed annually<\/div>         <input id="cop-vol" type="number" min="0.01" step="any" value="180" onchange="cop_buildCoP()">       <\/div>       <div class="field">         <div class="field-label">Business Model<\/div>         <select id="cop-biz" onchange="cop_buildCoP()">           <option value="sub" selected>Subscription / Recurring<\/option>           <option value="ecom">E-commerce / One-time<\/option>           <option value="marketplace">Marketplace<\/option>           <option value="b2b">B2B / Invoice<\/option>         <\/select>       <\/div>       <div class="field">         <div class="field-label">Average Transaction Value<\/div>         <select id="cop-atv" onchange="cop_buildCoP()">           <option value="low">Under $20 (micro-transactions)<\/option>           <option value="mid" selected>$20 - $100<\/option>           <option value="high">$100 - $500<\/option>           <option value="enterprise">Over $500<\/option>         <\/select>       <\/div>       <div class="field">         <div class="field-label">Exact ATV (optional, $)<\/div>         <div class="field-hint">Overrides the bucket. Fixed per-txn fees are extremely ATV-sensitive at low tickets<\/div>         <input type="number" id="cop-atv-exact" placeholder="e.g. 12" step="0.5" min="0.5" oninput="cop_buildCoP()">       <\/div>       <div class="field">         <div class="field-label">Primary Geography<\/div>         <select id="cop-geo" onchange="cop_buildCoP()">           <option value="us" selected>United States<\/option>           <option value="europe">Europe<\/option>           <option value="latam">Latin America<\/option>           <option value="apac">Asia Pacific<\/option>           <option value="global">Global / Multi-region<\/option>         <\/select>       <\/div>     <\/div>      <p class="sec-label" style="margin-bottom:.75rem">Payment Method Mix<\/p>     <p style="font-size:.82rem;color:var(--i2);line-height:1.7;max-width:60ch;margin-bottom:1.25rem">Approximate % of volume by method. Does not need to sum to 100 -- tool will normalize.<\/p>      <div class="input-grid">       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Credit Cards<\/div><div class="field-val" id="cop-v-card">65%<\/div><\/div>         <input type="range" id="cop-mix-card" min="0" max="100" value="65" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Debit Cards<\/div><div class="field-val" id="cop-v-debit">15%<\/div><\/div>         <input type="range" id="cop-mix-debit" min="0" max="100" value="15" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Digital Wallets<\/div><div class="field-val" id="cop-v-wallet">12%<\/div><\/div>         <input type="range" id="cop-mix-wallet" min="0" max="100" value="12" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">ACH / Bank Transfer<\/div><div class="field-val" id="cop-v-ach">5%<\/div><\/div>         <input type="range" id="cop-mix-ach" min="0" max="100" value="5" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Local / Alternative Methods<\/div><div class="field-val" id="cop-v-local">3%<\/div><\/div>         <input type="range" id="cop-mix-local" min="0" max="100" value="3" oninput="cop_mixInput(this)">       <\/div>     <\/div>      <div class="btn-row">       <button class="btn btn-primary" onclick="cop_goTo(1)">Configure PSPs -&gt;<\/button><button class="btn" onclick="cop_buildCoP();" style="background:#166534;color:#fff;border:none;margin-left:.5rem">Save &amp; Recalculate<\/button>     <\/div> \n<div class="sec-label" style="margin:1.5rem 0 .75rem;padding-top:1.5rem;border-top:1px solid var(--rule)">PSP Configuration & Fees<\/div>\n     <p class="sec-label">Step 02<\/p>     <p class="sec-title">PSP Configuration<\/p>     <p class="sec-desc">Enter your current PSP fee structure. Use your actual contract rates where you have them -- or leave defaults for benchmark estimates. Most merchants are surprised by their effective rate once all fees are included.<\/p>      <div class="psp-section">       <div class="psp-section-label">Primary PSP<\/div>       <div class="psp-row">         <div><div class="psp-label">PSP<\/div><select id="cop-psp1-name" style="width:160px;font-size:.7rem;padding:.35rem .5rem" onchange="cop_onPspChange(this.value,1);cop_buildCoP()">           <option value="stripe">Stripe<\/option>           <option value="adyen">Adyen<\/option>           <option value="checkout">Checkout.com<\/option>           <option value="braintree">Braintree<\/option>           <option value="worldpay">Worldpay<\/option>           <option value="other">Other<\/option>         <\/select><\/div>         <div id="cop-stripe-model-row"><div class="psp-label">Stripe Model<\/div><select id="cop-stripe-model" style="width:180px;font-size:.7rem;padding:.35rem .5rem" onchange="cop_onStripeModelChange();cop_buildCoP()"><option value="allin">All-in (2.9% + 30\u00A2) \u2014 60%<\/option><option value="icc">IC+ (0.25% + 10\u00A2) \u2014 40%<\/option><\/select><\/div>         <div><div class="psp-label">% Fee per Txn<\/div><input type="number" id="cop-psp1-pct" value="2.9" step="0.1" min="0" max="5" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Fixed Fee (c)<\/div><input type="number" id="cop-psp1-fixed" value="30" step="1" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Monthly Fee ($)<\/div><input type="number" id="cop-psp1-monthly" value="0" step="10" min="0" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Vol Share (%)<\/div><input type="number" id="cop-psp1-share" value="80" step="5" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>       <\/div>     <\/div>      <div class="psp-section">       <div class="psp-section-label">Secondary PSP (leave at 0% share if single PSP)<\/div>       <div class="psp-row">         <div><div class="psp-label">PSP<\/div><select id="cop-psp2-name" style="width:160px;font-size:.7rem;padding:.35rem .5rem">           <option value="none">None / Not applicable<\/option>           <option value="adyen">Adyen<\/option>           <option value="stripe">Stripe<\/option>           <option value="checkout">Checkout.com<\/option>           <option value="braintree">Braintree<\/option>           <option value="worldpay">Worldpay<\/option>           <option value="boku">Boku<\/option>           <option value="other">Other<\/option>         <\/select><\/div>         <div><div class="psp-label">% Fee per Txn<\/div><input type="number" id="cop-psp2-pct" value="1.8" step="0.1" min="0" max="5" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Fixed Fee (c)<\/div><input type="number" id="cop-psp2-fixed" value="20" step="1" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Monthly Fee ($)<\/div><input type="number" id="cop-psp2-monthly" value="0" step="10" min="0" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Vol Share (%)<\/div><input type="number" id="cop-psp2-share" value="20" step="5" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>       <\/div>     <\/div>      <div class="psp-section">       <div class="psp-section-label">Interchange &amp; Scheme Fees<\/div>       <div class="input-grid">         <div class="field">           <div class="field-label">Pricing Model<\/div>           <select id="cop-pricing-model" onchange="cop_buildCoP()">             <option value="blended">Blended rate (PSP marks up interchange)<\/option>             <option value="ic-plus">Interchange++ \/ IC+ (pass-through)<\/option>             <option value="flat" selected>Flat rate (e.g. Stripe all-in 2.9%+30c)<\/option>           <\/select>         <\/div>         <div class="field">           <div class="field-label">Effective Interchange Rate (bps)<\/div>           <div class="field-hint">If on IC++, enter avg interchange. Blended: leave at 0.<\/div>           <input type="number" id="cop-interchange" value="0" step="5" min="0" max="350" oninput="cop_buildCoP()">         <\/div>         <div class="field">           <div class="field-label">Scheme / Network Fees (bps)<\/div>           <div class="field-hint">Visa / Mastercard assessment fees -- typically 10-20 bps<\/div>           <input type="number" id="cop-scheme-fees" value="0" step="1" min="0" max="50" oninput="cop_buildCoP()">         <\/div>         <div class="field">           <div class="field-label">Chargeback Rate (%)<\/div>           <div class="field-hint">Chargebacks as % of transaction volume<\/div>           <input type="number" id="cop-cb-rate" value="0.3" step="0.05" min="0" max="5" oninput="cop_buildCoP()">         <\/div>       <\/div>     <\/div>      <div class="field-group" style="margin-top:1.25rem">';
   
   h += '<div style="font-family:var(--mon);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.75rem;padding-bottom:.4rem;border-bottom:1px solid var(--bd)">Dispute &amp; Penalty Fees<\/div>';
   h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">';
@@ -5790,9 +4882,10 @@ function initCoP() {
   var copAtv = document.getElementById('cop-atv');
   if(copVol) {
     var v = p.vol||180;
-    copVol.value = v<10?'5':v<100?'50':v<500?'250':v<1500?'750':'2500';
+    copVol.value = v;
   }
   if(copBiz && p.biz) copBiz.value = p.biz;
+  if(g('cop-vamp')) g('cop-vamp').value=p.vamp;
   if(copAtv) {
     var a = p.atv||14;
     copAtv.value = a<20?'low':a<100?'mid':a<400?'high':'enterprise';
@@ -5895,7 +4988,7 @@ function stk_cas() {
   var above = p.vol >= 100 ? '\u2713 Above $100M' : '\u26A0 Below $100M';
   document.getElementById('stk-dbt').textContent = bt.toFixed(1) + '%';
   var _g_stk_p0=document.getElementById('stk-p0'); if(_g_stk_p0) _g_stk_p0.innerHTML =
-    stk_mkTile(bt.toFixed(1)+'%', 'Current Billthrough Rate', 'Payment collected across all retries', bt>=92?'cu':bt>=82?'cw':'cd') +
+    stk_mkTile(bt.toFixed(1)+'%', 'Current billthrough (separate audit input)', 'Payment collected across all retries', bt>=92?'cu':bt>=82?'cw':'cd') +
     stk_mkTile(btGap.toFixed(1)+'pp', 'Billthrough Gap', 'Headroom to best-in-class (99%)', btGap>8?'cd':btGap>4?'cw':'cu') +
     stk_mkTile(p.auth+'%', 'First-Attempt Auth Rate', 'Single attempt \u2014 not the primary metric', 'cn') +
     stk_mkTile(stk_fmM(btRev), 'Revenue in Your Declines', 'LTV-adj. if billthrough gap closed', 'cg');
@@ -6747,9 +5840,9 @@ function syncProfile() {
   p.attempts = +gvs('bp-attempts',p.attempts|| 1200000);
   p.bt       = +gvs('bp-bt',      p.bt      || 88);
   p.auth     = +gvs('bp-auth',    p.auth    || 82);
-  p.churn    = +gvs('bp-churn',   p.churn   || 65);
+  p.churn    = +gvs('bp-churn',   p.churn   ?? 6.5);
   p.ltv      = +gvs('bp-ltv',     p.ltv     || 15);
-  p.vamp     = +gvs('bp-vamp',    p.vamp    || 0.8);
+  p.vamp     = +gvs('bp-vamp',    p.vamp    ?? 0.8);
   p.price    = +gvs('bp-price',   p.price   || 14);
   p.biz      = gvs('bp-biz',  p.biz  || 'sub');
   p.market   = gvs('bp-market', p.market || 'us');
@@ -6764,9 +5857,9 @@ function profileRefresh() {
   if(_btn) { _btn.textContent = 'Saved \u2713'; setTimeout(function(){ _btn.textContent = 'Save & Refresh All Modules'; }, 1800); }
   if(typeof pmpBuild === 'function' && typeof pmpSelectedMkts !== 'undefined' && pmpSelectedMkts.length > 0) pmpBuild();
   if(typeof acqBuild === 'function' && document.getElementById('acq-monthly-visitors')) acqBuild();
-  if(typeof bt_calc === 'function' && document.getElementById('bt-subs')) { try { bt_calc(); } catch(e) {} } // FIX: gate on element that exists
+  if(g('bt-subs')) { g('bt-subs').value=OS.profile.attempts; g('bt-price').value=OS.profile.price; g('bt-cur').value=OS.profile.bt; bt_calc(); }
   if(typeof co_update === 'function' && document.getElementById('co-kpis')) { try { co_update(); } catch(e) {} }
-  if(typeof cop_buildCoP === 'function' && document.getElementById('cop-vol')) { try { cop_buildCoP(); } catch(e) {} }
+  if(g('cop-vol')) { g('cop-vol').value=OS.profile.vol; if(g('cop-vamp')) g('cop-vamp').value=OS.profile.vamp; if(g('cop-biz')) g('cop-biz').value=OS.profile.biz; cop_buildCoP(); }
   renderDE();
   renderLayerPreviews();
 }
@@ -6777,7 +5870,7 @@ function initProfile() {
   var p = OS.profile;
   el.innerHTML =
     '<p class="mod-title">Business Profile<\/p>' +
-    '<p class="mod-desc">Your operating parameters \u2014 volume, pricing, and performance baselines. All modules use these values as their calculation foundation.<\/p>' +
+    '<p class="mod-desc">Your operating parameters \u2014 volume, pricing, and performance baselines. Profile values initialize relevant diagnostics. Module-specific inputs remain separate scenarios until reconciled.<\/p>' +
     '<p class="sec-label" style="margin-bottom:.75rem">Merchant Persona<\/p>' +
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:1.5rem" id="bp-persona-grid">' +
       ['subscription','growth','efficiency','enterprise','platform','balanced'].map(function(pid) {
@@ -6800,7 +5893,7 @@ function initProfile() {
         '<input type="number" id="bp-atv" value="'+(p.atv||14)+'" min="1" max="1000" step="1" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Monthly Billing Attempts<\/div>' +
         '<input type="number" id="bp-attempts" value="'+(p.attempts||1200000)+'" min="1000" step="10000" oninput="profileRefresh()"><\/div>' +
-      '<div class="field"><div class="field-label">Billthrough Rate (%)<\/div>' +
+      '<div class="field"><div class="field-label">First-attempt collection rate (%)<\/div>' +
         '<input type="number" id="bp-bt" value="'+(p.bt||88)+'" min="50" max="100" step="0.1" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Auth Rate (%)<\/div>' +
         '<input type="number" id="bp-auth" value="'+(p.auth||82)+'" min="50" max="100" step="0.1" oninput="profileRefresh()"><\/div>' +
@@ -6880,83 +5973,21 @@ function renderPlaceholder(containerId, title, desc) {
 
 
 function exportRules(type) {
-  try {
-  if(!OS.findings || !OS.findings.length) {
-    alert('Run at least one module first to generate decisions before exporting.');
-    return;
-  }
-  var findings = OS.findings.slice().sort(function(a,b){return b.revenue - a.revenue;});
-  var rows = [['#','Title','Module','Revenue ($)','ROI','Effort','Owner','Confidence','Why','Next Step']];
-  
-  if(type === 'routing') {
-    var allF = findings.slice();
-    findings = allF.filter(function(f){ return f.module && (f.module.indexOf('Planner')>-1 || f.module.indexOf('Acquisition')>-1 || f.module.indexOf('Scorecard')>-1); });
-    if(!findings.length) findings = allF; // fallback: all findings
-    rows[0] = ['#','Decision','Module','Revenue ($)','Effort','Owner','Dependency','Next Step','Integration Hook'];
-    findings.forEach(function(f,i){
-      var hook = f.module && f.module.indexOf('Billthrough')>-1 ? 'POST /retry/rules { "schedule":[1,3,7] }' :
-                 f.module && f.module.indexOf('Planner')>-1 ? 'POST /payment-methods/enable' :
-                 f.module && f.module.indexOf('Cost')>-1 ? 'POST /routing/rules { "action":"least_cost_psp" }' : '';
-      rows.push([i+1, f.title||'', f.module||'', f.revenue||0, f.effort||'', f.owner||'', f.dependency||'', f.nextStep||'', hook]);
-    });
-  } else if(type === 'retry') {
-    var allF = findings.slice();
-    findings = allF.filter(function(f){ return f.module && (f.module.indexOf('Billthrough')>-1 || f.module.indexOf('Decline')>-1 || f.module.indexOf('Cohort')>-1); });
-    if(!findings.length) findings = allF;
-    rows[0] = ['#','Decision','Module','Revenue ($)','ROI','Payback (days)','Confidence','Next Step'];
-    findings.forEach(function(f,i){ rows.push([i+1, f.title||'', f.module||'', f.revenue||0, (f.roi||0)+'x', f.paybackDays||0, f.confidence||'', f.nextStep||'']); });
-  } else if(type === 'psp') {
-    var allF = findings.slice();
-    findings = allF.filter(function(f){ return f.module && (f.module.indexOf('Cost')>-1 || f.module.indexOf('Stack')>-1 || f.module.indexOf('Issuer')>-1); });
-    if(!findings.length) findings = allF;
-    rows[0] = ['#','Decision','Module','Annual Saving ($)','Effort','Owner','ROI','Next Step'];
-    findings.forEach(function(f,i){ rows.push([i+1, f.title||'', f.module||'', f.revenue||0, f.effort||'', f.owner||'', (f.roi||0)+'x', f.nextStep||'']); });
-  } else {
-    // Execution Brief \u2014 Slack/Jira-ready action plan
-    rows = []; // no header row \u2014 we'll use sections
-    rows.push(['EXECUTION BRIEF', 'Generated: ' + new Date().toLocaleDateString(), '', '', '', '', '', '', '', '']);
-    rows.push(['Strategy: ' + (OS.persona || 'custom'), 'Combined impact: not validated', '', '', '', '', '', '', '', '']);
-    rows.push(['', '', '', '', '', '', '', '', '', '']);
-    rows.push(['PRIORITIZE NOW (Next 90 days)', '', '', '', '', '', '', '', '', '']);
-    rows.push(['#', 'Action', 'Why', 'Revenue (range)', 'Effort', 'Owner', 'Dependency', 'Next Step (Monday)', 'KPI to track', 'Confidence']);
-    var planActions = OS.findings.slice(0, 5);
-    planActions.forEach(function(f,i){
-      var revLow  = '$' + Math.round(f.revenue * 0.80 / 1000) + 'K';
-      var revHigh = '$' + Math.round(f.revenue * 1.25 / 1000) + 'K';
-      var effortStr = f.effortWeeks <= 2 ? 'Low (' + f.effortWeeks + ' wk)' : f.effortWeeks <= 6 ? 'Medium (' + f.effortWeeks + ' wks)' : 'High (' + f.effortWeeks + ' wks)';
-      var kpi = f.module && f.module.indexOf('Billthrough') > -1 ? 'Billthrough rate (weekly)' :
-                f.module && f.module.indexOf('Planner') > -1 ? 'Revenue by payment method' :
-                f.module && f.module.indexOf('Acquisition') > -1 ? 'Checkout conversion rate' :
-                f.module && f.module.indexOf('Cost') > -1 ? 'Effective CoP bps' :
-                f.module && f.module.indexOf('Issuer') > -1 ? 'Auth rate by issuer' : 'Revenue uplift vs baseline';
-      rows.push([i+1, f.title, f.why||'', revLow + ' - ' + revHigh, effortStr, f.owner||'Payments', f.dependency||'None', f.nextStep||'', kpi, f.confidence||'']);
-    });
-    rows.push(['', '', '', '', '', '', '', '', '', '']);
-    rows.push(['DO NOT START YET', '', '', '', '', '', '', '', '', '']);
-    rows.push(['Action', 'Reason', '', '', '', '', '', '', '', '']);
-    OS.findings.filter(function(f){ return f.effortWeeks > 10 || f.confidence === 'low'; }).slice(0,3).forEach(function(f){
-      var reason = f.effortWeeks > 10 ? 'High effort (' + f.effortWeeks + ' wks) \u2014 sequence after quick wins' : 'Low confidence \u2014 validate data first';
-      rows.push([f.title, reason, '', '', '', '', '', '', '', '']);
-    });
-  }
-  
-  if(!rows.length) { alert('No data to export for this filter.'); return; }
-  rows.unshift(['PROTOTYPE — NOT VALIDATED: individual estimates may overlap; do not use for business decisions.']);
-  var csv = rows.map(function(r){ return r.map(function(c){ return '"' + String(c||'').replace(/"/g,'""') + '"'; }).join(','); }).join('\n');
-  var blob = new Blob([csv], {type:'text/csv'});
-  var a = document.createElement('a');
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.href = URL.createObjectURL(blob);
-  a.download = 'payments-actions-' + type + '-' + new Date().toISOString().slice(0,10) + '.csv';
-  a.click();
-  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 100);
-  } catch(e) { alert('Export failed: ' + e.message); }
+  var findings=RevenueOSModel.rank(OS.findings,OS.objective);
+  if(!findings.length) { alert('Run an analysis module first.'); return; }
+  var filters={routing:['Payment Method Planner','Acquisition Conversion','Issuer Scorecard'],retry:['Billthrough Simulator','Decline Classifier','Cohort Revenue Modeler'],psp:['Cost of Payments','Payments Stack Audit','Issuer Scorecard']};
+  if(filters[type]) findings=findings.filter(function(f){return filters[type].includes(f.module);});
+  if(!findings.length) { alert('No candidates for this export.'); return; }
+  var rows=[['STAGING PROTOTYPE — Not validated for business decisions. Do not sum standalone estimates.'],['Strategy',OS.persona],['Candidate ID','Action','Module','Measure','Standalone impact','Validation','Effort (weeks)','Owner','Next step']];
+  findings.forEach(function(f){rows.push([f.id,f.title,f.module,RevenueOSModel.measures[f.measure],candidateImpact(f),'Unapproved',f.effortWeeks,f.owner,f.nextStep]);});
+  function csvCell(x){var v=String(x==null?'':x); if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
+  var csv=rows.map(function(r){return r.map(csvCell).join(',');}).join('\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='payments-candidates-'+type+'.csv'; a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},100);
 }
-
 function showExportBar() {
   var bar = document.getElementById('de-actions-bar');
-  if(bar && OS.findings.length > 0) bar.style.display = 'flex';
+  if(bar) bar.style.display = OS.findings.length > 0 ? 'flex' : 'none';
 }
 
 var PERSONAS = {
@@ -7102,7 +6133,7 @@ function addTracking() {
   if(_g('tr-actual')) _g('tr-actual').value = '';
   saveTracking();
   renderTracking();
-  renderDE(); // measured outcomes recalibrate the Decision Engine immediately
+  renderDE(); // entries are observational only; no global financial calibration
 }
 
 function renderTracking() {
@@ -7132,14 +6163,7 @@ function renderTracking() {
       + '<\/tr>';
   });
   h += '<\/table>';
-  if(nDone > 0) {
-    var calib = (sumAct / sumExp) * 100;
-    h += '<div style="margin-top:.75rem;padding:.75rem 1rem;background:var(--bg2);border-left:3px solid ' + ((calib >= 85 && calib <= 115) ? '#16a34a' : '#c87c2a') + '">'
-      + '<span style="font-family:var(--mon);font-size:.52rem;letter-spacing:.06em;text-transform:uppercase;color:var(--i3)">Forecast calibration<\/span> '
-      + '<span style="font-size:.8rem"> Actuals are running at <strong>' + calib.toFixed(0) + '%<\/strong> of forecast across ' + nDone + ' measured action' + (nDone > 1 ? 's' : '') + '. '
-      + (calib < 85 ? 'Sizing estimates should be haircut until calibration improves.' : calib > 115 ? 'Estimates are conservative \u2014 opportunity sizing can be tightened upward.' : 'Sizing model is well-calibrated \u2014 rankings can be trusted at face value.')
-      + '<\/span><\/div>';
-  }
+  if(nDone > 0) h += '<p>Individual variance only. No aggregate calibration across different metrics or periods.</p>';
   el.innerHTML = h;
 }
 
@@ -7191,15 +6215,11 @@ function initPMP() {
     br:'Brazil',mx:'Mexico',co:'Colombia',ar:'Argentina',ae:'UAE',za:'South Africa',ng:'Nigeria',ke:'Kenya'
   };
   var h = '<p class="mod-title">Payment Method Planner<\/p>';
-  h += '<p class="mod-desc">Map your current payment stack against addressable markets. Each gap is a revenue opportunity \u2014 sized by volume, checkout share, and market penetration potential.<\/p>';
+  h += '<p class="mod-desc">Map your current payment stack against addressable markets. Each gap is a coverage candidate. Sizing requires eligible checkout and incremental conversion data for that market.<\/p>';
 
   h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem">';
   h += '<div class="field"><div class="field-label">Business Model<\/div>';
   h += '<select id="pmp-bm" onchange="pmpBuild()"><option value="sub">Subscription / Recurring<\/option><option value="ecom">E-commerce<\/option><option value="marketplace">Marketplace<\/option><option value="b2b">B2B<\/option><\/select><\/div>';
-  var _pRev = OS.profile.revenue || 50;
-  var _pRevSel = _pRev < 10 ? 'low' : _pRev < 100 ? 'mid' : _pRev < 500 ? 'high' : 'enterprise';
-  h += '<div class="field"><div class="field-label">Revenue Base<\/div>';
-  h += '<select id="pmp-rev" onchange="pmpBuild()"><option value="low"'+(_pRevSel==='low'?' selected':'')+'>Under $10M<\/option><option value="mid"'+(_pRevSel==='mid'?' selected':'')+'>$10M\u2013$100M<\/option><option value="high"'+(_pRevSel==='high'?' selected':'')+'>$100M\u2013$500M<\/option><option value="enterprise"'+(_pRevSel==='enterprise'?' selected':'')+'>Over $500M<\/option><\/select><\/div>';
   h += '<div class="field"><div class="field-label">Optimization Goal<\/div>';
   h += '<select id="pmp-goal" onchange="pmpBuild()"><option value="auth">Auth Rate<\/option><option value="cost">Cost Reduction<\/option><option value="both" selected>Both<\/option><\/select><\/div>';
   h += '<\/div>';
@@ -7240,7 +6260,7 @@ function pmpToggleMkt(mkt, btn) {
   if(!haveArea) return;
   if(pmpSelectedMkts.length === 0) {
     haveArea.innerHTML = '<p style="font-size:.8rem;color:var(--i3)">Select a market above to see methods.<\/p>';
-    return;
+    pmpBuild(); return;
   }
   var seen = {};
   var methodMkts = {};
@@ -7451,13 +6471,13 @@ function initACQ() {
     <table class="src-tbl">
       <tr><th>Component</th><th>Model</th><th>Notes</th></tr>
       <tr><td>Effort estimate</td><td>low = 2 wks · medium = 6 wks · high = 12 wks</td><td>Loaded engineering cost $5K/week</td></tr>
-      <tr><td>ROI &amp; payback</td><td>annual revenue ÷ effort cost · payback = effort cost ÷ daily revenue</td><td>Simple first-year cash model; no discounting</td></tr>
-      <tr><td>Estimate bands</td><td>0.80× – 1.25× displayed range</td><td>Fixed asymmetric band reflecting typical downside skew in recovery estimates</td></tr>
-      <tr><td>Ranking score</td><td>ROI velocity × strategy-weighted dimension score × persona module weight × confidence adj.</td><td>Confidence adj.: high 1.0 · medium 0.85 · low 0.6. Weights are set by your Optimization Strategy</td></tr>
+      <tr><td>ROI &amp; payback</td><td>Not approved for reporting</td><td>Requires incremental net cash, cost and timing</td></tr>
+      <tr><td>Ranking score</td><td>Strategy-weighted relevance divided by estimated weeks</td><td>Ranks candidates for review, not capital allocation</td></tr>
+      <tr><td>Combined impact</td><td>Not validated</td><td>Require distinct source populations, reviewed measure and horizon; no cross-measure aggregation</td></tr>
     </table>
 
-    <div class="src-sec">Forecast Calibration (Learn layer)</div>
-    <p style="font-size:.76rem;color:var(--i2);line-height:1.7;margin-bottom:.75rem">When measured outcomes are logged in Execution Tracking, all estimates are rescaled by <span style="font-family:var(--mon);font-size:.68rem">factor = 1 + (actual ÷ forecast − 1) × n/(n+3)</span>, clamped to 0.5–1.5. The n/(n+3) weight shrinks small samples toward 100% so a single outlier cannot whipsaw the model; raw estimates are retained and recalibrated fresh each time (no compounding). This is a deliberately simple pooled estimator — it does not yet segment calibration by module or market.</p>
+    <div class="src-sec">Forecast Tracking</div>
+    <p>Logged actuals and forecasts are individual observations. No global rescaling across different measures, cohorts or periods.</p>
 
     <div class="src-sec">Known Limitations</div>
     <p style="font-size:.76rem;color:var(--i2);line-height:1.7">All inputs are self-reported — the tool has no connection to transaction data. Interchange is modeled as blended averages, not per-BIN qualification. UK–EEA and inter-regional consumer cross-border interchange are folded into the single cross-border premium. Local payment method economics are modeled at method level, not scheme level. Calibration is pooled across all modules. Treat outputs as a prioritization framework, not a forecast commitment.</p>
