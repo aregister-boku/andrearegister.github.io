@@ -679,7 +679,7 @@ body.tab-de .de-strip { display: flex; }
   <!-- Right: controls -->
   <div style="display:flex;gap:.4rem;align-items:center;flex-shrink:0">
     <button onclick="profileRefresh();" style="font-family:var(--mon);font-size:.48rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .7rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);cursor:pointer" title="Re-rank with current weights">Recalculate</button>
-    <button onclick="exportRules('uat')" style="font-family:var(--mon);font-size:.48rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .7rem;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);color:#4ade80;cursor:pointer">UAT candidate CSV</button>
+    <button id="uat-export-top" onclick="exportRules('uat')" style="font-family:var(--mon);font-size:.48rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .7rem;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);color:#4ade80;cursor:pointer">UAT candidate CSV</button>
     <button onclick="switchTab('modules')" style="font-family:var(--mon);font-size:.48rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .7rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.35);cursor:pointer">Inputs &rarr;</button>
   </div>
 </div>
@@ -900,7 +900,7 @@ body.tab-de .de-strip { display: flex; }
       <p class="mod-desc">Every decision becomes an execution record. Log what was implemented, track actual vs expected uplift, and feed variance back into model confidence. This turns analysis into a learning system.</p>
       <div id="tracking-entries" style="margin-bottom:1.5rem"></div>
       <div style="background:var(--bg2);border:1px solid var(--bd);padding:1.25rem">
-        <div style="font-family:var(--mon);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3)">Log an implemented action</div><button onclick="var f=OS.findings&&OS.findings[0];if(!f)return;var a=document.getElementById('tr-action');var e=document.getElementById('tr-expected');if(a)a.value=f.title;if(e)e.value=Math.round(f.revenue);" style="font-family:var(--mon);font-size:.5rem;padding:.2rem .6rem;background:var(--bg2);border:1px solid var(--bd);color:var(--i2);cursor:pointer;margin-bottom:.75rem;display:block;width:fit-content">Pre-fill from #1 decision →</button>
+        <div style="font-family:var(--mon);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3)">Log an implemented action</div><button onclick="var f=RevenueOSModel.rank(RevenueOSModel.candidateRegistry(OS.findings),OS.objective)[0];if(!f)return;var a=document.getElementById('tr-action');var e=document.getElementById('tr-expected');if(a)a.value=f.title;if(e)e.value='';" style="font-family:var(--mon);font-size:.5rem;padding:.2rem .6rem;background:var(--bg2);border:1px solid var(--bd);color:var(--i2);cursor:pointer;margin-bottom:.75rem;display:block;width:fit-content">Pre-fill from #1 decision →</button>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem">
           <div class="field"><div class="field-label">Action taken</div><input type="text" id="tr-action" placeholder="e.g. Enabled Pix in Brazil" style="width:100%;box-sizing:border-box"></div>
           <div class="field"><div class="field-label">Expected revenue uplift ($)</div><input type="number" id="tr-expected" placeholder="e.g. 140000" style="width:100%;box-sizing:border-box"></div>
@@ -1152,7 +1152,7 @@ function touchModule(p) { if(!OS._initializing) OS.touched[p] = true; }
 function addFinding(id, layerNum, moduleName, title, revenueDollars, effort, meta) {
   var prefix = id.split('-')[0];  // prefix kept for future use
   OS.findings = OS.findings.filter(function(f){return f.id !== id;});
-  if(Number.isFinite(revenueDollars) && (revenueDollars > 0 || moduleName === "Payment Method Planner")) {
+  if(Number.isFinite(revenueDollars) && (revenueDollars > 0 || moduleName === "Payment Method Planner" || (meta && meta.unsized))) {
     var m = meta || {};
     // Effort cost estimate: rough eng cost per week ~$5K loaded
     var effortWeeks = m.effortWeeks || guessEffortWeeks(effort);
@@ -1161,6 +1161,7 @@ function addFinding(id, layerNum, moduleName, title, revenueDollars, effort, met
     var paybackDays = revenueDollars > 0 ? Math.round((effortCost / (revenueDollars/365))) : 999;
     OS.findings.push({
       id:           id,
+      family:       m.family || (id==='retry-account-updater'?'credential-lifecycle':null),
       layer:        layerNum,
       module:       moduleName,
       title:        title,
@@ -1277,11 +1278,11 @@ function escapeModelText(value) {
   });
 }
 function candidateImpact(f) {
-  if(f.id === 'bt-billthrough') return '$'+Math.round(f.revenue).toLocaleString('en-US')+' / year (gross collections; fixed retry assumption)';
+  // No candidate financial amount is approved for decision use. Gross bridge remains a local synthetic diagnostic.
   return 'Not sized for decision use';
 }
 function renderDE() {
-  var findings = RevenueOSModel.rank(OS.findings, OS.objective);
+  var findings = RevenueOSModel.rank(RevenueOSModel.candidateRegistry(OS.findings), OS.objective);
   var count = findings.length;
   var registry = RevenueOSModel.reconcile(findings);
   function set(id, value) { var el=g(id); if(el) el.textContent=value; }
@@ -1302,7 +1303,7 @@ function renderDE() {
   html+='<p style="margin:1rem 0;font-size:.82rem">Review order: '+escapeModelText(OS.persona)+'. Strategy changes order, not the underlying financial scenario. All rows are candidates, not approved actions.</p>';
   html+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.78rem"><thead><tr>'+['#','Candidate / source','Measure','Standalone impact','Estimated effort / owner','Next step'].map(function(h){return '<th style="text-align:left;padding:.6rem;border-bottom:1px solid var(--bd)">'+h+'</th>'}).join('')+'</tr></thead><tbody>';
   findings.forEach(function(f,i) {
-    html+='<tr data-opportunity-id="'+escapeModelText(f.id)+'">'+[i+1, f.title+' · '+f.module, RevenueOSModel.measures[f.measure]||RevenueOSModel.measures.unknown, candidateImpact(f), f.effortWeeks+' weeks · '+f.owner, f.nextStep||'Validate source data and scope'].map(function(v){return '<td style="padding:.7rem;border-bottom:1px solid var(--bd);vertical-align:top">'+escapeModelText(v)+'</td>'}).join('')+'</tr>';
+    html+='<tr data-opportunity-id="'+escapeModelText(f.id)+'">'+[i+1, f.title+' · '+f.module+(f.sourceIds?' · shared family, '+f.sourceIds.length+' source diagnostics; counted once':''), RevenueOSModel.measures[f.measure]||RevenueOSModel.measures.unknown, candidateImpact(f), f.effortWeeks+' weeks · '+f.owner, f.nextStep||'Validate source data and scope'].map(function(v){return '<td style="padding:.7rem;border-bottom:1px solid var(--bd);vertical-align:top">'+escapeModelText(v)+'</td>'}).join('')+'</tr>';
   });
   out.innerHTML=html+'</tbody></table></div>';
   showExportBar();
@@ -1329,10 +1330,10 @@ function renderLayerPreviews() {
   [1,2,3,4].forEach(function(ln){
     var el = document.getElementById('lf-' + (ln-1));
     if(!el) return;
-    var lf = OS.findings.filter(function(f){return f.layer===ln;});
+    var lf = RevenueOSModel.candidateRegistry(OS.findings).filter(function(f){return f.layer===ln || (f.layers && f.layers.includes(ln));});
     if(lf.length === 0) { el.innerHTML = ''; return; }
     el.innerHTML = lf.slice(0,3).map(function(f){
-      return '<span class="lfp-chip">' + escapeModelText(candidateImpact(f)) + ' — ' + escapeModelText(f.title.slice(0,30)) + (f.title.length>30?'…':'') + '<\/span>';
+      return '<span class="lfp-chip">' + escapeModelText(candidateImpact(f)) + ' — ' + escapeModelText((f.family?'Shared candidate: ':'')+f.title.slice(0,30)) + (f.title.length>30?'…':'') + '<\/span>';
     }).join('');
   });
 }
@@ -2276,7 +2277,13 @@ function bt_calc(){
   var subs=+gvs('bt-subs', 0);
   var price=+gvs('bt-price', 0);
   var cur=+gvs('bt-cur', 0)/100;
-  var tgt=Math.max(cur,+gvs('bt-tgt', 0)/100);
+  var baselinePct=+gvs('bt-cur',0);
+  var requested=OS.btTargetRequested == null ? baselinePct : OS.btTargetRequested;
+  var target=Math.min(100,Math.max(baselinePct,requested));
+  g('bt-tgt').min=String(baselinePct);g('bt-tgt').value=String(target);
+  target=+g('bt-tgt').value;bt_upd('bt-tv',target.toFixed(1)+'%');
+  var tgt=target/100;
+  g('bt-ltv_mo').value=OS.profile.ltv;bt_upd('bt-ltv_v',String(OS.profile.ltv));
   var retryR=+gvs('bt-retry', 0)/100;
   var region=gvs('bt-region', '');
   var method=gvs('bt-method', '');
@@ -2299,7 +2306,7 @@ function bt_calc(){
   var tgtNet=tgtCol+tgtRetry;
   var grossGain=RevenueOSModel.collectionBridge({attempts:subs,price:price,current:cur,target:tgt,recovery:retryR}).grossMonthly;
   var bridge=RevenueOSModel.billingScope({attempts:subs,price:price,current:cur,recovery:retryR,processed:OS.profile.vol*1e6,revenue:OS.profile.revenue*1e6});
-  g('bt-scope').textContent='Annual initial bill face value: '+bt_fmtU(bridge.billed)+'; first-attempt collections: '+bt_fmtU(bridge.firstCollected)+'; modeled collections after retry: '+bt_fmtU(bridge.modeledCollected)+'; profile successful payment volume: '+bt_fmtU(bridge.processed)+'; profile recognized revenue: '+bt_fmtU(bridge.revenue)+'. Scope reconciliation: not validated (bill population and revenue recognition not confirmed).';
+  g('bt-scope').textContent='Annual initial bill face value: '+bt_fmtU(bridge.billed)+'; first-attempt collections: '+bt_fmtU(bridge.firstCollected)+'; modeled collections after retry: '+bt_fmtU(bridge.modeledCollected)+'; profile successful payment volume: '+bt_fmtU(bridge.processed)+'; profile recognized revenue: '+bt_fmtU(bridge.revenue)+'. Model minus reported successful volume: '+(bridge.volumeDifference>=0?'+':'−')+bt_fmtU(Math.abs(bridge.volumeDifference))+'. Scope reconciliation: not validated. Recognized revenue is an independent accounting input; no conversion from processed volume is assumed. Matching amounts alone would not prove the same bill population.';
 
   // Retry fee calculation
   // Total declines at current vs target rate
@@ -2687,8 +2694,8 @@ function initBT() {
       <\/div>
 
       <div class="f">
-        <div class="fl"><span>Target first-attempt collection rate<\/span><strong id="bt-tv">82%<\/strong><\/div>
-        <input type="range" id="bt-tgt" min="40" max="98" step="0.5" value="82" oninput="bt_upd('bt-tv',this.value+'%');bt_calc()">
+        <div class="fl"><span>Target first-attempt collection rate<\/span><strong id="bt-tv">88%<\/strong><\/div>
+        <input type="range" id="bt-tgt" min="50" max="100" step="0.1" value="88" oninput="OS.btTargetRequested=Number(this.value);bt_calc()">
       <\/div>
 
       <div class="f">
@@ -2737,9 +2744,9 @@ function initBT() {
       <\/div>
 
       <div class="f">
-        <div class="fl"><span>Churn Cost per Lost Sub (months LTV)<\/span><strong class="fee" id="bt-ltv_v">8<\/strong><\/div>
-        <input type="range" id="bt-ltv_mo" min="1" max="36" step="1" value="8" oninput="bt_upd('bt-ltv_v',this.value);bt_calc()">
-        <div class="fs">Average subscriber lifetime months \u2014 used to value passive churn prevention<\/div>
+        <div class="fl"><span>Profile lifetime assumption (months)<\/span><strong class="fee" id="bt-ltv_v">15<\/strong><\/div>
+        <input type="number" id="bt-ltv_mo" readonly min="1" max="120" step="1" value="15">
+        <div class="fs">Shared profile assumption; not a derived or verified lifetime. Recovery valuation withheld.<\/div>
       <\/div>
     <\/div>
 
@@ -3646,18 +3653,18 @@ function co_update(){
   var cohortRevM1=news*price;
   var passNet=Math.round(news*pc/100);
   document.getElementById('co-kpis').innerHTML=`
-    <div class="ti"><div class="tl">24-month modeled gross cohort value<\/div><div class="tv cg">${co_fmt(ltv)}<\/div><div class="ts2">Per acquired subscriber; profile lifetime assumption: ${OS.profile.ltv} months (not reconciled)<\/div><\/div>
+    <div class="ti"><div class="tl">24-month modeled gross cohort value<\/div><div class="tv cg">${co_fmt(ltv)}<\/div><div class="ts2">Per acquired subscriber; ${modeled.billedMonths.toFixed(2)} modeled billable months within 24 months; uncapped expected lifetime: ${modeled.uncappedExpectedMonths===null?'unbounded at zero churn':modeled.uncappedExpectedMonths.toFixed(2)+' months'}. Profile lifetime assumption: ${OS.profile.ltv} months (not reconciled)<\/div><\/div>
     <div class="ti"><div class="tl">Total monthly churn<\/div><div class="tv cw">${totalChurnPct.toFixed(1)}%<\/div><div class="ts2">${vc.toFixed(1)}% voluntary + ${pc.toFixed(1)}% net passive<\/div><\/div>
     <div class="ti"><div class="tl">Initial monthly cohort billings<\/div><div class="tv cg">${co_fmt(cohortRevM1)}<\/div><div class="ts2">Synthetic new subscribers; before collection<\/div><\/div>
     <div class="ti"><div class="tl">Net passive loss<\/div><div class="tv cd">${co_fmt(passNet*price)}<\/div><div class="ts2">Face value, not incremental revenue<\/div><\/div>`;
   // Retention curve
-  var ret=[];for(let m=0;m<=24;m++){var r=Math.pow(1-totalChurnPct/100,m);ret.push(r);}
+  var ret=[1].concat(modeled.periods.map(p=>p.endRetention));
   document.getElementById('co-m1-ret').textContent=(ret[1]*100).toFixed(1)+'%';
   document.getElementById('co-m6-ret').textContent=(ret[6]*100).toFixed(1)+'%';
   document.getElementById('co-m12-ret').textContent=(ret[12]*100).toFixed(1)+'%';
   co_drawRetChart(ret,news);
   g('co-ltvChart').style.display='none';
-  co_renderCohortTable(news,price,totalChurnPct);
+  co_renderCohortTable(news,modeled.periods);
   g('co-pass-lost').textContent='Not sized';
   g('co-pass-rec').textContent='Not sized';
   g('co-pass-net').textContent=co_fmtN(passNet)+' subs';
@@ -3704,17 +3711,16 @@ function co_drawLTVChart(price,vc,pc,dun){
     ctx.fillStyle='#6e6a64';ctx.font='9px JetBrains Mono';ctx.fillText(b+'%',xP(i)-8,H-pad.bottom+16);
   });
 }
-function co_renderCohortTable(news,price,churnPct){
+function co_renderCohortTable(news,periods){
   if(!document.getElementById('co-kpis')) return;
   var months=[1,2,3,4,5,6,9,12];
   var header='<thead><tr><th>Cohort<\/th>'+months.map(m=>'<th>Mo '+m+'<\/th>').join('')+'<\/tr></thead>';
   var cohorts=['Jan','Feb','Mar','Apr','May','Jun'];
   var rows=cohorts.map((c,ci)=>{
     var cells=months.map(m=>{
-      var baseRet=Math.pow(1-churnPct/100,m-1);
-      var subs=Math.round(news*baseRet);
-      var rev=subs*price;
-      var pct=(baseRet*100).toFixed(0);
+      var period=periods[m-1];
+      var rev=news*period.grossBillingsPerSubscriber;
+      var pct=(period.endRetention*100).toFixed(1);
       var col=pct>=80?'var(--gl)':pct>=60?'var(--al)':'var(--rl)';
       return`<td style="color:${col}">${pct}%<br><span style="color:var(--i3);font-size:.55rem">${rev>=1000?'$'+(rev/1000).toFixed(0)+'K':'$'+rev}<\/span><\/td>`;
     }).join('');
@@ -3751,9 +3757,9 @@ function initCohort() {
     <p class="sec-label">Cohort Retention Curve \u2014 24 Months<\/p>
     <div class="chart-wrap"><p class="chart-title">Active Subscribers by Cohort Month<\/p><canvas id="co-retChart" style="height:220px"></canvas><\/div>
     <div class="r3" style="margin-bottom:1px">
-      <div class="ti"><div class="tl">Month 1 Retention<\/div><div class="tv cg" id="co-m1-ret">\u2014<\/div><div class="ts2" style="color:var(--i3)">After first renewal<\/div><\/div>
-      <div class="ti"><div class="tl">Month 6 Retention<\/div><div class="tv cu" id="co-m6-ret">\u2014<\/div><\/div>
-      <div class="ti"><div class="tl">Month 12 Retention<\/div><div class="tv cw" id="co-m12-ret">\u2014<\/div><\/div>
+      <div class="ti"><div class="tl">End of Month 1 Retention<\/div><div class="tv cg" id="co-m1-ret">\u2014<\/div><div class="ts2" style="color:var(--i3)">After first renewal<\/div><\/div>
+      <div class="ti"><div class="tl">End of Month 6 Retention<\/div><div class="tv cu" id="co-m6-ret">\u2014<\/div><\/div>
+      <div class="ti"><div class="tl">End of Month 12 Retention<\/div><div class="tv cw" id="co-m12-ret">\u2014<\/div><\/div>
     <\/div>
   <\/div>
   <div class="sec">
@@ -3762,7 +3768,7 @@ function initCohort() {
     <div class="cx"><p class="cxl">The Compounding Effect<\/p><p id="co-ltv-insight">\u2014<\/p><\/div>
   <\/div>
   <div class="sec">
-    <p class="sec-label">Cohort Revenue Table \u2014 12 Months<\/p>
+    <p class="sec-label">Cohort Table — end-of-month retention / start-of-month gross billings<\/p>
     <div style="background:var(--s1);border:1px solid var(--b2);overflow-x:auto;margin-bottom:1px"><table class="cohort-table" id="co-cohort-tbl"><\/table><\/div>
   <\/div>
   <div class="sec">
@@ -4499,12 +4505,19 @@ function cop_buildCoP(){
   }
 
   // \u2500\u2500 SORT BY ROI SCORE (not raw dollar value) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  savings.sort(function(a,b){ return b.roiScore - a.roiScore; });
+  var tokenSignals=savings.filter(o=>/network tokenization/i.test(o.title));
+  savings=savings.filter(o=>!/network tokenization/i.test(o.title));
+  if(tokenSignals.length) savings.push({
+    title:'Review network tokenization and credential lifecycle',family:'credential-lifecycle',
+    category:'Credential lifecycle',effort:'Requires scope review',effortWeeks:3,
+    severity:'med',desc:'Review stored credentials, account updater, authorization, interchange eligibility and non-tokenized COF penalties as related effects of one intervention; do not add estimates.'
+  });
+  savings.sort(function(a,b){return a.title.localeCompare(b.title);});
 
 
   // \u2500\u2500 RENDER VERDICT \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   var copClass = copGap > 30 ? 'bad' : copGap > 0 ? 'warn' : 'good';
-  var copLabel = copGap > 30 ? 'Significantly above benchmark' : copGap > 0 ? 'Moderately above benchmark' : 'At or below benchmark';
+  var copLabel = 'illustrative scenario, not verified overpayment';
   var bizLabel = {'sub':'Subscription','ecom':'E-commerce','b2b':'B2B','marketplace':'Marketplace'}[biz] || biz;
 
   var penaltyLabel = operatingLossBps > 2
@@ -4516,16 +4529,15 @@ function cop_buildCoP(){
     '<div class="verdict-label">Cost of Processing Analysis<\/div>' +
     '<div class="verdict-main">' + Math.round(currentCoP) + ' bps effective cost of processing \u2014 ' + copLabel + '<\/div>' +
     '<div class="verdict-sub">Illustrative business/volume reference for ' + bizLabel + ': ' + benchCoP + ' bps; strategy target: ' + strategyTarget + ' bps (not a benchmark). ' +
-    (copGap > 0 ? 'Gap of ' + Math.round(copGap) + ' bps = approximately $' + Math.round(annualOverpay/1000).toLocaleString() + 'K annual overpayment.' :
-    'You are at or below benchmark \u2014 focus on maintaining performance and reviewing penalty exposure.') +
+    ('Reference difference: '+(copGap>=0?'+':'')+Math.round(copGap)+' bps. Reference is unvalidated; realizable savings not sized.') +
     penaltyLabel + '<\/div><\/div>';
 
   (document.getElementById('cop-kpi-area')||{innerHTML:''}).innerHTML =
     '<div class="kpi-strip">' +
     '<div class="kpi-cell"><div class="kpi-n ' + copClass + '">' + Math.round(currentCoP) + '<\/div><div class="kpi-l">Cost of Processing (bps)<\/div><div class="kpi-bench">Business/volume reference: ' + benchCoP + ' bps (unvalidated)<\/div><\/div>' +
-    '<div class="kpi-cell"><div class="kpi-n ' + (copGap > 0 ? 'bad' : 'good') + '">$' + fmt(Math.abs(annualOverpay)) + '<\/div><div class="kpi-l">' + (copGap > 0 ? 'Annual Overpayment vs Benchmark' : 'Annual Saving vs Benchmark') + '<\/div><div class="kpi-bench">At $' + vol + 'M volume<\/div><\/div>' +
+    '<div class="kpi-cell"><div class="kpi-n">' + (copGap>=0?'+':'')+Math.round(copGap) + ' bps<\/div><div class="kpi-l">Difference vs illustrative reference<\/div><div class="kpi-bench">Financial impact not sized<\/div><\/div>' +
     '<div class="kpi-cell"><div class="kpi-n ' + (operatingLossBps > 3 ? 'bad' : 'good') + '">$' + Math.round((operatingLossBps/10000)*volDollars/1000) + 'K<\/div><div class="kpi-l">Payment Operating Losses<\/div><div class="kpi-bench">Chargebacks \u00B7 VAMP \u00B7 COF \u00B7 retry penalties<\/div><\/div>' +
-    '<div class="kpi-cell"><div class="kpi-n good">Not sized<\/div><div class="kpi-l">Combined Addressable Savings<\/div><div class="kpi-bench">' + savings.length + ' opportunities \u00B7 standalone estimates under review<\/div><\/div>' +
+    '<div class="kpi-cell"><div class="kpi-n good">Not sized<\/div><div class="kpi-l">Combined Addressable Savings<\/div><div class="kpi-bench">' + savings.length + ' candidate interventions · financial sizing withheld<\/div><\/div>' +
     '<\/div>';
 
   // Fee breakdown table showing each component weighted by normalized volume share
@@ -4624,43 +4636,28 @@ function cop_buildCoP(){
   // \u2500\u2500 FINDINGS TABLE \u2014 ROI-RANKED \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   if(savings.length === 0) {
     (document.getElementById('cop-findings-area')||{innerHTML:''}).innerHTML =
-      '<div style="padding:2rem;text-align:center;font-family:var(--mon);font-size:.72rem;color:var(--i3)">No significant savings opportunities identified. CoP is at or below benchmark with minimal penalty exposure.<\/div>';
+      '<div style="padding:2rem;text-align:center;font-family:var(--mon);font-size:.72rem;color:var(--i3)">No candidate interventions triggered by the illustrative inputs. No financial conclusion.<\/div>';
   } else {
-    var tbl = '<div style="font-family:var(--mon);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.75rem">Standalone estimates under review score (annual saving \u00F7 effort weeks \u00D7 probability) \u2014 highest-return actions first<\/div>';
-    tbl += '<table class="findings-table"><thead><tr><th>#<\/th><th>Opportunity<\/th><th>Category<\/th><th>Annual Saving<\/th><th>Effort<\/th><th>Priority<\/th><\/tr></thead><tbody>';
+    var tbl = '<div style="font-family:var(--mon);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.75rem">Candidate interventions — alphabetical review, no financial ranking<\/div>';
+    tbl += '<table class="findings-table"><thead><tr><th>#<\/th><th>Opportunity<\/th><th>Category<\/th><th>Financial impact<\/th><th>Indicative effort<\/th><\/tr></thead><tbody>';
     savings.forEach(function(s,i){
       var sevClass = s.severity === 'high' ? 'sev-high' : s.severity === 'med' ? 'sev-med' : 'sev-low';
       var sevLabel = s.severity === 'high' ? 'High' : s.severity === 'med' ? 'Medium' : 'Low';
       tbl += '<tr>';
       tbl += '<td style="font-family:var(--ser);font-size:1.2rem;color:var(--bd)">' + (i+1) + '<\/td>';
-      tbl += '<td><div class="finding-title">' + s.title + '<\/div><div class="finding-desc">' + s.desc + '<\/div><\/td>';
+      tbl += '<td><div class="finding-title">' + s.title + '<\/div><div class="finding-desc">' + (s.family?s.desc:'Validate contract, eligible population, implementation cost and overlap before sizing.') + '<\/div><\/td>';
       tbl += '<td><span style="font-family:var(--mon);font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--i3)">' + s.category + '<\/span><\/td>';
-      tbl += '<td><span class="saving-badge">$' + Math.round(s.saving/1000).toLocaleString() + 'K/yr<\/span><\/td>';
+      tbl += '<td>Not sized<\/td>';
       tbl += '<td style="font-family:var(--mon);font-size:.62rem;color:var(--i3);line-height:1.5">' + s.effort + '<\/td>';
-      tbl += '<td><span class="' + sevClass + '">' + sevLabel + '<\/span><\/td>';
+
       tbl += '<\/tr>';
     });
     tbl += '</tbody><\/table>';
     (document.getElementById('cop-findings-area')||{innerHTML:''}).innerHTML = tbl;
   }
 
-  // Routing callout
-  var routingHtml = '';
-  if(routing !== 'smart' && psp2Share > 0) {
-    var routingOppty = Math.round(volDollars * 0.0006);
-    routingHtml = '<div class="callout"><div class="callout-label">Routing Efficiency Note<\/div><p>You have two PSPs but are not using cost-optimized smart routing. Routing debit, ACH, and local methods to your lower-cost PSP could save an additional $' + Math.round(routingOppty/1000) + 'K annually without touching your primary PSP relationship.<\/p><\/div>';
-  }
-  (document.getElementById('cop-routing-area')||{innerHTML:''}).innerHTML = routingHtml;
-
-  // CFO callout
-  var calloutHtml = '';
-  if(copGap > 40) {
-    calloutHtml = '<div class="callout"><div class="callout-label">CFO Note<\/div><p>A ' + Math.round(copGap) + ' bps CoP gap represents $' + Math.round(annualOverpay/1000) + 'K in annual overpayment at current volume. Each 10 bps reduction in CoP delivers $' + Math.round(volDollars * 0.001 / 1000) + 'K directly to your P&L. The top 3 opportunities in this list represent the fastest path to that number.<\/p><\/div>';
-  } else if(totalPenaltyCostBps > 5) {
-    calloutHtml = '<div class="callout"><div class="callout-label">Penalty Exposure Note<\/div><p>Your CoP benchmark position looks reasonable, but $' + Math.round((operatingLossBps/10000)*volDollars/1000) + 'K in payment operating losses tracked separately is inflating your true cost. Penalty fees are the highest-ROI category \u2014 they require configuration fixes, not renegotiation, and typically resolve in 2\u20134 weeks.<\/p><\/div>';
-  }
-  var _cca = document.getElementById('cop-callout-area');
-  if(_cca) _cca.innerHTML = calloutHtml;
+  g('cop-routing-area').innerHTML = routing !== 'smart' && psp2Share > 0 ? '<div class="callout">Review routing eligibility, processor contracts and method mix. Incremental cost impact not sized.</div>' : '';
+  g('cop-callout-area').textContent='Reference difference is not realized overpayment, a saving, or a P&L forecast. Validate incremental cost and overlapping interventions before financial sizing.';
 
   var _feeBreakEl = document.getElementById('cop-fee-breakdown');
   if(_feeBreakEl && currentCoP > 0) {
@@ -4718,39 +4715,16 @@ function cop_buildCoP(){
 
   if(OS._initializing) return;
   clearFindings('cop-');
-  // Use annualOverpay directly \u2014 no text scraping
-  // \u2500\u2500 DE INJECTION: each savings opportunity becomes a finding \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  // Use top opportunities by ROI score; always inject if user has entered real data
-  clearFindings('cop-');
-  var _copSavingsToInject = savings.filter(function(o){ return o.saving > 0; }).slice(0, 5);
-
-  // Always inject a combined finding if there's any overpayment vs benchmark
-  if(annualOverpay > 0) {
-    addFinding('cop-benchmark', 4, 'Cost of Payments',
-      'Cost of payments ' + currentCoP.toFixed(0) + 'bps vs ' + benchCoP.toFixed(0) + 'bps illustrative business reference \u2014 investigate gap',
-      Math.round(annualOverpay), 'medium', {
-        why: 'Your effective rate of ' + currentCoP.toFixed(0) + ' bps is ' + Math.round(copGap) + ' bps above the ' + volTier + ' volume benchmark of ' + benchCoP.toFixed(0) + ' bps. Gap is not a verified saving or attainable rate.',
-        nextStep: 'Request PSP commercial review. Benchmark blended rate vs Stripe/Adyen published rates. Identify top 3 BINs driving excess cost.',
-        owner: 'Finance + Payments',
-        dependency: 'PSP contract access + BIN-level reporting',
-        dimCost: 3, dimRevenue: 1,
-        confidence: 'high'
-      });
-  }
-
-  // Inject top individual savings opportunities
-  _copSavingsToInject.forEach(function(o, idx) {
-    var effortStr = o.effort || 'medium';
-    addFinding('cop-opp-' + idx, 4, 'Cost of Payments', o.title, Math.round(o.saving), effortStr, {
-      why: o.desc || ('Estimated saving: $' + Math.round(o.saving/1000) + 'K/yr. Category: ' + (o.category || 'Cost reduction') + '.'),
-      nextStep: o.action || ('Prioritise ' + o.title.toLowerCase() + ' — investigate feasibility; payback not validated.'),
-      owner: o.owner || 'Finance + Payments',
-      dependency: o.dependency || '',
-      dimCost: 2, dimRevenue: 1,
-      confidence: o.probability > 0.8 ? 'high' : o.probability > 0.6 ? 'medium' : 'low'
+  // The reference gap is a comparison, not an incremental action or saving.
+  savings.forEach(function(o) {
+    var id=o.family?'cop-tokenization':'cop-'+o.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
+    addFinding(id,4,'Cost of Payments',o.title,0,o.effort||'medium',{
+      unsized:true,family:o.family||null,effortWeeks:o.effortWeeks||4,
+      why:o.family?o.desc:'Candidate requires contract, population and incremental cost verification.',
+      nextStep:'Review evidence and overlap; financial impact not sized.',
+      owner:'Finance + Payments',dimCost:2,dimRevenue:1,confidence:'low'
     });
   });
-
 }
 
 
@@ -5874,7 +5848,7 @@ function initProfile() {
         '<input type="number" id="bp-price" value="'+(p.price||14)+'" min="1" max="999" step="0.5" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Net Passive Churn Rate (%/mo; assumed after recovery)<\/div>' +
         '<input type="number" id="bp-churn" value="'+(p.churn||6.5)+'" min="0" max="30" step="0.1" oninput="profileRefresh()"><\/div>' +
-      '<div class="field"><div class="field-label">LTV (months)<\/div>' +
+      '<div class="field"><div class="field-label">Assumed Subscriber Lifetime (months)<\/div>' +
         '<input type="number" id="bp-ltv" value="'+(p.ltv||15)+'" min="1" max="120" step="1" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">VAMP Ratio (%)<\/div>' +
         '<input type="number" id="bp-vamp" value="'+(p.vamp||0.8)+'" min="0" max="5" step="0.05" oninput="profileRefresh()"><\/div>' +
@@ -5945,15 +5919,18 @@ function renderPlaceholder(containerId, title, desc) {
 
 
 
+function isUATEnvironment() {
+  return !!document.querySelector('meta[name="revenue-os-stage-build"]') || location.protocol==='file:';
+}
 function exportRules(type) {
-  if(type !== 'uat') {alert('Business exports disabled until validation.');return;}
-  var findings=RevenueOSModel.rank(OS.findings,OS.objective);
+  if(type !== 'uat' || !isUATEnvironment()) {alert('Business exports disabled until validation.');return;}
+  var findings=RevenueOSModel.rank(RevenueOSModel.candidateRegistry(OS.findings),OS.objective);
   if(!findings.length) { alert('Run an analysis module first.'); return; }
   var filters={routing:['Payment Method Planner','Acquisition Conversion','Issuer Scorecard'],retry:['Billthrough Simulator','Decline Classifier','Cohort Revenue Modeler'],psp:['Cost of Payments','Payments Stack Audit','Issuer Scorecard']};
   if(filters[type]) findings=findings.filter(function(f){return filters[type].includes(f.module);});
   if(!findings.length) { alert('No candidates for this export.'); return; }
-  var rows=[['UAT TEST ARTIFACT ONLY — Not validated for business decisions. Do not sum standalone estimates.'],['Strategy',OS.persona],['Candidate ID','Action','Module','Measure','Standalone impact','Validation','Effort (weeks)','Owner','Next step']];
-  findings.forEach(function(f){rows.push([f.id,f.title,f.module,RevenueOSModel.measures[f.measure],candidateImpact(f),'Unapproved',f.effortWeeks,f.owner,f.nextStep]);});
+  var rows=[['UAT TEST ARTIFACT ONLY — Not validated for business decisions. Do not sum standalone estimates.'],['Strategy',OS.persona],['Candidate ID','Action','Module','Source diagnostic IDs','Measure','Standalone impact','Validation','Effort (weeks)','Owner','Next step']];
+  findings.forEach(function(f){rows.push([f.id,f.title,f.module,(f.sourceIds||[f.id]).join('; '),RevenueOSModel.measures[f.measure],candidateImpact(f),'Unapproved',f.effortWeeks,f.owner,f.nextStep]);});
   function csvCell(x){var v=String(x==null?'':x); if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
   var csv=rows.map(function(r){return r.map(csvCell).join(',');}).join('\n');
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='payments-candidates-'+type+'.csv'; a.click();
@@ -5961,7 +5938,8 @@ function exportRules(type) {
 }
 function showExportBar() {
   var bar = document.getElementById('de-actions-bar');
-  if(bar) bar.style.display = OS.findings.length > 0 ? 'flex' : 'none';
+  if(bar) bar.style.display = isUATEnvironment() && OS.findings.length > 0 ? 'flex' : 'none';
+  if(g('uat-export-top')) g('uat-export-top').style.display=isUATEnvironment()?'':'none';
 }
 
 var PERSONAS = {
@@ -6299,7 +6277,7 @@ function initACQ() {
   h += '<input type="number" id="acq-gross-margin" value="70" min="10" max="100" step="1" oninput="acqBuild()"><\/div>';
   h += '<div class="field"><div class="field-label">Involuntary Churn (%/mo)<\/div><div class="field-hint">Passive churn from billing failures<\/div>';
   h += '<input type="number" id="acq-involuntary-churn" value="'+(p.churn||3)+'" min="0" max="20" step="0.1" oninput="acqBuild()"><\/div>';
-  h += '<div class="field"><div class="field-label">Subscriber LTV (months)<\/div>';
+  h += '<div class="field"><div class="field-label">Subscriber Assumed Subscriber Lifetime (months)<\/div>';
   h += '<input type="number" id="acq-sub-ltv" value="18" min="1" max="60" step="1" oninput="acqBuild()"><\/div>';
   h += '<div class="field"><div class="field-label">Trial-to-paid conversion (%)<\/div>';
   h += '<input type="number" id="acq-trial-convert" value="65" min="0" max="100" step="1" oninput="acqBuild()"><\/div>';
