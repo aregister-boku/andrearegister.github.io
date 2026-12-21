@@ -16,7 +16,7 @@ test('invalid percentages, negative amount, lower target and NaN fail closed',()
   for(const input of [{target:1.1},{recovery:-1},{price:-1},{target:.7},{attempts:NaN}])
     assert.throws(()=>m.collectionBridge({...scenario,...input}));
 });
-const entry=(id,overrides={})=>({id,validation:'approved',scope:id,disjoint:true,scenario:'fixture',measure:'collections',horizon:'12m',amountCents:100,...overrides});
+const entry=(id,overrides={})=>({id,validation:'approved',scope:id,populationIds:[id],disjoint:true,scenario:'fixture',measure:'collections',horizon:'12m',amountCents:100,...overrides});
 test('unvalidated legacy, LTV, benchmark and undisclosed scopes never contribute',()=>{
   const result=m.reconcile([entry('a',{validation:'legacy'}),entry('b',{measure:'cohort'}),entry('c',{measure:'comparison'}),entry('d',{scope:null}),entry('e',{disjoint:false})]);
   assert.deepEqual(result.buckets,[]); assert.equal(result.excluded.length,5);
@@ -108,4 +108,36 @@ test('default canonical subscriptions reconcile volume, ticket, lifetime and inc
  assert.ok(Math.abs(r.baseline.totalFees*12-9373420.8)<1e-5);
  assert.ok(Math.abs(r.baseline.collected*12-c.annualSuccessfulVolume)<1e-5);
  assert.equal(m.billingScope({...input,processed:c.annualSuccessfulVolume,revenue:null}).revenue,null);
+});
+
+test('distinct labels never prove disjoint bill populations',()=>{
+ assert.throws(()=>m.reconcile([entry('a',{populationIds:['txn-1','txn-2']}),entry('b',{populationIds:['txn-2','txn-3']})]),/Overlapping source population ID/);
+ assert.deepEqual(m.reconcile([entry('a',{populationIds:null})]).excluded,['a']);
+});
+test('cross-intervention attribution counts the union, not the sum',()=>{
+ const r=m.overlapFixture();
+ assert.equal(r.populationCount,100);assert.equal(r.recoveredCount,90);assert.equal(r.recoveredCents,126000);assert.equal(r.remainingCount,10);
+ assert.deepEqual(r.rows.map(a=>[a.standaloneCount,a.allocatedCount,a.overlapCount]),[[40,40,0],[30,10,20],[30,20,10],[30,20,10]]);
+ assert.equal(r.rows.reduce((a,b)=>a+b.standaloneCount,0),130);
+ assert.equal(r.rows.reduce((a,b)=>a+b.allocatedCents,0),r.recoveredCents);
+ assert.throws(()=>m.allocateRecovery({bills:[{id:'a',cents:100}],interventions:[{id:'x',recoveredIds:['missing']}]}),/unknown/);
+ assert.throws(()=>m.allocateRecovery({bills:[{id:'a',cents:100}],interventions:[{id:'x',recoveredIds:['a','a']}]}),/Duplicate/);
+ const bills=[{id:'a',cents:100},{id:'b',cents:200}],actions=[{id:'x',recoveredIds:['a','b']},{id:'y',recoveredIds:['b']}];
+ assert.equal(m.allocateRecovery({bills,interventions:actions}).recoveredCents,m.allocateRecovery({bills,interventions:actions.reverse()}).recoveredCents);
+});
+test('acquisition sequential conditional rates reconcile; zero inputs do not default',()=>{
+ const r=m.acquisitionFunnel({visitors:1000,start:.8,reach:.5,attempt:.5,failure:.25,recovery:.5,confirm:.8,price:10});
+ for(const [k,v] of Object.entries({starts:800,paymentPage:400,attempted:200,failed:50,initialSuccess:150,recovered:25,uncollected:25,collected:175,confirmed:140,unconfirmed:35,faceValue:1750,conversion:.14}))assert.ok(Math.abs(r[k]-v)<1e-8,k);
+ const zero=m.acquisitionFunnel({visitors:0,start:0,reach:0,attempt:0,failure:0,recovery:0,confirm:0,price:0});
+ assert.equal(zero.collected,0);assert.equal(zero.conversion,null);
+});
+test('processing stack normalizes active PSP allocations, excludes inactive fees and reconciles annual component sum',()=>{
+ const r=m.processingStack({volume:14000,ticket:14,providers:[{id:'a',share:.8,rate:.029,fixed:.30,monthly:2},{id:'b',share:.2,rate:.02,fixed:.2,monthly:999,enabled:false}],extras:{fx:22.5}});
+ assert.equal(r.transactions,1000);assert.ok(Math.abs(r.components.providerVariable-706)<1e-8);
+ assert.equal(r.components.providerMonthly,24);assert.equal(r.components.fx,31.5);assert.ok(Math.abs(r.annual-761.5)<1e-8);
+ assert.throws(()=>m.processingStack({volume:14000,ticket:14,providers:[{id:'a',share:0,rate:.029,fixed:.30,monthly:2}],extras:{}}),/positive PSP/);
+});
+test('anomaly count uses visible fixture states, never sums exposure',()=>{
+ assert.deepEqual(m.countAnomalies([{id:1,sev:'critical',revRisk:99},{id:2,sev:'warning',revRisk:99},{id:3,sev:'resolved'}]),{critical:1,warning:1,info:0,resolved:1,total:3});
+ assert.throws(()=>m.countAnomalies([{id:1,sev:'critical'},{id:1,sev:'warning'}]));
 });
