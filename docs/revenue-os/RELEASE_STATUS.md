@@ -24,3 +24,6 @@ Financial labels cannot substitute for economic reconciliation. Staging takes sy
 
 
 - rc.4: fixed-price synthetic canonical scenario, independent reported scenario, incremental collections/fees/cash bridge; 19 model/source checks and browser tests pass, hosted smoke confirmed. Owner UAT remains open. Live inspection found legacy copy "execution-ready configurations" and "cost and revenue projections update automatically"; correct in next candidate, along with decline-table "revenue at risk" and remaining diagnostic labels. No P0 closure.
+
+## rc.5 source candidate (not yet published)
+Code commit 28e51eceee8bf0a472f39af9773cb3549e608b08; 25 local deterministic/source checks passed. [Source CI 50894087113](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50894087113) pending; previous rc5 pre-reference-change source CI 50893890572 passed. Owner UAT and full production validation remain pending.
