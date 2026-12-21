@@ -1,0 +1,42 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+(async()=>{
+  const browser=await chromium.launch({headless:true});
+  try {
+    const page=await browser.newPage({acceptDownloads:true});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('console',m=>{if(/Module error suppressed|initModules error|setPersona error/.test(m.text())) errors.push(m.text());});
+    await page.goto(pathToFileURL(path.resolve('payments-os.html')).href);
+    assert.equal(await page.evaluate(()=>OS.findings.length),0,'no fabricated candidates on load');
+    await page.evaluate(()=>{openLayer(0);pmpToggleMkt('br',g('pmp-mkt-br'));pmpToggleMkt('de',g('pmp-mkt-de'));});
+    const pmp=await page.evaluate(()=>({records:OS.findings.filter(f=>f.id.startsWith('pmp-')),text:g('pmp-results').innerText}));
+    assert.ok(pmp.records.length>0);
+    assert.ok(pmp.records.every(f=>f.revenue===0&&f.validation==='legacy'));
+    assert.ok(pmp.text.includes('Not sized'));
+    assert.ok(!pmp.text.includes('42512027%'));
+    await page.evaluate(()=>{pmpToggleMkt('br',g('pmp-mkt-br'));pmpToggleMkt('de',g('pmp-mkt-de'));});
+    assert.equal(await page.evaluate(()=>OS.findings.filter(f=>f.id.startsWith('pmp-')).length),0);
+    await page.evaluate(()=>{openLayer(1);bt_calc();openLayer(2);co_update();openLayer(3);});
+    assert.deepEqual(await page.evaluate(()=>[g('cop-vol').value,g('cop-vamp').value]),['180','0.8']);
+    await page.evaluate(()=>cop_buildCoP());
+    const before=await page.evaluate(()=>OS.findings.map(f=>[f.id,f.revenue]).sort());
+    await page.evaluate(()=>setPersona('efficiency'));
+    assert.deepEqual(await page.evaluate(()=>OS.findings.map(f=>[f.id,f.revenue]).sort()),before);
+    assert.ok(await page.evaluate(()=>g('de-output').textContent.includes('Combined financial impact: not validated')));
+    assert.equal(await page.evaluate(()=>g('de-total').textContent),'Not validated');
+    assert.equal(await page.evaluate(()=>g('sys-ctx-return').textContent),'Not validated');
+    const download=page.waitForEvent('download');
+    await page.evaluate(()=>exportRules('brief'));
+    const file=await download;
+    const stream=await file.createReadStream();
+    let csv='';for await(const chunk of stream)csv+=chunk.toString();
+    assert.ok(csv.includes('Do not sum standalone estimates'));
+    assert.ok(csv.includes('Unapproved'));
+    assert.ok(!csv.includes('ROI'));
+    assert.deepEqual(errors,[],'no suppressed module errors or uncaught exceptions');
+    console.log('Browser smoke: initial state, multi-market/reselection, profile, strategy, aggregate withholding, CSV and console errors PASS');
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1;});
