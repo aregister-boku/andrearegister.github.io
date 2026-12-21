@@ -88,6 +88,19 @@ assert.equal(manifest.productionApproved,false);
     assert.ok(presentACH.some(r=>r[1].includes('Review ACH adoption')));
     await page.evaluate(()=>pmpToggleMkt('us',g('pmp-mkt-us')));
     assert.deepEqual(await registry(),atDefault,'market deletion clears scoped inventory and restores base');
+    await page.evaluate(()=>{pmpToggleMkt('us',g('pmp-mkt-us'));pmpToggleMkt('gb',g('pmp-mkt-gb'));});
+    await page.locator('[data-market="us"][data-method="Credit Card"]').check();
+    await page.locator('#pmp-stack-confirm').check();
+    const multi=await registry();
+    assert.ok(!multi.some(r=>r[1]==='Add Credit Card (United States)'));
+    assert.ok(multi.some(r=>r[1]==='Add Credit Card (United Kingdom)'), 'presence in US is not assumed in UK');
+    await page.evaluate(()=>{pmpToggleMkt('gb',g('pmp-mkt-gb'));pmpToggleMkt('us',g('pmp-mkt-us'));});
+    assert.deepEqual(await registry(),atDefault);
+    await page.evaluate(()=>{g('bp-bt').value=100;profileRefresh();});
+    assert.equal(await page.evaluate(()=>OS.findings.filter(f=>f.id.startsWith('retry-')||f.id.startsWith('bt-')).length),0,'no retry hypotheses when no residual initial failures');
+    await page.evaluate(()=>{g('bp-bt').value=88;profileRefresh();});
+    assert.deepEqual(await registry(),atDefault,'zero residual roundtrip restores candidate registry');
+
     
     assert.equal(await page.evaluate(()=>OS.profile.mode),'canonical');
     assert.ok(await page.evaluate(()=>Math.abs(OS.profile.vol-185.8752)<1e-8&&OS.profile.revenue===null));
