@@ -1,5 +1,5 @@
 # Payments Revenue OS — Product requirements
-**Revision:** R0.1-rc.4 draft | **Date:** 2026-12-21 | **Product owner:** Andrea Register (review pending)
+**Revision:** R0.1-rc.5 draft | **Date:** 2026-12-21 | **Product owner:** Andrea Register (review pending)
 **Status:** Staging candidate; not validated for financial decisions or production promotion.
 
 ## Purpose
@@ -44,3 +44,9 @@ See UAT_R0.1-rc.2.md. Require documented payment population, recognition and fee
 - Retry attempts averaged across all initial failed bills including zero; recovered bills are unique, at most one successful collection per bill. Success fee = rate × ticket + fixed; failed fee = success fee × explicit multiplier. Projected minus baseline fees (negative allowed). Cash change = incremental gross minus incremental payment fees; illustrative contribution = cash change minus incremental other variable cost. Not recognized revenue/EBITDA; no annual/lifetime addition. No candidate sizes approved.
 - Churn uses mutually exclusive voluntary and net passive loss; canonical expected lifetime = reciprocal total monthly churn (unbounded if zero). Finite gross cohort billings separate. Detailed CoP fee stack is a distinct illustrative fee scenario; not combined with canonical bridge. Independent reported-data and cohort reconciliation gates remain open.
 - Fixture: 1,000 bills × $10, 80%→90%, 50% recovery, two retries per initial failure, 2% + $0.30, half-rate failure fees, $3 other variable cost: $500 gross delta, −$37.50 fee delta, $537.50 after fees, $387.50 illustrative contribution. Default 88%→92%: $436,800 gross, $22,027.20 fee delta, $414,772.80 after fees, $283,732.80 contribution per month. Annualization assumes constant monthly model, not forecast.
+
+## RC5 acceptance contract
+- ROS-003/004: no approved ledger amount without explicit eligible atomic population IDs for the scenario/measure/horizon. Duplicate IDs, unknown recovery IDs and intersection of claimed populations fail closed; labels alone do not prove disjointness. Demonstrate fixed attribution order on 100 baseline-uncollected $14 bills, 130 intervention matches across retry/credential/routing/alternative method; 90 unique IDs, $1,260 gross; 10 remain. No empirical lift implied. Decision Engine and UAT CSV show overlap domains; all merchant candidate amounts remain unapproved.
+- ROS-007: lock volume/ticket to shared profile; reconcile detailed successful-volume fee-stack dollars against the canonical initial+retry baseline, component-wise. Inactive PSP fees excluded, zero allocations invalid; reported-mode independent only. Full economics/operating loss not sized. Actual fee pass-through and classification require verification.
+- ROS-008: acquisition funnel explicit conditional stages; zero valid. No reuse of monthly unique bills or checkout market share as incremental merchant revenue. Issuer overview/scorecard use one fictional sample; omit unrelated hardcoded KPI attribution. Anomaly counts derive from filtered fixture; no synthetic monetary exposure or merchant recommendations in engine.
+- ROS-012: see BENCHMARK_REGISTER.md. Source-checked official references do not establish actual merchant price/compliance; remaining references unsized. No production approval.
