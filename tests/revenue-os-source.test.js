@@ -36,3 +36,5 @@ test('anomaly examples do not contain actual issuer claims, dollars or live time
   assert.equal((fixture.match(/"Financial impact"/g)||[]).length,10);
   assert.match(html,/Static synthetic fixture · no live updates/);
 });
+
+test('profile scope wording does not promise universal cascade',()=>{assert.doesNotMatch(html,/used everywhere|cascade as defaults into every module/i);assert.match(html,/Planner, Acquisition, Issuer and Anomaly have separate scopes/);});
