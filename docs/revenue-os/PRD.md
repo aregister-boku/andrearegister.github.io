@@ -1,5 +1,5 @@
 # Payments Revenue OS — Product requirements
-**Revision:** R0.1 draft | **Date:** 2026-12-21 | **Product owner:** Andrea Register (review pending)
+**Revision:** R0.1-rc.3 draft | **Date:** 2026-12-21 | **Product owner:** Andrea Register (review pending)
 **Status:** Staging candidate; not validated for financial decisions or production promotion.
 
 ## Purpose
