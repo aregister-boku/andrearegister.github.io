@@ -704,7 +704,7 @@ body.tab-de .de-strip { display: flex; }
           <div style="font-family:var(--ser);font-size:1.5rem;color:#f2efea;line-height:1.1;margin-bottom:.4rem">Diagnose &nbsp;&#8594;&nbsp; Decide &nbsp;&#8594;&nbsp; Configure &nbsp;&#8594;&nbsp; Deploy &nbsp;&#8594;&nbsp; Learn</div>
           <div style="font-family:var(--mon);font-size:.5rem;color:rgba(255,255,255,.4);margin-bottom:.5rem">Coverage: Payments &middot; Recovery &middot; Revenue &middot; Cost</div>
           <div class="de-panel-title" id="de-title" style="font-family:var(--ser);font-size:1.4rem;color:#f2efea;line-height:1.1;margin-bottom:.25rem">Waiting for decisions</div>
-          <div id="de-sub" style="font-family:var(--mon);font-size:.52rem;color:rgba(255,255,255,.6);line-height:1.5">Run an analysis module to identify candidates for review; financial and staffing validation is pending.</div>
+          <div id="de-sub" style="font-family:var(--mon);font-size:.52rem;color:rgba(255,255,255,.6);line-height:1.5">Enable candidate review to identify unsized diagnostics; financial and staffing validation is pending.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:.4rem;align-items:flex-end;flex-shrink:0;margin-left:2rem;margin-top:.2rem">
           <div style="display:flex;gap:.4rem">
@@ -766,7 +766,7 @@ body.tab-de .de-strip { display: flex; }
     <div class="layer-header" onclick="this.closest('.layer').classList.toggle('open')">
       <div class="layer-num" style="color:rgba(80,80,80,.2)">0</div>
       <div class="layer-meta">
-        <div class="layer-tag" style="color:#888">Setup · Enter once, used everywhere</div>
+        <div class="layer-tag" style="color:#888">Setup · Shared scenario inputs</div>
         <div class="layer-title">Business Profile</div>
         <div class="layer-desc">Shared subscription and cost inputs cascade to Billthrough, Cohort and CoP. Planner, Acquisition, Issuer and Anomaly have separate scopes.</div>
       </div>
@@ -5698,7 +5698,7 @@ function profileRefresh() {
   window._profileSaved = true;
   // Show saved confirmation on button
   var _btn = document.querySelector('#mod-profile .btn-primary');
-  if(_btn) { _btn.textContent = 'Saved \u2713'; setTimeout(function(){ _btn.textContent = 'Save & Refresh All Modules'; }, 1800); }
+  if(_btn) { _btn.textContent = 'Saved \u2713'; setTimeout(function(){ _btn.textContent = 'Save & Refresh Scenario'; }, 1800); }
   if(g('bt-subs')) {
     g('bt-subs').value=OS.profile.attempts;g('bt-price').value=OS.profile.price;g('bt-cur').value=OS.profile.bt;
     bt_upd('bt-sv',bt_fmtN(OS.profile.attempts));bt_upd('bt-pv','$'+OS.profile.price.toFixed(2));bt_upd('bt-cv',OS.profile.bt+'%');
@@ -5792,7 +5792,7 @@ function initProfile() {
       '<div class="field"><div class="field-label">Failed fee multiplier (0–1)</div><input type="number" id="bp-failed-fee" value="'+p.failedFee+'" min="0" max="1" step="any" oninput="profileRefresh()"></div>' +
       '<div class="field"><div class="field-label">Other variable cost per collected bill ($, excludes payment fees)</div><input type="number" id="bp-variable-cost" value="'+p.variableCost+'" min="0" max="10000" step="any" oninput="profileRefresh()"></div>' +
     '<\/div>' +
-    '<div class="btn-row"><button class="btn btn-primary" onclick="profileRefresh()">Save &amp; Refresh All Modules<\/button><\/div>';
+    '<div class="btn-row"><button class="btn btn-primary" onclick="profileRefresh()">Save &amp; Refresh Scenario<\/button><\/div>';
   g("bp-mode").value=p.mode;
   // After render, if we have saved values set them back
   if(window._profileSaved) {
@@ -5842,7 +5842,7 @@ function isUATEnvironment() {
 function exportRules(type) {
   if(type !== 'uat' || !isUATEnvironment()) {alert('Business exports disabled until validation.');return;}
   var findings=RevenueOSModel.rank(RevenueOSModel.candidateRegistry(OS.findings),OS.objective);
-  if(!findings.length) { alert('Run an analysis module first.'); return; }
+  if(!findings.length) { alert('Enable candidate review and confirm eligible inputs first.'); return; }
   var filters={routing:['Payment Method Planner','Acquisition Conversion','Issuer Scorecard'],retry:['Billthrough Simulator','Decline Classifier','Cohort Revenue Modeler'],psp:['Cost of Payments','Payments Stack Audit','Issuer Scorecard']};
   if(filters[type]) findings=findings.filter(function(f){return filters[type].includes(f.module);});
   if(!findings.length) { alert('No candidates for this export.'); return; }
