@@ -28,3 +28,6 @@ Hosted staging R0.1-rc.1: https://aregister-boku.github.io/andrearegister.github
 - Staging snapshot PR [#4](https://github.com/aregister-boku/andrearegister.github.io/pull/4): isolated staging smoke CI [50856650237](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50856650237) PASS. Merged commit `3dfac814663f366495b2da709f2bfa3078c26246`; diff restricted to staging snapshot and staging-specific test.
 - Live browser verified title and banner R0.1-rc.2, return-to-production link, canonical profile labels. Hosted stage ready for owner UAT. Production root unchanged by this deployment.
 - Remaining production gates: owner approval of metric definitions, full independent module fee/cost/recognition and overlap reconciliation, verified benchmark provenance, additional edge-case/browser/accessibility tests, explicit owner acceptance. No actual outcome claims, aggregate or business exports approved.
+
+## R0.1-rc.3 source candidate
+**Current hosted staging:** rc.2; owner UAT recorded in UAT_R0.1-rc.2.md. **Production:** unchanged, not approved for financial decision use. rc.3 source changes and 17 local model/source checks pass; browser CI and staging promotion pending. The model's population, recognition, net fee and overlap reconciliation remain open. Owner acceptance required; no release based on labels alone.
