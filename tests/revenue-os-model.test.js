@@ -40,3 +40,22 @@ test('processing benchmark is not a saving and cost layer can contain mixed meas
   assert.equal(m.classify('cop-benchmark','Cost of Payments'),'comparison');
   assert.equal(m.classify('cop-opp-0','Cost of Payments'),'unknown');
 });
+test('default billings are not payment volume or recognized revenue',()=>{
+ const b=m.billingScope({attempts:1200000,price:14,current:.88,recovery:.4,processed:180e6,revenue:50e6});
+ assert.equal(b.billed,201600000);
+ assert.equal(b.firstCollected,177408000);
+ assert.ok(Math.abs(b.modeledCollected-187084800)<1e-6);
+ assert.equal(b.processed,180000000);assert.equal(b.revenue,50000000);
+});
+test('cohort value uses net passive churn once and a finite horizon',()=>{
+ const a=m.cohortBaseline({price:14,voluntary:.042,passive:.065,months:3});
+ assert.ok(Math.abs(a.churn-.107)<1e-12);
+ assert.ok(Math.abs(a.grossValue-(14+12.502+11.164286))<1e-8);
+ assert.equal(m.cohortBaseline({price:14,voluntary:0,passive:0,months:24}).grossValue,336);
+ assert.throws(()=>m.cohortBaseline({price:14,voluntary:.7,passive:.4,months:24}));
+});
+test('flat fees use exact ticket; 2.9% + $0.30 at $14 is 504.2857bps',()=>{
+ assert.ok(Math.abs(m.flatFeeBps(.029,.3,14)-504.2857142857143)<1e-9);
+ assert.equal(m.flatFeeBps(.029,.3,10),590);
+ assert.throws(()=>m.flatFeeBps(.029,.3,0));
+});
