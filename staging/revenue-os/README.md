@@ -2,7 +2,7 @@
 
 **Testing URL:** https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/
 
-**Release:** R0.1-rc.2. Source commit `45f657579b0e297dda5e12089e856315b14c44e2`; source CI [50856378643](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50856378643) passed. See release.json for source lineage. This is an isolated *path and storage namespace* on the existing GitHub Pages site, not a private or separately authenticated domain. Do not enter merchant/client data. Search indexing is discouraged by noindex metadata, not prevented by access control.
+**Release:** R0.1-rc.3. Source commit `eb3de69393fb8019a0c6257265281ead4b2d795b`; source CI [50883002035](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50883002035) passed. See release.json for source lineage. This is an isolated *path and storage namespace* on the existing GitHub Pages site, not a private or separately authenticated domain. Do not enter merchant/client data. Search indexing is discouraged by noindex metadata, not prevented by access control.
 
 ## Promotion process
 1. Continue implementing financial requirements in staging/revenue-os-integrity (draft PR #2).
@@ -19,3 +19,5 @@
 - Validate each financial formula against an independently calculated fixture as it is implemented. Do not approve production based only on this smoke.
 
 RC2 UAT: check explicit bill face value, processed volume and revenue, cohort net churn and 24-month gross value; exact $14 ATV (504 bps) and $10 ATV (590 bps); candidate records restored after volume and ticket roundtrips; no business export; UAT CSV only. Return to production link is present in staging banner. Financial definitions and benchmarks still pending owner approval.
+
+RC3 UAT: target slider and effective output agree; profile lifetime shared; $5.8752M unreconciled model/report gap explicit; cohort Month 12 end survival 25.7% both table and card; 8.73 billable months within 24 and 9.35 uncapped expected months are separate from assumed 15; CoP gap only in bps and all opportunities unsized; one credential-lifecycle family with source IDs in CSV. No business exports or financial promotion.
