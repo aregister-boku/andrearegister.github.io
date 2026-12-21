@@ -141,3 +141,5 @@ test('anomaly count uses visible fixture states, never sums exposure',()=>{
  assert.deepEqual(m.countAnomalies([{id:1,sev:'critical',revRisk:99},{id:2,sev:'warning',revRisk:99},{id:3,sev:'resolved'}]),{critical:1,warning:1,info:0,resolved:1,total:3});
  assert.throws(()=>m.countAnomalies([{id:1,sev:'critical'},{id:1,sev:'warning'}]));
 });
+
+test('covered US debit cap illustrative fixed fee is ticket-sensitive',()=>{assert.ok(Math.abs(m.coveredDebitCapBps(14)-155)<1e-9);assert.ok(Math.abs(m.coveredDebitCapBps(14,true)-162.14285714285714)<1e-9);assert.ok(Math.abs(m.coveredDebitCapBps(55)-43.18181818181818)<1e-9);});
