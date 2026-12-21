@@ -87,3 +87,25 @@ test('tokenization family collapses duplicate diagnostic sources without summing
  assert.throws(()=>m.reconcile([a,b]),/Overlapping intervention family/);
  assert.deepEqual(m.reconcile(x).buckets,[]);
 });
+test('hand-calculated incremental fees and contribution fixture, including failed attempts',()=>{
+ const input={attempts:1000,price:10,current:.8,target:.9,recovery:.5,avgRetries:2,feeRate:.02,fixedFee:.3,failedFeeMultiplier:.5,variableCost:3};
+ const r=m.paymentFeeBridge(input);
+ for(const [k,v] of Object.entries({success:900,failedAttempts:500,collected:9000,totalFees:575,netCash:8425,variableCosts:2700,contribution:5725}))assert.ok(Math.abs(r.baseline[k]-v)<1e-8,k);
+ for(const [k,v] of Object.entries({success:950,failedAttempts:250,collected:9500,totalFees:537.5,netCash:8962.5,variableCosts:2850,contribution:6112.5}))assert.ok(Math.abs(r.projected[k]-v)<1e-8,k);
+ for(const [k,v] of Object.entries({success:50,collected:500,totalFees:-37.5,netCash:537.5,variableCosts:150,contribution:387.5}))assert.ok(Math.abs(r.delta[k]-v)<1e-8,k);
+ const zero=m.paymentFeeBridge({...input,target:.8});assert.ok(Object.values(zero.delta).every(v=>v===0));
+ const recovered=m.paymentFeeBridge({...input,recovery:1});assert.equal(recovered.delta.collected,0);assert.ok(recovered.delta.totalFees<0);
+ assert.throws(()=>m.paymentFeeBridge({...input,avgRetries:.4}));
+ assert.ok(m.paymentFeeBridge({...input,variableCost:20}).delta.contribution<0);
+});
+test('default canonical subscriptions reconcile volume, ticket, lifetime and incremental cash without recognized revenue',()=>{
+ const input={attempts:1200000,price:14,current:.88,target:.92,recovery:.35,avgRetries:2.4,feeRate:.029,fixedFee:.3,failedFeeMultiplier:0,variableCost:4.2};
+ const c=m.canonicalSubscription({...input,voluntary:.042,passive:.065});
+ assert.ok(Math.abs(c.annualSuccessfulVolume-185875200)<1e-6);
+ assert.equal(c.atv,14);assert.equal(c.annualRecognizedRevenue,null);assert.equal(c.cohort.uncappedExpectedMonths.toFixed(2),'9.35');
+ const r=m.paymentFeeBridge(input);
+ for(const [k,v] of Object.entries({success:31200,collected:436800,totalFees:22027.2,netCash:414772.8,variableCosts:131040,contribution:283732.8}))assert.ok(Math.abs(r.delta[k]-v)<1e-6,k);
+ assert.ok(Math.abs(r.baseline.totalFees*12-9373420.8)<1e-5);
+ assert.ok(Math.abs(r.baseline.collected*12-c.annualSuccessfulVolume)<1e-5);
+ assert.equal(m.billingScope({...input,processed:c.annualSuccessfulVolume,revenue:null}).revenue,null);
+});
