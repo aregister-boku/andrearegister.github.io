@@ -32,3 +32,6 @@ Contain rather than assert a new aggregate. Portfolio candidates are not yet app
 
 ## Definition of done
 Each requirement: implementation + reviewed assumptions + fixtures with independent expected values + automated result + browser/manual evidence + product-owner acceptance. A green unit test alone is not business-model approval. See BACKLOG.md and RELEASE_STATUS.md. Never promote to main merely because code compiles.
+
+## R0.1-rc.2 UAT remediation
+See UAT_R0.1-rc.1.md for owner acceptance and open blockers. All metric definition changes are proposed pending owner approval. Explicitly separate initial bills (not subscribers), after-retry successful collections, reported payment volume, recognized revenue, net passive churn and finite cohort horizon. Use exact ATV and non-interchangeable reference types. Candidate count and values must restore after input roundtrip for the same set of explicitly evaluated modules. Board/operations/engineering/PSP exports are disabled; only clearly labeled UAT candidate CSV may be exported. Withhold financial aggregation, net fee/EBITDA and unsupported LTV lift. 
