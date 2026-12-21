@@ -3794,9 +3794,9 @@ function cop_buildCoP(){
     // US / rest of world
     icStd  = 175;  // standard consumer credit
     icRwds = 230;  // rewards / premium credit
-    icDbt  = 26;   // Durbin-regulated debit (large issuer average)
+    icDbt  = geo==='us'?RevenueOSModel.coveredDebitCapBps(atvDollars):26; // covered US debit cap illustration; other markets synthetic
     icCorp = 270;  // corporate / business card
-    icDebit= 26;   // US regulated debit
+    icDebit= geo==='us'?RevenueOSModel.coveredDebitCapBps(atvDollars):26; // other markets unverified synthetic reference
   }
 
   var cardTypeBlendedBps = (fcStd * icStd) + (fcRwds * icRwds) + (fcDbt * icDbt) + (fcCorp * icCorp);
@@ -3843,7 +3843,7 @@ function cop_buildCoP(){
 
   // \u2500\u2500 PENALTY FEES \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   // VAMP: $8/dispute when above 1.5% threshold
-  var vampThreshold = 0.015;
+  var vampThreshold = 0.015; // legacy trigger for review only; not a compliance determination
   var vampPenaltyAnnual = vampRatio > vampThreshold
     ? (disputeCount * 12) * 8
     : 0;
@@ -5895,7 +5895,7 @@ function initACQ() {
       </div>
       <button onclick="toggleSources()" style="font-family:var(--mon);font-size:.6rem;background:none;border:1px solid var(--bd);padding:.35rem .8rem;cursor:pointer;color:var(--i2)">Close ✕</button>
     </div>
-    <p class="cx">Evidence status: all market shares, pricing tables, network thresholds and benchmark ranges in this prototype are illustrative/unverified unless an exact source, effective date, geography, denominator and contract scope are independently reviewed. Numbers are not quotes or compliance determinations.</p>
+    <p class="cx">Evidence status: a limited set of official cap/program references is linked below. Market shares, commercial pricing, reference curves and merchant applicability remain illustrative/unverified. Exact source, effective date, geography, denominator and contract scope require independent review. Numbers are not quotes or compliance determinations.</p>
 
     <div class="src-sec">Card Interchange — unverified illustrative inputs (IC+ only)</div>
     <table class="src-tbl">
@@ -5903,8 +5903,8 @@ function initACQ() {
       <tr><td>US consumer credit (standard)</td><td>175 bps</td><td>Blended estimate across Visa/MC published US interchange tables; actual varies by product &amp; qualification</td></tr>
       <tr><td>US rewards / premium credit</td><td>230 bps</td><td>Blended estimate — Visa Signature/Infinite, MC World/World Elite tiers</td></tr>
       <tr><td>US corporate / commercial</td><td>270 bps</td><td>Blended estimate — commercial card programs; reduce via L2/L3 data submission</td></tr>
-      <tr><td>US regulated debit</td><td>26 bps</td><td>Reg II (Durbin) formula: $0.21 + 5 bps + $0.01 fraud adj, issuers ≥ $10B — expressed as blended bps at ~$55 ATV; effective bps rise sharply at low ticket sizes</td></tr>
-      <tr><td>EU consumer credit / debit</td><td>30 / 20 bps</td><td>Regulated caps — Interchange Fee Regulation (EU) 2015/751, Art. 3–4</td></tr>
+      <tr><td>US covered debit (cap illustration only)</td><td>5 bps + $0.21 per transaction; eligible adjustment excluded by default</td><td><a href="https://www.federalreserve.gov/paymentsystems/regii-average-interchange-fee.htm" target="_blank" rel="noopener">Federal Reserve Regulation II</a>, reviewed Dec 21, 2026. Actual covered status, exceptions and contract billing not supplied. At $14, the illustrative cap without adjustment is 155 bps; with eligible $0.01 adjustment, 162.14 bps. Not a market-average rate.</td></tr>
+      <tr><td>EU consumer credit / debit</td><td>30 / 20 bps</td><td><a href="https://eur-lex.europa.eu/eli/reg/2015/751/oj/eng" target="_blank" rel="noopener">EU Regulation 2015/751, Articles 3–4</a> — consumer-card cap reference; exceptions, jurisdiction, classification and contract applicability not established. Reviewed Dec 21, 2026.</td></tr>
       <tr><td>EU commercial cards</td><td>170 bps</td><td>Commercial cards are exempt from IFR caps; blended estimate</td></tr>
       <tr><td>UK consumer credit / debit (domestic)</td><td>30 / 20 bps</td><td>IFR caps retained in UK law post-Brexit; UK–EEA cross-border consumer rates are higher — not separately modeled</td></tr>
       <tr><td>MCC adjustment</td><td>digital +15 · B2B +20 · low-risk −30 · high-risk +60 bps</td><td>Directional estimate of category qualification differences</td></tr>
@@ -5924,7 +5924,7 @@ function initACQ() {
     <div class="src-sec">Disputes &amp; Network Monitoring — not validated</div>
     <table class="src-tbl">
       <tr><th>Parameter</th><th>Value used</th><th>Basis / verify against</th></tr>
-      <tr><td>VAMP ratio threshold</td><td>Not validated; no penalty sizing</td><td>Current official program thresholds, applicable region, dates, ratio denominator and contract charges require verification. No modeled monetary penalty is approved.</td></tr>
+      <tr><td>VAMP ratio threshold</td><td>Not validated; no penalty sizing</td><td><a href="https://corporate.visa.com/content/dam/VCOM/corporate/visa-perspectives/security-and-trust/documents/visa-acquirer-monitoring-program-fact-sheet-2025.pdf" target="_blank" rel="noopener">Visa VAMP 2025 fact sheet</a>, reviewed Dec 21, 2026: count-based fraud reports plus disputes divided by settled VisaNet card-not-present transactions, with exclusions. Acquirer portfolio levels 50/70 bps; excessive merchant thresholds are region-dependent (150 bps in AP, Canada, EU and US from April 1, 2026, plus minimum counts and conditions). Verify latest program and regional applicability with acquirer; no penalty sizing.</td></tr>
       <tr><td>Chargeback fee</td><td>user input · default $25 per dispute</td><td>Typical PSP range $15–$100; contract-specific</td></tr>
     </table>
 
