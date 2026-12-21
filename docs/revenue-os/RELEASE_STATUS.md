@@ -20,3 +20,6 @@ Financial labels cannot substitute for economic reconciliation. Staging takes sy
 - rc.1: [owner UAT](UAT_R0.1-rc.1.md). Staging environment accepted only, finance model blocked. Source CI 50847051841, stage PR #3.
 - rc.2: [owner UAT](UAT_R0.1-rc.2.md). Fixed ticket, reference labels, deterministic roundtrip and copy; remaining defects and scope mismatch. Source CI 50856378643; stage PR #4 / CI 50856650237. Production untouched.
 - rc.3: target display, shared lifetime, month-end cohort retention, credential-lifecycle family, CoP sizing withheld; no financial aggregation, UAT exports stage-only. Definition and population/recognition decisions remain open. 
+
+## rc.4 source candidate (hosted publication pending)
+Source commit `53b1c25808d28cd94513cf1185716db963954684`; [source CI 50888178196](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50888178196) PASS 19 unit/source + browser. Stage-only [PR #6](https://github.com/aregister-boku/andrearegister.github.io/pull/6); no production change. Owner UAT and independent external reconciliation remain pending.
