@@ -170,6 +170,11 @@
     if(f.layer===2)return 'Initial failed or retried bill population';
     return 'Population unverified';
   }
+  // Federal Reserve Reg II covered debit cap reference — not a merchant's actual billed rate.
+  // Eligible fraud-prevention adjustment is explicit, not assumed.
+  function coveredDebitCapBps(ticket,fraudAdjustment=false) {
+    return flatFeeBps(.0005,fraudAdjustment?.22:.21,ticket);
+  }
   function classify(id, module) {
     if (id === 'cop-benchmark') return 'comparison';
     if (id === 'bt-billthrough' || module === 'Payment Method Planner' || module === 'Acquisition Conversion') return 'collections';
@@ -239,5 +244,5 @@
       (f.dimPerf||0)*weight('auth')+(f.dimRisk||0)*weight('risk'))/Math.max(1,f.effortWeeks||1);
     return records.slice().sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id));
   }
-  return {measures, classify, collectionBridge, billingScope, cohortBaseline, paymentFeeBridge, canonicalSubscription, flatFeeBps, allocateRecovery, overlapFixture, acquisitionFunnel, processingStack, countAnomalies, overlapDomain, candidateRegistry, reconcile, rank};
+  return {measures, classify, collectionBridge, billingScope, cohortBaseline, paymentFeeBridge, canonicalSubscription, flatFeeBps, coveredDebitCapBps, allocateRecovery, overlapFixture, acquisitionFunnel, processingStack, countAnomalies, overlapDomain, candidateRegistry, reconcile, rank};
 });
