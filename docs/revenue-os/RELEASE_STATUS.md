@@ -19,3 +19,6 @@ R0.1 development remains isolated in draft PR #2. Main hosts only the staging sn
 
 ## Next
 Owner UAT on hosted R0.1-rc.1; fix remaining draft labels (e.g. payment method heading says ranked by revenue impact despite unsized candidates, decision panel says execution-ready configurations despite candidate status). Keep CI green; build canonical profile schema and fixture for Brazil/Germany plus first-attempt/after-retry gross/net bridge; obtain owner approval of definitions before enabling reconciled totals. Only then restore financial decision and capacity views.
+
+## 2026-12-21: owner UAT of R0.1-rc.1 and next candidate
+Hosted staging R0.1-rc.1: https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/ — product owner accepted staging environment only; explicitly rejected model promotion. See UAT_R0.1-rc.1.md. R0.1-rc.2 source on draft PR #2: 14 local deterministic/source checks passed; browser unable to launch in local environment, CI pending. Do not publish rc.2 until browser integration passes. Do not promote production until remaining P0 gates and owner approval. 
