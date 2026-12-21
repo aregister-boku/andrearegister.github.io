@@ -2,7 +2,7 @@
 
 **Testing URL:** https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/
 
-**Release:** R0.1-rc.1. Source commit `f60ab130514e501ef0ea6179a708489e93f28058`; source CI [50847051841](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50847051841) passed. See release.json for source lineage. This is an isolated *path and storage namespace* on the existing GitHub Pages site, not a private or separately authenticated domain. Do not enter merchant/client data. Search indexing is discouraged by noindex metadata, not prevented by access control.
+**Release:** R0.1-rc.2. Source commit `45f657579b0e297dda5e12089e856315b14c44e2`; source CI [50856378643](https://github.com/aregister-boku/andrearegister.github.io/actions/runs/50856378643) passed. See release.json for source lineage. This is an isolated *path and storage namespace* on the existing GitHub Pages site, not a private or separately authenticated domain. Do not enter merchant/client data. Search indexing is discouraged by noindex metadata, not prevented by access control.
 
 ## Promotion process
 1. Continue implementing financial requirements in staging/revenue-os-integrity (draft PR #2).
@@ -17,3 +17,5 @@
 - Open analysis layers and confirm the profile-derived volume and VAMP; test strategy changes, clearing and re-entering inputs, CSV export (STAGING prefix).
 - Log a fictional execution-tracking entry, refresh and verify it persists; production tracking must remain untouched.
 - Validate each financial formula against an independently calculated fixture as it is implemented. Do not approve production based only on this smoke.
+
+RC2 UAT: check explicit bill face value, processed volume and revenue, cohort net churn and 24-month gross value; exact $14 ATV (504 bps) and $10 ATV (590 bps); candidate records restored after volume and ticket roundtrips; no business export; UAT CSV only. Return to production link is present in staging banner. Financial definitions and benchmarks still pending owner approval.
