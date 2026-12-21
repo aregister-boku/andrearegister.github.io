@@ -1,0 +1,20 @@
+# Payments Revenue OS — Prioritized backlog
+2026-12-21; R0.1 candidate, linked to GitHub issue #1. Status is evidence-based; no P0 closed on unit checks alone.
+
+| ID | Priority | Deliverable | Status / next gate |
+|---|---|---|---|
+| ROS-001 | P0 | Portfolio claim ledger, verify hours across home, PCC, toolkit and article; legacy Ermis claim | Source checked in main for hours; independent source numbers/article/live Pages verification pending |
+| ROS-002 | P0 | Canonical scenario schema, exact profile propagation, bounds, units and module overrides | Partial: exact CoP volume/VAMP defaults and refresh; other module inputs/zero/stale state pending |
+| ROS-003 | P0 | Typed ledger and duplicate/overlap rejection | Partial: pure functions and candidate records; economic scope proof and approvals pending |
+| ROS-004 | P0 | Non-overlapping economic bridge and financial test fixtures | Partial: fail-closed sums and gross bridge; residual allocations, fees, revenue recognition, contribution pending |
+| ROS-005 | P0 | Brazil/Germany planner reconcile and missing-data behavior | Partial: withdraw conflicting dollar estimates, no text scraping, clear stale candidates; market inputs and method-level incremental formula pending |
+| ROS-006 | P0 | Billthrough/retry net economics | Partial: gross bridge shared; independent baseline/projected fees, population definition, LTV and alternative overlap pending |
+| ROS-007 | P0 | CoP economics/fee mix/benchmark | Partial: exact volume/VAMP, suppress unsupported total, no arbitrary saving floor; audit levers and actual fee conventions |
+| ROS-008 | P0 | Acquisition, issuer, anomaly, cohort, stack calculations | Open: independently reproduce each formula; remove unsupported legacy numeric claims |
+| ROS-009 | P0 | Capacity, dependencies and strategy independence | Partial: rank by strategic relevance, no FTE claim or committed plan; true role-weeks scheduler pending |
+| ROS-010 | P0 | Single result across executive/table/exports, data quality | Partial: candidate view and CSV align, unsupported rollups removed; legacy module panels/other output audit and browser test pending |
+| ROS-011 | P0 | CI, staging, golden fixtures and release gates | Partial: local unit/source tests; browser CI, hosted staging, owner UAT, branch protection, rollback and Pages smoke pending |
+| ROS-012 | P0 | Benchmark register and provenance | Open: validate every source/definition/date/geography and classify actual vs synthetic |
+| ROS-013 | P1 | Accessibility, mobile layouts, design cohesion, explanatory diagrams | Open after P0 |
+| ROS-014 | P1 | Canonical portfolio URL, cross-link, search preview, visual proof | Open; retain nested Pages URL until domain/routing decision |
+| ROS-015 | P1 | Product measurement and anonymized validation feedback | Open; no actual outcome claims without evidence |
