@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<meta name="revenue-os-stage-build" content="R0.1-rc.1">
-<title>STAGING R0.1-rc.1 — Payments Revenue Operating System</title>
+<meta name="revenue-os-stage-build" content="R0.1-rc.2">
+<title>STAGING R0.1-rc.2 — Payments Revenue Operating System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Fira+Code:wght@300;400&display=swap" rel="stylesheet">
 <style>
@@ -628,7 +628,7 @@ body.tab-de .de-strip { display: flex; }
   </span>
 </nav>
 
-<aside role="note" style="padding:.85rem 1.25rem;background:var(--bg2);border-bottom:2px solid var(--acc);color:var(--ink);font-size:.85rem;line-height:1.55"><strong>STAGING R0.1-rc.1 · TEST INSTANCE — financial model under validation.</strong> Use synthetic data only. Do not enter customer or confidential business data. This staging instance has separate execution-tracking storage; it is not production. Individual estimates may overlap and mix financial measures; combined results, staffing plans and exports are not validated for business decisions.</aside>
+<aside role="note" style="padding:.85rem 1.25rem;background:var(--bg2);border-bottom:2px solid var(--acc);color:var(--ink);font-size:.85rem;line-height:1.55"><strong>STAGING R0.1-rc.2 — financial model under validation.</strong> Synthetic test data only. Do not enter merchant/client data. <a href="../../payments-os.html" style="color:inherit;text-decoration:underline">Return to production</a>. Individual estimates may overlap and mix financial measures; combined results, staffing plans and exports are not validated for business decisions.</aside>
 
 <!-- TAB NAVIGATION -->
 <div class="os-tabs-wrapper" id="os-tabs-wrapper">
@@ -680,8 +680,8 @@ body.tab-de .de-strip { display: flex; }
 
   <!-- Right: controls -->
   <div style="display:flex;gap:.4rem;align-items:center;flex-shrink:0">
-    <button onclick="if(document.getElementById('cop-verdict-area')){cop_buildCoP();} renderDE();" style="font-family:var(--mon);font-size:.48rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .7rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);cursor:pointer" title="Re-rank with current weights">Recalculate</button>
-    <button onclick="exportRules('all')" style="font-family:var(--mon);font-size:.48rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .7rem;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);color:#4ade80;cursor:pointer">Export Plan</button>
+    <button onclick="profileRefresh();" style="font-family:var(--mon);font-size:.48rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .7rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);cursor:pointer" title="Re-rank with current weights">Recalculate</button>
+    <button onclick="exportRules('uat')" style="font-family:var(--mon);font-size:.48rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .7rem;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);color:#4ade80;cursor:pointer">UAT candidate CSV</button>
     <button onclick="switchTab('modules')" style="font-family:var(--mon);font-size:.48rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .7rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.35);cursor:pointer">Inputs &rarr;</button>
   </div>
 </div>
@@ -726,10 +726,10 @@ body.tab-de .de-strip { display: flex; }
       <!-- Export bar -->
       <div id="de-actions-bar" class="de-export-bar" style="display:none">
         <span style="font-family:var(--mon);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);flex-shrink:0;margin-right:.25rem">Export:</span>
-        <button onclick="exportRules('all')" class="de-export-btn primary">&#8595; Board Brief</button>
-        <button onclick="exportRules('routing')" class="de-export-btn">&#8595; Engineering Plan</button>
-        <button onclick="exportRules('retry')" class="de-export-btn">&#8595; PSP Negotiation Pack</button>
-        <button onclick="exportRules('psp')" class="de-export-btn">&#8595; Operations Playbook</button>
+        <button onclick="exportRules('uat')" class="de-export-btn primary">&#8595; UAT candidate CSV</button>
+        
+        
+        
       </div>
       <div id="de-output">
       <div style="padding:4rem 3rem;text-align:center">
@@ -1234,6 +1234,7 @@ function guessOwner(title, layer) {
 }
 
 function clearFindings(modulePrefix) {
+  if(!OS._initializing) OS.touched[modulePrefix] = true;
   OS.findings = OS.findings.filter(function(f){return f.id.indexOf(modulePrefix) !== 0;});
   renderDE();
   renderLayerPreviews();
@@ -1904,7 +1905,7 @@ function pmpBuild() {
     restHtml += '<button onclick="togglePmpMore()" id="pmp-more-btn" style="font-family:var(--mon);font-size:.52rem;color:var(--acc);background:none;border:none;cursor:pointer;padding:.5rem 0;text-decoration:underline">Show more (' + rest.length + ' additional)<\/button>';
   }
   var topHeader = gapCards.length > 0
-    ? '<div style="font-family:var(--mon);font-size:.52rem;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.4rem 0 .65rem;border-bottom:1px solid var(--bd);margin-bottom:.75rem">Top opportunities ranked by revenue impact<\/div>'
+    ? '<div style="font-family:var(--mon);font-size:.52rem;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.4rem 0 .65rem;border-bottom:1px solid var(--bd);margin-bottom:.75rem">Candidate opportunities — financial ranking not validated<\/div>'
     : '';
   var _pcEl=document.getElementById('pmp-cards'); if(_pcEl) _pcEl.innerHTML= (gapCards.length > 0 ? topHeader + top3Html + restHtml : '<div class="empty">No gaps identified for your selected markets and current stack.<\/div>') +
     (haveCards ? '<p class="sec-label" style="margin:1.5rem 0 .75rem">Already in Your Stack<\/p>' + haveCards : '');
@@ -2299,6 +2300,8 @@ function bt_calc(){
   var curNet=curCol+curRetry;
   var tgtNet=tgtCol+tgtRetry;
   var grossGain=RevenueOSModel.collectionBridge({attempts:subs,price:price,current:cur,target:tgt,recovery:retryR}).grossMonthly;
+  var bridge=RevenueOSModel.billingScope({attempts:subs,price:price,current:cur,recovery:retryR,processed:OS.profile.vol*1e6,revenue:OS.profile.revenue*1e6});
+  g('bt-scope').textContent='Annual initial bill face value: '+bt_fmtU(bridge.billed)+'; first-attempt collections: '+bt_fmtU(bridge.firstCollected)+'; modeled collections after retry: '+bt_fmtU(bridge.modeledCollected)+'; profile successful payment volume: '+bt_fmtU(bridge.processed)+'; profile recognized revenue: '+bt_fmtU(bridge.revenue)+'. Scope reconciliation: not validated (bill population and revenue recognition not confirmed).';
 
   // Retry fee calculation
   // Total declines at current vs target rate
@@ -2346,35 +2349,35 @@ function bt_calc(){
   // Update KPIs
   bt_setKpi('bt-k1','bt-d1',lift>0?'+'+(lift*100).toFixed(1)+'pp':'0pp',(cur*100).toFixed(1)+'% to '+(tgt*100).toFixed(1)+'%',lift>0.04?'cu':lift>0?'cw':'cd');
   bt_setKpi('bt-k2','bt-d2',bt_fmtU(grossGain),'Gross, before retry fees',grossGain>0?'cu':'cd');
-  bt_setKpi('bt-k5','bt-d5',bt_fmtU(totalFeeCost),'Monthly retry fee burden','cw');
+  bt_setKpi('bt-k5','bt-d5','Not sized','Retry fee model not validated','cw');
   bt_setKpi('bt-k4',null,bt_fmtN(Math.max(0,subsRec)),null,'cg');
 
   // P&L KPIs
   var ebitdaEl=document.getElementById('bt-kebitda');
-  ebitdaEl.textContent=bt_fmtU(ebitdaAnnual);
+  ebitdaEl.textContent='Not sized';
   ebitdaEl.className='kv '+(ebitdaAnnual>0?'cu':'cd');
-  document.getElementById('bt-d-ebitda').textContent='Annualized \u00B7 '+Math.round(gmPct*100)+'% margin applied';
+  document.getElementById('bt-d-ebitda').textContent='Recognition and margin bridge not validated';
   var bpsEl=document.getElementById('bt-kebitda-bps');
-  bpsEl.textContent=ebitdaBps+'bps';
+  bpsEl.textContent='Not sized';
   bpsEl.className='kv '+(ebitdaBps>20?'cu':ebitdaBps>5?'cw':'cd');
-  document.getElementById('bt-d-ebitda-bps').textContent='Of $'+bt_fmtN(annualRevProcessed)+' annual volume';
+  document.getElementById('bt-d-ebitda-bps').textContent='Denominator and EBITDA bridge not validated';
   var cvEl=document.getElementById('bt-kchurn-val');
-  cvEl.textContent=bt_fmtU(churnValPreserved);
+  cvEl.textContent='Not sized';
   cvEl.className='kv cg';
-  document.getElementById('bt-d-churn-val').textContent=bt_fmtN(Math.max(0,subsRec))+' subs \u00D7 '+ltvMo+'mo LTV';
+  document.getElementById('bt-d-churn-val').textContent='Bills are not unique subscribers';
   var plEl=document.getElementById('bt-kpl-total');
   plEl.textContent='Not sized';
   plEl.className='kv';
 
   // Net revenue highlight
-  document.getElementById('bt-knet').textContent=bt_fmtU(netGain);
+  document.getElementById('bt-knet').textContent='Not sized';
   document.getElementById('bt-knet').style.color=netGain>0?'var(--gl)':'var(--rl)';
-  document.getElementById('bt-knet-ann').textContent=bt_fmtU(annNetGain)+' annualized \u00B7 Fees consume '+bt_fmtPct(feeAsRevPct)+' of gross recovery';
+  document.getElementById('bt-knet-ann').textContent='Requires incremental baseline versus projected fees';
 
   // Fee breakdown
-  document.getElementById('bt-fee-per-sub').textContent=bt_fmtU(feePerSub);
-  document.getElementById('bt-fee-waste').textContent=bt_fmtU(wasteCost);
-  document.getElementById('bt-fee-pct-rev').textContent=bt_fmtPct(feeAsRevPct);
+  document.getElementById('bt-fee-per-sub').textContent='Not sized';
+  document.getElementById('bt-fee-waste').textContent='Not sized';
+  document.getElementById('bt-fee-pct-rev').textContent='Not sized';
 
   // Fee insight
   var fi=document.getElementById('bt-fee-insight');
@@ -2393,15 +2396,15 @@ function bt_calc(){
     fitxt='Retry fee cost is '+bt_fmtPct(feeAsRevPct)+' of gross recovery \u2014 well within an acceptable range. The net economics justify the retry investment at this configuration. Focus remains on billthrough improvement rather than fee optimization.';
   }
   fi.className='cx '+ficls;
-  fi.innerHTML='<div class="cxl">Fee Economics<\/div><p>'+fitxt+'<\/p>';
+  fi.textContent='Fee economics not validated. Baseline and projected retry volumes and fees must be reconciled.';
 
   // Waterfall \u2014 now net of fees
   var wfData=[
     {label:'First-attempt collected',val:curCol,color:'#2a7a4a'},
     {label:'Retry recovered (gross)',val:curRetry,color:'#4aa86a'},
-    {label:'Retry fees (total)',val:-totalFeeCost,color:'#c87c2a'},
+    
     {label:'Passive churn loss',val:Math.max(0,pot-curNet),color:'#c0392b'},
-    {label:'Net gain at target',val:Math.max(0,netGain),color:'#c9a84c'},
+    {label:'Incremental gross collections',val:grossGain,color:'#c9a84c'},
   ];
   var wfMax=Math.max(...wfData.map(d=>Math.abs(d.val)),1);
   document.getElementById('bt-wfBars').innerHTML=wfData.map(d=>`
@@ -2447,7 +2450,7 @@ function bt_calc(){
       <td>${(d.share*100).toFixed(0)}%<\/td>
       <td style="color:${d.retryable?'#4aa86a':'#e05a4a'}">${d.retryable?'Yes':'No'}<\/td>
       <td>${bt_fmtU(rev)}<\/td>
-      <td style="color:${catRetryFee>0?'var(--al)':'var(--i3)'}">${catRetryFee>0?bt_fmtU(catRetryFee):'\u2014'}<\/td>
+      <td style="color:${catRetryFee>0?'var(--al)':'var(--i3)'}">Not sized<\/td>
       <td style="color:var(--i2)">${d.action}<\/td>
       <td>${pri}<\/td>
     <\/tr>`;
@@ -2472,7 +2475,7 @@ function bt_calc(){
     txt='Net gain of '+bt_fmtU(netGain)+' monthly after '+bt_fmtU(totalFeeCost)+' in retry fees. The economics are sound. Fee cost at '+bt_fmtPct(feeAsRevPct)+' of gross recovery is efficient. Focus retry timing on pay period alignment for the insufficient funds category for the highest net return per retry attempt.';
   }
   el.className=cls;
-  var _bit=document.getElementById('bt-insightTxt');if(_bit)_bit.textContent=txt;
+  var _bit=document.getElementById('bt-insightTxt');if(_bit)_bit.textContent='Gross collections scenario only. Net fees, revenue and investment case not validated.';
 var fmtPct_orig = function(n){return n.toFixed(1)+'%'};
 
   // \u2500\u2500 DE INJECTION \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
@@ -2625,7 +2628,7 @@ function initBT() {
   var container = document.getElementById('mod-bt');
   if(!container) return;
   container.innerHTML = `<p class="mod-title">Billthrough Simulator<\/p>
-<p class="mod-desc">Model the net revenue impact of billthrough improvements \u2014 gross recovery, retry fees, and true net gain. Findings update the Decision Engine automatically.<\/p>
+<p class="mod-desc">Illustrative gross collections only. Initial bills, successful volume and recognized revenue are distinct. Fee impact and lifetime value are not validated.<\/p>
 <div class="layout">
 
     <! -- LEFT: Controls -- >
@@ -2667,21 +2670,21 @@ function initBT() {
       <hr>
 
       <div class="f">
-        <div class="fl"><span>Monthly Active Subscribers<\/span><strong id="bt-sv">500K<\/strong><\/div>
-        <input type="range" id="bt-subs" min="10000" max="5000000" step="10000" value="'+OS.profile.attempts+'" oninput="bt_upd('bt-sv',bt_fmtN(this.value));bt_calc()">
-        <div class="fs">Billable subscriber base per month<\/div>
+        <div class="fl"><span>Monthly Unique Initial Bills<\/span><strong id="bt-sv">500K<\/strong><\/div>
+        <input type="number" id="bt-subs" readonly min="1000" step="1" value="1200000" oninput="bt_upd('bt-sv',bt_fmtN(this.value));bt_calc()">
+        <div class="fs">One initial bill per billing event; not unique subscribers or retry attempts<\/div>
       <\/div>
 
       <div class="f">
         <div class="fl"><span>Avg Monthly Price (USD)<\/span><strong id="bt-pv">$9.99<\/strong><\/div>
-        <input type="range" id="bt-price" min="1" max="50" step="0.5" value="9.99" oninput="bt_upd('bt-pv','$'+parseFloat(this.value).toFixed(2));bt_calc()">
+        <input type="number" id="bt-price" readonly min="1" max="999" step="0.5" value="9.99" oninput="bt_upd('bt-pv','$'+parseFloat(this.value).toFixed(2));bt_calc()">
       <\/div>
 
       <hr>
 
       <div class="f">
         <div class="fl"><span>Current first-attempt collection rate<\/span><strong id="bt-cv">76%<\/strong><\/div>
-        <input type="range" id="bt-cur" min="40" max="97" step="0.5" value="76" oninput="bt_upd('bt-cv',this.value+'%');bt_calc()">
+        <input type="number" id="bt-cur" readonly min="50" max="100" step="0.1" value="76" oninput="bt_upd('bt-cv',this.value+'%');bt_calc()">
         <div class="fs">Collection rate on the initial billing attempt, before retries<\/div>
       <\/div>
 
@@ -2744,6 +2747,7 @@ function initBT() {
 
     <! -- RIGHT: Results -- >
     <div class="results">
+      <div class="cx" id="bt-scope"><\/div>
 
       <! -- Gross KPI strip -- >
       <div class="g4">
@@ -2763,15 +2767,15 @@ function initBT() {
           <div class="kd" id="bt-d5">\u2014<\/div>
         <\/div>
         <div class="kpi">
-          <div class="kl">Subscribers Recovered<\/div>
+          <div class="kl">Additional Initial Bills Collected<\/div>
           <div class="kv cg" id="bt-k4">\u2014<\/div>
-          <div class="kd">Per month at target rate<\/div>
+          <div class="kd">Before retries, per month at target rate<\/div>
         <\/div>
       <\/div>
 
       <! -- Net revenue highlight -- >
       <div class="net-highlight">
-        <div class="net-label">Net Revenue Gain (after retry fees)<\/div>
+        <div class="net-label">Incremental cash after fees<\/div>
         <div class="net-val" id="bt-knet">\u2014<\/div>
         <div class="net-context" id="bt-knet-ann">\u2014<\/div>
       <\/div>
@@ -2870,7 +2874,7 @@ function initBT() {
   var btSubs = document.getElementById('bt-subs');
   var btPrice = document.getElementById('bt-price');
   var btCur = document.getElementById('bt-cur');
-  if(btSubs && p.attempts) { btSubs.value = Math.min(p.attempts, 5000000); bt_upd('bt-sv', bt_fmtN(btSubs.value)); }
+  if(btSubs && p.attempts) { btSubs.value = p.attempts; bt_upd('bt-sv', bt_fmtN(btSubs.value)); }
   if(btPrice && p.price) { btPrice.value = p.price; bt_upd('bt-pv', '$'+parseFloat(btPrice.value).toFixed(2)); }
   if(btCur && p.bt) { btCur.value = p.bt; bt_upd('bt-cv', btCur.value+'%'); }
   if(typeof bt_calc === 'function') bt_calc();
@@ -3639,43 +3643,31 @@ function co_update(){
   document.getElementById('co-pass-v').textContent=pc.toFixed(1)+'%';
   document.getElementById('co-bt-v').textContent=bt.toFixed(1)+'%';
   document.getElementById('co-dun-v').textContent=dun+'%';
-  var effPchurn=pc*(1-bt/100)*(1-dun/100);
-  var totalChurnPct=vc+effPchurn;
-  var ltv=co_calcLTV(price,vc,pc,bt,dun);
+  var modeled=RevenueOSModel.cohortBaseline({price:price,voluntary:vc/100,passive:pc/100,months:24});
+  var totalChurnPct=modeled.churn*100, effPchurn=pc, ltv=modeled.grossValue;
   var cohortRevM1=news*price;
-  var passLost=Math.round(news*pc/100);
-  var passRec=Math.round(passLost*dun/100);
-  var passNet=passLost-passRec;
+  var passNet=Math.round(news*pc/100);
   document.getElementById('co-kpis').innerHTML=`
-    <div class="ti"><div class="tl">LTV (Current)<\/div><div class="tv cg">${co_fmt(ltv)}<\/div><div class="ts2" style="color:var(--i3)">Per subscriber acquired<\/div><\/div>
-    <div class="ti"><div class="tl">Total Monthly Churn<\/div><div class="tv cw">${totalChurnPct.toFixed(1)}%<\/div><div class="ts2" style="color:var(--i3)">${vc.toFixed(1)}% voluntary + ${effPchurn.toFixed(1)}% passive<\/div><\/div>
-    <div class="ti"><div class="tl">Monthly Cohort Revenue<\/div><div class="tv cg">${co_fmt(cohortRevM1)}<\/div><div class="ts2" style="color:var(--i3)">From new subscribers (mo 1)<\/div><\/div>
-    <div class="ti"><div class="tl">Passive Revenue Leak<\/div><div class="tv cd">${co_fmt(passNet*price)}<\/div><div class="ts2 cd">Monthly recurring loss<\/div><\/div>`;
+    <div class="ti"><div class="tl">24-month modeled gross cohort value<\/div><div class="tv cg">${co_fmt(ltv)}<\/div><div class="ts2">Per acquired subscriber; profile lifetime assumption: ${OS.profile.ltv} months (not reconciled)<\/div><\/div>
+    <div class="ti"><div class="tl">Total monthly churn<\/div><div class="tv cw">${totalChurnPct.toFixed(1)}%<\/div><div class="ts2">${vc.toFixed(1)}% voluntary + ${pc.toFixed(1)}% net passive<\/div><\/div>
+    <div class="ti"><div class="tl">Initial monthly cohort billings<\/div><div class="tv cg">${co_fmt(cohortRevM1)}<\/div><div class="ts2">Synthetic new subscribers; before collection<\/div><\/div>
+    <div class="ti"><div class="tl">Net passive loss<\/div><div class="tv cd">${co_fmt(passNet*price)}<\/div><div class="ts2">Face value, not incremental revenue<\/div><\/div>`;
   // Retention curve
   var ret=[];for(let m=0;m<=24;m++){var r=Math.pow(1-totalChurnPct/100,m);ret.push(r);}
   document.getElementById('co-m1-ret').textContent=(ret[1]*100).toFixed(1)+'%';
   document.getElementById('co-m6-ret').textContent=(ret[6]*100).toFixed(1)+'%';
   document.getElementById('co-m12-ret').textContent=(ret[12]*100).toFixed(1)+'%';
   co_drawRetChart(ret,news);
-  co_drawLTVChart(price,vc,pc,dun);
+  g('co-ltvChart').style.display='none';
   co_renderCohortTable(news,price,totalChurnPct);
-  document.getElementById('co-pass-lost').textContent=co_fmtN(passLost)+' subs';
-  document.getElementById('co-pass-rec').textContent=co_fmtN(passRec)+' subs';
-  document.getElementById('co-pass-net').textContent=co_fmtN(passNet)+' subs';
-  var btPotential=co_calcLTV(price,vc,pc,Math.min(bt+5,98),dun);
-  var ltvGain=btPotential-ltv;
-  var vtitle=effPchurn>2?'Passive churn is your primary LTV leakage.':dun<30?'Dunning recovery is underperforming.':'Voluntary churn dominates. Billthrough optimization will not move LTV significantly here.';
-  var vbody=effPchurn>2?`${effPchurn.toFixed(1)}% of your monthly churn is passive \u2014 subscribers lost to billing failure, not cancellation intent. A 5pp billthrough improvement adds ${co_fmt(ltvGain)} to LTV per subscriber acquired. At ${co_fmtN(news)} new subscribers per month, that compounds rapidly.`:dun<30?`Your dunning recovery rate of ${dun}% is below the 40\u201350% achievable with optimized retry timing and communication cadence. Improving dunning recovery from ${dun}% to 40% would recover ${co_fmtN(Math.round(passLost*0.18))} additional subscribers per month.`:`Voluntary churn at ${vc}% is high relative to passive churn at ${effPchurn.toFixed(1)}%. Billthrough optimization will have limited LTV impact here \u2014 focus on product value and pricing strategy.`;
-  var _vImplication = effPchurn > 2
-    ? 'Decision: Prioritize payment retry optimization \u2014 passive churn is the primary LTV leak.'
-    : dun < 30
-    ? 'Decision: Improve dunning recovery flow \u2014 40\u201350% recovery rate is achievable.'
-    : 'Decision: Payment optimization will not materially improve LTV here \u2014 focus should shift to pricing and product retention.';
-  document.getElementById('co-v-title').textContent = vtitle;
-  var _implEl = document.getElementById('co-v-implication');
-  if(_implEl) _implEl.textContent = _vImplication;
-  document.getElementById('co-v-body').textContent=vbody;
-  document.getElementById('co-ltv-insight').textContent=`A 5pp billthrough improvement adds ${co_fmt(ltvGain)} to LTV per subscriber. At ${co_fmtN(news)} new subscribers per month, that is ${co_fmt(ltvGain*news)} in cumulative LTV impact from a single cohort.`;
+  g('co-pass-lost').textContent='Not sized';
+  g('co-pass-rec').textContent='Not sized';
+  g('co-pass-net').textContent=co_fmtN(passNet)+' subs';
+  g('co-v-title').textContent='Recovery sizing withheld';
+  g('co-v-implication').textContent='Passive churn treated as net loss after recovery; confirm definition before modeling recovery.';
+  g('co-v-body').textContent='Actual churn, attempted renewals, failed bills and recovered subscribers must be reconciled for the same cohort. The profile lifetime is a separate assumption.';
+  g('co-ltv-insight').textContent='Billthrough sensitivity not sized: net passive churn cannot be reduced by retries a second time.';
+
 }
 function co_drawRetChart(ret,news){
   var canvas=document.getElementById('co-retChart'),ctx=canvas.getContext('2d'),dpr=window.devicePixelRatio||1;
@@ -3721,7 +3713,7 @@ function co_renderCohortTable(news,price,churnPct){
   var cohorts=['Jan','Feb','Mar','Apr','May','Jun'];
   var rows=cohorts.map((c,ci)=>{
     var cells=months.map(m=>{
-      var baseRet=Math.pow(1-churnPct/100,m+ci*0.1);
+      var baseRet=Math.pow(1-churnPct/100,m-1);
       var subs=Math.round(news*baseRet);
       var rev=subs*price;
       var pct=(baseRet*100).toFixed(0);
@@ -3731,39 +3723,8 @@ function co_renderCohortTable(news,price,churnPct){
     return`<tr><td style="font-weight:500">${c} Cohort<\/td>${cells}<\/tr>`;
   }).join('');
   document.getElementById('co-cohort-tbl').innerHTML=header+'<tbody>'+rows+'</tbody>';
-  // \u2500\u2500 DE INJECTION \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-  if(OS._initializing) return;
-  clearFindings('co-');
-  var _coSubs = +((document.getElementById('co-subs')||{value:''}).value) || (OS.profile && OS.profile.attempts) || 10000; // FIX: fall back to shared profile, not a constant
-  var _coPrice = +(document.getElementById('co-price')||{value:15}).value;
-  // Use co-bt slider (which syncs from profile) as the current billthrough rate
-  var _coBtSlider = document.getElementById('co-bt');
-  var _profileBt = OS.profile.bt > 0 ? OS.profile.bt : 82;
-  var _coCur = _coBtSlider ? +_coBtSlider.value/100 : _profileBt/100;
-  var _coTgtEl = document.getElementById('co-tgt');
-  // Target: user's slider if set, otherwise benchmark (90%) if profile bt < 90, else bt+3pp
-  var _benchmarkBt = 0.90;
-  var _coTgt = _coTgtEl && +_coTgtEl.value > 0
-    ? +_coTgtEl.value/100
-    : _coCur < _benchmarkBt ? _benchmarkBt : Math.min(0.98, _coCur + 0.03);
-  // Note: target is industry benchmark (90%) unless user is already above it
-  var _coLtvGain = (_coTgt - _coCur) * _coSubs * _coPrice * 24; // 24-month LTV window
-  if(OS._initializing) return;
-  if(_coLtvGain > 0)
-    addFinding('co-ltv', 3, 'Cohort Revenue Modeler',
-      'Improve billthrough from ' + (_coCur*100).toFixed(1) + '% to ' + (_coTgt*100).toFixed(1) + '% -- LTV compounding benefit',
-      Math.round(_coLtvGain), 'medium', {
-        why: 'Each point of billthrough improvement compounds over subscriber lifetime. At $'+OS.profile.price+'/month and '+OS.profile.ltv+' month LTV, the cohort impact is significant.',
-        nextStep: 'Segment cohort by payment method and issuer. Build decline recovery flow. Measure billthrough rate weekly, not monthly.',
-        owner: 'Finance + Payments',
-        dependency: 'Subscriber-level payment data segmentation',
-        dimRevenue: 2
-      });
-  // \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-
+  if(!OS._initializing) clearFindings('co-');
 }
-
-
 
 function initCohort() {
   var container = document.getElementById('mod-cohort');
@@ -3779,12 +3740,12 @@ function initCohort() {
   <div class="sec">
     <p class="sec-label">Cohort Configuration<\/p>
     <div class="ig">
-      <div class="f"><div class="fl"><span>Monthly New Subscribers<\/span><strong id="co-news-v">50,000<\/strong><\/div><input type="range" id="co-news" min="1000" max="10000000" step="10000" value="50000" oninput="co_update()"><span class="fs">New subscribers acquired per month<\/span><\/div>
-      <div class="f"><div class="fl"><span>Monthly Price (USD)<\/span><strong id="co-price-v">$12.00<\/strong><\/div><input type="range" id="co-price" min="5" max="50" step="0.5" value="12" oninput="co_update()"><span class="fs">Average monthly subscription price<\/span><\/div>
+      <div class="f"><div class="fl"><span>Monthly New Subscribers<\/span><strong id="co-news-v">50,000<\/strong><\/div><input type="range" id="co-news" min="1000" max="10000000" step="1000" value="50000" oninput="co_update()"><span class="fs">New subscribers acquired per month<\/span><\/div>
+      <div class="f"><div class="fl"><span>Monthly Price (USD)<\/span><strong id="co-price-v">$12.00<\/strong><\/div><input type="number" id="co-price" readonly min="1" max="999" step="0.5" value="12" oninput="co_update()"><span class="fs">Average monthly subscription price<\/span><\/div>
       <div class="f"><div class="fl"><span>Voluntary Churn Rate<\/span><strong id="co-vol-v">4.2%<\/strong><\/div><input type="range" id="co-vchurn" min="1" max="15" step="0.1" value="4.2" oninput="co_update()"><span class="fs">Monthly voluntary cancellation rate<\/span><\/div>
-      <div class="f"><div class="fl"><span>Passive Churn Rate<\/span><strong id="co-pass-v">3.1%<\/strong><\/div><input type="range" id="co-pchurn" min="0.1" max="50" step="0.1" value="3.1" oninput="co_update()"><span class="fs">Monthly passive churn from billing failure<\/span><\/div>
-      <div class="f"><div class="fl"><span>Billthrough Rate<\/span><strong id="co-bt-v">78.0%<\/strong><\/div><input type="range" id="co-bt" min="50" max="98" step="0.1" value="78.0" oninput="co_update()"><span class="fs">Share of billing attempts that succeed<\/span><\/div>
-      <div class="f"><div class="fl"><span>Dunning Recovery Rate<\/span><strong id="co-dun-v">22%<\/strong><\/div><input type="range" id="co-dun" min="5" max="60" step="1" value="22" oninput="co_update()"><span class="fs">Share of passive churn recovered via dunning<\/span><\/div>
+      <div class="f"><div class="fl"><span>Passive Churn Rate<\/span><strong id="co-pass-v">3.1%<\/strong><\/div><input type="number" id="co-pchurn" readonly min="0" max="30" step="0.1" value="3.1" oninput="co_update()"><span class="fs">Net monthly passive loss after recovery; confirm definition<\/span><\/div>
+      <div class="f"><div class="fl"><span>Billthrough Rate<\/span><strong id="co-bt-v">78.0%<\/strong><\/div><input type="number" id="co-bt" readonly min="50" max="100" step="0.1" value="78.0" oninput="co_update()"><span class="fs">Share of billing attempts that succeed<\/span><\/div>
+      <div class="f"><div class="fl"><span>Dunning Recovery Rate<\/span><strong id="co-dun-v">22%<\/strong><\/div><input type="range" disabled id="co-dun" min="5" max="60" step="1" value="22" oninput="co_update()"><span class="fs">Share of passive churn recovered via dunning<\/span><\/div>
     <\/div>
   <\/div>
   <div class="r4" id="co-kpis" style="margin-bottom:2rem"><\/div>
@@ -3830,7 +3791,7 @@ function initCohort() {
   var _coPch   = document.getElementById('co-pchurn');
   if(_coPrice && _cp.price)  { _coPrice.value = _cp.price; document.getElementById('co-price-v') && (document.getElementById('co-price-v').textContent = '$'+_cp.price); }
   if(_coBt    && _cp.bt)     { _coBt.value    = _cp.bt;    document.getElementById('co-bt-v')    && (document.getElementById('co-bt-v').textContent    = _cp.bt+'%'); }
-  if(_coPch   && _cp.pchurn) { _coPch.value   = _cp.pchurn; document.getElementById('co-pchurn-v') && (document.getElementById('co-pchurn-v').textContent = _cp.pchurn+'%'); }
+  if(_coPch) _coPch.value = _cp.churn;
   if(typeof co_update === 'function') co_update();
 }
 
@@ -4168,9 +4129,8 @@ function cop_buildCoP(){
   var volDollars = vol * 1e6;
   var volTier = cop_getVolTier(vol);
   var atvMap = {low:10, mid:55, high:250, enterprise:750};
-  var atvDollars = atvMap[atv] || 55;
-  var _atvExact = +gvs('cop-atv-exact', '');
-  if(_atvExact > 0) atvDollars = _atvExact; // FIX: bucket midpoints are too crude where fixed fees dominate
+  var atvDollars = +gvs('cop-atv-exact', OS.profile.atv);
+  if(!Number.isFinite(atvDollars)||atvDollars<=0) {clearFindings('cop-');return;} // FIX: bucket midpoints are too crude where fixed fees dominate
   var txnCount = volDollars / atvDollars;
 
   // \u2500\u2500 INTERCHANGE: geo-aware with EU regulated caps \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
@@ -4289,12 +4249,7 @@ function cop_buildCoP(){
   // \u2500\u2500 BENCHMARK \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
   var _bizKey = BENCHMARKS[biz] ? biz : 'sub';
   var benchCoP = BENCHMARKS[_bizKey][volTier] || 200;
-  // Override with persona strategy target if set
-  if(window.PERSONAS && PERSONAS[OS.persona] && PERSONAS[OS.persona].targets && PERSONAS[OS.persona].targets.copBps) {
-    benchCoP = PERSONAS[OS.persona].targets.copBps;
-  } else if(OS.targets && OS.targets.copBps) {
-    benchCoP = OS.targets.copBps;
-  }
+  var strategyTarget=OS.targets.copBps; // planning target, separate from business reference
   var copGap = currentCoP - benchCoP;
   var annualOverpay = (copGap / 10000) * volDollars;
 
@@ -4562,14 +4517,14 @@ function cop_buildCoP(){
     '<div class="verdict-bar">' +
     '<div class="verdict-label">Cost of Processing Analysis<\/div>' +
     '<div class="verdict-main">' + Math.round(currentCoP) + ' bps effective cost of processing \u2014 ' + copLabel + '<\/div>' +
-    '<div class="verdict-sub">Benchmark for ' + bizLabel + ' at your volume: ' + benchCoP + ' bps. ' +
+    '<div class="verdict-sub">Illustrative business/volume reference for ' + bizLabel + ': ' + benchCoP + ' bps; strategy target: ' + strategyTarget + ' bps (not a benchmark). ' +
     (copGap > 0 ? 'Gap of ' + Math.round(copGap) + ' bps = approximately $' + Math.round(annualOverpay/1000).toLocaleString() + 'K annual overpayment.' :
     'You are at or below benchmark \u2014 focus on maintaining performance and reviewing penalty exposure.') +
     penaltyLabel + '<\/div><\/div>';
 
   (document.getElementById('cop-kpi-area')||{innerHTML:''}).innerHTML =
     '<div class="kpi-strip">' +
-    '<div class="kpi-cell"><div class="kpi-n ' + copClass + '">' + Math.round(currentCoP) + '<\/div><div class="kpi-l">Cost of Processing (bps)<\/div><div class="kpi-bench">Benchmark: ' + benchCoP + ' bps<\/div><\/div>' +
+    '<div class="kpi-cell"><div class="kpi-n ' + copClass + '">' + Math.round(currentCoP) + '<\/div><div class="kpi-l">Cost of Processing (bps)<\/div><div class="kpi-bench">Business/volume reference: ' + benchCoP + ' bps (unvalidated)<\/div><\/div>' +
     '<div class="kpi-cell"><div class="kpi-n ' + (copGap > 0 ? 'bad' : 'good') + '">$' + fmt(Math.abs(annualOverpay)) + '<\/div><div class="kpi-l">' + (copGap > 0 ? 'Annual Overpayment vs Benchmark' : 'Annual Saving vs Benchmark') + '<\/div><div class="kpi-bench">At $' + vol + 'M volume<\/div><\/div>' +
     '<div class="kpi-cell"><div class="kpi-n ' + (operatingLossBps > 3 ? 'bad' : 'good') + '">$' + Math.round((operatingLossBps/10000)*volDollars/1000) + 'K<\/div><div class="kpi-l">Payment Operating Losses<\/div><div class="kpi-bench">Chargebacks \u00B7 VAMP \u00B7 COF \u00B7 retry penalties<\/div><\/div>' +
     '<div class="kpi-cell"><div class="kpi-n good">Not sized<\/div><div class="kpi-l">Combined Addressable Savings<\/div><div class="kpi-bench">' + savings.length + ' opportunities \u00B7 standalone estimates under review<\/div><\/div>' +
@@ -4615,7 +4570,7 @@ function cop_buildCoP(){
   var _psp1NameEl = document.getElementById('cop-psp1-name');
   if(_psp1NameEl && _psp1NameEl.dataset && _psp1NameEl.dataset.benchKey) _psp1BenchKey = _psp1NameEl.dataset.benchKey;
   var psp1Benchmark = PSP_BENCHMARKS[_psp1BenchKey] ? (PSP_BENCHMARKS[_psp1BenchKey][volTier] || 220) : 220;
-  var psp1EffectiveBps = Math.round((psp1Pct * 10000) + (psp1Fixed / atvDollars * 10000));
+  var psp1EffectiveBps = Math.round(RevenueOSModel.flatFeeBps(psp1Pct,psp1Fixed,atvDollars));
   var psp1VsBench = psp1EffectiveBps - psp1Benchmark;
 
   var pspHtml = '<div class="psp-compare">';
@@ -4625,13 +4580,13 @@ function cop_buildCoP(){
   pspHtml += '<div class="pcc-cop-label">Effective rate per transaction<\/div><div style="margin-top:1rem">';
   pspHtml += '<div class="pcc-row"><div class="pcc-label">% Fee<\/div><div class="pcc-val">' + (psp1Pct*100).toFixed(2) + '%<\/div><\/div>';
   pspHtml += '<div class="pcc-row"><div class="pcc-label">Fixed Fee<\/div><div class="pcc-val">' + Math.round(+gvs('cop-psp1-fixed',0)) + 'c<\/div><\/div>';
-  pspHtml += '<div class="pcc-row"><div class="pcc-label">Market Benchmark<\/div><div class="pcc-val">' + psp1Benchmark + ' bps<\/div><\/div>';
+  pspHtml += '<div class="pcc-row"><div class="pcc-label">Illustrative PSP reference (not validated)<\/div><div class="pcc-val">' + psp1Benchmark + ' bps<\/div><\/div>';
   pspHtml += '<div class="pcc-row"><div class="pcc-label">vs Benchmark<\/div><div class="pcc-val ' + (psp1VsBench > 20 ? 'worst' : psp1VsBench < 0 ? 'best' : '') + '">' + (psp1VsBench > 0 ? '+' : '') + psp1VsBench + ' bps<\/div><\/div>';
   pspHtml += '<\/div><\/div>';
 
   if(psp2Share > 0) {
     var psp2Benchmark = PSP_BENCHMARKS[psp2Name] ? (PSP_BENCHMARKS[psp2Name][volTier] || 200) : 200;
-    var psp2EffectiveBps = Math.round((psp2Pct * 10000) + (psp2Fixed / atvDollars * 10000));
+    var psp2EffectiveBps = Math.round(RevenueOSModel.flatFeeBps(psp2Pct,psp2Fixed,atvDollars));
     var psp2VsBench = psp2EffectiveBps - psp2Benchmark;
     pspHtml += '<div class="psp-compare-cell">';
     pspHtml += '<div class="pcc-name">' + psp2Name.charAt(0).toUpperCase() + psp2Name.slice(1) + ' (Secondary \u00B7 ' + Math.round(psp2Share*100) + '% vol)<\/div>';
@@ -4639,7 +4594,7 @@ function cop_buildCoP(){
     pspHtml += '<div class="pcc-cop-label">Effective rate per transaction<\/div><div style="margin-top:1rem">';
     pspHtml += '<div class="pcc-row"><div class="pcc-label">% Fee<\/div><div class="pcc-val">' + (psp2Pct*100).toFixed(2) + '%<\/div><\/div>';
     pspHtml += '<div class="pcc-row"><div class="pcc-label">Fixed Fee<\/div><div class="pcc-val">' + Math.round(+gvs('cop-psp2-fixed',0)) + 'c<\/div><\/div>';
-    pspHtml += '<div class="pcc-row"><div class="pcc-label">Market Benchmark<\/div><div class="pcc-val">' + psp2Benchmark + ' bps<\/div><\/div>';
+    pspHtml += '<div class="pcc-row"><div class="pcc-label">Illustrative PSP reference (not validated)<\/div><div class="pcc-val">' + psp2Benchmark + ' bps<\/div><\/div>';
     pspHtml += '<div class="pcc-row"><div class="pcc-label">vs Benchmark<\/div><div class="pcc-val ' + (psp2VsBench > 20 ? 'worst' : psp2VsBench < 0 ? 'best' : '') + '">' + (psp2VsBench > 0 ? '+' : '') + psp2VsBench + ' bps<\/div><\/div>';
     pspHtml += '<\/div><\/div>';
   }
@@ -4774,9 +4729,9 @@ function cop_buildCoP(){
   // Always inject a combined finding if there's any overpayment vs benchmark
   if(annualOverpay > 0) {
     addFinding('cop-benchmark', 4, 'Cost of Payments',
-      'Cost of payments ' + currentCoP.toFixed(0) + 'bps vs ' + benchCoP.toFixed(0) + 'bps benchmark \u2014 reduce to market rate',
+      'Cost of payments ' + currentCoP.toFixed(0) + 'bps vs ' + benchCoP.toFixed(0) + 'bps illustrative business reference \u2014 investigate gap',
       Math.round(annualOverpay), 'medium', {
-        why: 'Your effective rate of ' + currentCoP.toFixed(0) + ' bps is ' + Math.round(copGap) + ' bps above the ' + volTier + ' volume benchmark of ' + benchCoP.toFixed(0) + ' bps. Closing this gap recovers $' + Math.round(annualOverpay/1000) + 'K annually.',
+        why: 'Your effective rate of ' + currentCoP.toFixed(0) + ' bps is ' + Math.round(copGap) + ' bps above the ' + volTier + ' volume benchmark of ' + benchCoP.toFixed(0) + ' bps. Gap is not a verified saving or attainable rate.',
         nextStep: 'Request PSP commercial review. Benchmark blended rate vs Stripe/Adyen published rates. Identify top 3 BINs driving excess cost.',
         owner: 'Finance + Payments',
         dependency: 'PSP contract access + BIN-level reporting',
@@ -4790,7 +4745,7 @@ function cop_buildCoP(){
     var effortStr = o.effort || 'medium';
     addFinding('cop-opp-' + idx, 4, 'Cost of Payments', o.title, Math.round(o.saving), effortStr, {
       why: o.desc || ('Estimated saving: $' + Math.round(o.saving/1000) + 'K/yr. Category: ' + (o.category || 'Cost reduction') + '.'),
-      nextStep: o.action || ('Prioritise ' + o.title.toLowerCase() + ' \u2014 expected payback in ' + (o.effortWeeks || 4) + ' weeks.'),
+      nextStep: o.action || ('Prioritise ' + o.title.toLowerCase() + ' — investigate feasibility; payback not validated.'),
       owner: o.owner || 'Finance + Payments',
       dependency: o.dependency || '',
       dimCost: 2, dimRevenue: 1,
@@ -4807,7 +4762,7 @@ function initCoP() {
   var h = '';
   h += '<p class="mod-title">Cost of Payments Diagnostic<\/p>';
   h += '<p class="mod-desc">Benchmark your true cost of payments in basis points -- PSP fees, interchange, scheme fees, and optimization levers. Findings update the Decision Engine automatically.<\/p>';
-  h += '     <p class="sec-label">Step 01<\/p>     <p class="sec-title">Volume Profile<\/p>     <p class="sec-desc">Your payment volume and mix determine your benchmark CoP and the magnitude of every savings opportunity. All estimates are based on your inputs -- no data leaves this tool.<\/p>      <div class="input-grid">       <div class="field">         <div class="field-label">Annual Payment Volume (USD)<\/div>         <div class="field-hint">Total value of transactions processed annually<\/div>         <input id="cop-vol" type="number" min="0.01" step="any" value="180" onchange="cop_buildCoP()">       <\/div>       <div class="field">         <div class="field-label">Business Model<\/div>         <select id="cop-biz" onchange="cop_buildCoP()">           <option value="sub" selected>Subscription / Recurring<\/option>           <option value="ecom">E-commerce / One-time<\/option>           <option value="marketplace">Marketplace<\/option>           <option value="b2b">B2B / Invoice<\/option>         <\/select>       <\/div>       <div class="field">         <div class="field-label">Average Transaction Value<\/div>         <select id="cop-atv" onchange="cop_buildCoP()">           <option value="low">Under $20 (micro-transactions)<\/option>           <option value="mid" selected>$20 - $100<\/option>           <option value="high">$100 - $500<\/option>           <option value="enterprise">Over $500<\/option>         <\/select>       <\/div>       <div class="field">         <div class="field-label">Exact ATV (optional, $)<\/div>         <div class="field-hint">Overrides the bucket. Fixed per-txn fees are extremely ATV-sensitive at low tickets<\/div>         <input type="number" id="cop-atv-exact" placeholder="e.g. 12" step="0.5" min="0.5" oninput="cop_buildCoP()">       <\/div>       <div class="field">         <div class="field-label">Primary Geography<\/div>         <select id="cop-geo" onchange="cop_buildCoP()">           <option value="us" selected>United States<\/option>           <option value="europe">Europe<\/option>           <option value="latam">Latin America<\/option>           <option value="apac">Asia Pacific<\/option>           <option value="global">Global / Multi-region<\/option>         <\/select>       <\/div>     <\/div>      <p class="sec-label" style="margin-bottom:.75rem">Payment Method Mix<\/p>     <p style="font-size:.82rem;color:var(--i2);line-height:1.7;max-width:60ch;margin-bottom:1.25rem">Approximate % of volume by method. Does not need to sum to 100 -- tool will normalize.<\/p>      <div class="input-grid">       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Credit Cards<\/div><div class="field-val" id="cop-v-card">65%<\/div><\/div>         <input type="range" id="cop-mix-card" min="0" max="100" value="65" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Debit Cards<\/div><div class="field-val" id="cop-v-debit">15%<\/div><\/div>         <input type="range" id="cop-mix-debit" min="0" max="100" value="15" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Digital Wallets<\/div><div class="field-val" id="cop-v-wallet">12%<\/div><\/div>         <input type="range" id="cop-mix-wallet" min="0" max="100" value="12" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">ACH / Bank Transfer<\/div><div class="field-val" id="cop-v-ach">5%<\/div><\/div>         <input type="range" id="cop-mix-ach" min="0" max="100" value="5" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Local / Alternative Methods<\/div><div class="field-val" id="cop-v-local">3%<\/div><\/div>         <input type="range" id="cop-mix-local" min="0" max="100" value="3" oninput="cop_mixInput(this)">       <\/div>     <\/div>      <div class="btn-row">       <button class="btn btn-primary" onclick="cop_goTo(1)">Configure PSPs -&gt;<\/button><button class="btn" onclick="cop_buildCoP();" style="background:#166534;color:#fff;border:none;margin-left:.5rem">Save &amp; Recalculate<\/button>     <\/div> \n<div class="sec-label" style="margin:1.5rem 0 .75rem;padding-top:1.5rem;border-top:1px solid var(--rule)">PSP Configuration & Fees<\/div>\n     <p class="sec-label">Step 02<\/p>     <p class="sec-title">PSP Configuration<\/p>     <p class="sec-desc">Enter your current PSP fee structure. Use your actual contract rates where you have them -- or leave defaults for benchmark estimates. Most merchants are surprised by their effective rate once all fees are included.<\/p>      <div class="psp-section">       <div class="psp-section-label">Primary PSP<\/div>       <div class="psp-row">         <div><div class="psp-label">PSP<\/div><select id="cop-psp1-name" style="width:160px;font-size:.7rem;padding:.35rem .5rem" onchange="cop_onPspChange(this.value,1);cop_buildCoP()">           <option value="stripe">Stripe<\/option>           <option value="adyen">Adyen<\/option>           <option value="checkout">Checkout.com<\/option>           <option value="braintree">Braintree<\/option>           <option value="worldpay">Worldpay<\/option>           <option value="other">Other<\/option>         <\/select><\/div>         <div id="cop-stripe-model-row"><div class="psp-label">Stripe Model<\/div><select id="cop-stripe-model" style="width:180px;font-size:.7rem;padding:.35rem .5rem" onchange="cop_onStripeModelChange();cop_buildCoP()"><option value="allin">All-in (2.9% + 30\u00A2) \u2014 60%<\/option><option value="icc">IC+ (0.25% + 10\u00A2) \u2014 40%<\/option><\/select><\/div>         <div><div class="psp-label">% Fee per Txn<\/div><input type="number" id="cop-psp1-pct" value="2.9" step="0.1" min="0" max="5" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Fixed Fee (c)<\/div><input type="number" id="cop-psp1-fixed" value="30" step="1" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Monthly Fee ($)<\/div><input type="number" id="cop-psp1-monthly" value="0" step="10" min="0" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Vol Share (%)<\/div><input type="number" id="cop-psp1-share" value="80" step="5" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>       <\/div>     <\/div>      <div class="psp-section">       <div class="psp-section-label">Secondary PSP (leave at 0% share if single PSP)<\/div>       <div class="psp-row">         <div><div class="psp-label">PSP<\/div><select id="cop-psp2-name" style="width:160px;font-size:.7rem;padding:.35rem .5rem">           <option value="none">None / Not applicable<\/option>           <option value="adyen">Adyen<\/option>           <option value="stripe">Stripe<\/option>           <option value="checkout">Checkout.com<\/option>           <option value="braintree">Braintree<\/option>           <option value="worldpay">Worldpay<\/option>           <option value="boku">Boku<\/option>           <option value="other">Other<\/option>         <\/select><\/div>         <div><div class="psp-label">% Fee per Txn<\/div><input type="number" id="cop-psp2-pct" value="1.8" step="0.1" min="0" max="5" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Fixed Fee (c)<\/div><input type="number" id="cop-psp2-fixed" value="20" step="1" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Monthly Fee ($)<\/div><input type="number" id="cop-psp2-monthly" value="0" step="10" min="0" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Vol Share (%)<\/div><input type="number" id="cop-psp2-share" value="20" step="5" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>       <\/div>     <\/div>      <div class="psp-section">       <div class="psp-section-label">Interchange &amp; Scheme Fees<\/div>       <div class="input-grid">         <div class="field">           <div class="field-label">Pricing Model<\/div>           <select id="cop-pricing-model" onchange="cop_buildCoP()">             <option value="blended">Blended rate (PSP marks up interchange)<\/option>             <option value="ic-plus">Interchange++ \/ IC+ (pass-through)<\/option>             <option value="flat" selected>Flat rate (e.g. Stripe all-in 2.9%+30c)<\/option>           <\/select>         <\/div>         <div class="field">           <div class="field-label">Effective Interchange Rate (bps)<\/div>           <div class="field-hint">If on IC++, enter avg interchange. Blended: leave at 0.<\/div>           <input type="number" id="cop-interchange" value="0" step="5" min="0" max="350" oninput="cop_buildCoP()">         <\/div>         <div class="field">           <div class="field-label">Scheme / Network Fees (bps)<\/div>           <div class="field-hint">Visa / Mastercard assessment fees -- typically 10-20 bps<\/div>           <input type="number" id="cop-scheme-fees" value="0" step="1" min="0" max="50" oninput="cop_buildCoP()">         <\/div>         <div class="field">           <div class="field-label">Chargeback Rate (%)<\/div>           <div class="field-hint">Chargebacks as % of transaction volume<\/div>           <input type="number" id="cop-cb-rate" value="0.3" step="0.05" min="0" max="5" oninput="cop_buildCoP()">         <\/div>       <\/div>     <\/div>      <div class="field-group" style="margin-top:1.25rem">';
+  h += '     <p class="sec-label">Step 01<\/p>     <p class="sec-title">Volume Profile<\/p>     <p class="sec-desc">Your payment volume and mix determine your benchmark CoP and the magnitude of every savings opportunity. All estimates are based on your inputs -- no data leaves this tool.<\/p>      <div class="input-grid">       <div class="field">         <div class="field-label">Annual Payment Volume (USD)<\/div>         <div class="field-hint">Total value of transactions processed annually<\/div>         <input id="cop-vol" type="number" min="0.01" step="any" value="180" onchange="cop_buildCoP()">       <\/div>       <div class="field">         <div class="field-label">Business Model<\/div>         <select id="cop-biz" onchange="cop_buildCoP()">           <option value="sub" selected>Subscription / Recurring<\/option>           <option value="ecom">E-commerce / One-time<\/option>           <option value="marketplace">Marketplace<\/option>           <option value="b2b">B2B / Invoice<\/option>         <\/select>       <\/div>       <div class="field">         <div class="field-label">Average Transaction Value<\/div>         <select id="cop-atv" onchange="cop_buildCoP()">           <option value="low">Under $20 (micro-transactions)<\/option>           <option value="mid" selected>$20 - $100<\/option>           <option value="high">$100 - $500<\/option>           <option value="enterprise">Over $500<\/option>         <\/select>       <\/div>       <div class="field">         <div class="field-label">Exact ATV ($) — from Business Profile<\/div>         <div class="field-hint">Exact shared ticket used for all fixed-fee calculations. Bucket is descriptive only.<\/div>         <input type="number" id="cop-atv-exact" readonly step="0.01" min="0.01">       <\/div>       <div class="field">         <div class="field-label">Primary Geography<\/div>         <select id="cop-geo" onchange="cop_buildCoP()">           <option value="us" selected>United States<\/option>           <option value="europe">Europe<\/option>           <option value="latam">Latin America<\/option>           <option value="apac">Asia Pacific<\/option>           <option value="global">Global / Multi-region<\/option>         <\/select>       <\/div>     <\/div>      <p class="sec-label" style="margin-bottom:.75rem">Payment Method Mix<\/p>     <p style="font-size:.82rem;color:var(--i2);line-height:1.7;max-width:60ch;margin-bottom:1.25rem">Approximate % of volume by method. Does not need to sum to 100 -- tool will normalize.<\/p>      <div class="input-grid">       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Credit Cards<\/div><div class="field-val" id="cop-v-card">65%<\/div><\/div>         <input type="range" id="cop-mix-card" min="0" max="100" value="65" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Debit Cards<\/div><div class="field-val" id="cop-v-debit">15%<\/div><\/div>         <input type="range" id="cop-mix-debit" min="0" max="100" value="15" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Digital Wallets<\/div><div class="field-val" id="cop-v-wallet">12%<\/div><\/div>         <input type="range" id="cop-mix-wallet" min="0" max="100" value="12" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">ACH / Bank Transfer<\/div><div class="field-val" id="cop-v-ach">5%<\/div><\/div>         <input type="range" id="cop-mix-ach" min="0" max="100" value="5" oninput="cop_mixInput(this)">       <\/div>       <div class="field">         <div style="display:flex;justify-content:space-between"><div class="field-label">Local / Alternative Methods<\/div><div class="field-val" id="cop-v-local">3%<\/div><\/div>         <input type="range" id="cop-mix-local" min="0" max="100" value="3" oninput="cop_mixInput(this)">       <\/div>     <\/div>      <div class="btn-row">       <button class="btn btn-primary" onclick="cop_goTo(1)">Configure PSPs -&gt;<\/button><button class="btn" onclick="cop_buildCoP();" style="background:#166534;color:#fff;border:none;margin-left:.5rem">Save &amp; Recalculate<\/button>     <\/div> \n<div class="sec-label" style="margin:1.5rem 0 .75rem;padding-top:1.5rem;border-top:1px solid var(--rule)">PSP Configuration & Fees<\/div>\n     <p class="sec-label">Step 02<\/p>     <p class="sec-title">PSP Configuration<\/p>     <p class="sec-desc">Enter your current PSP fee structure. Use your actual contract rates where you have them -- or leave defaults for benchmark estimates. Most merchants are surprised by their effective rate once all fees are included.<\/p>      <div class="psp-section">       <div class="psp-section-label">Primary PSP<\/div>       <div class="psp-row">         <div><div class="psp-label">PSP<\/div><select id="cop-psp1-name" style="width:160px;font-size:.7rem;padding:.35rem .5rem" onchange="cop_onPspChange(this.value,1);cop_buildCoP()">           <option value="stripe">Stripe<\/option>           <option value="adyen">Adyen<\/option>           <option value="checkout">Checkout.com<\/option>           <option value="braintree">Braintree<\/option>           <option value="worldpay">Worldpay<\/option>           <option value="other">Other<\/option>         <\/select><\/div>         <div id="cop-stripe-model-row"><div class="psp-label">Stripe Model<\/div><select id="cop-stripe-model" style="width:180px;font-size:.7rem;padding:.35rem .5rem" onchange="cop_onStripeModelChange();cop_buildCoP()"><option value="allin">All-in (2.9% + 30\u00A2) \u2014 60%<\/option><option value="icc">IC+ (0.25% + 10\u00A2) \u2014 40%<\/option><\/select><\/div>         <div><div class="psp-label">% Fee per Txn<\/div><input type="number" id="cop-psp1-pct" value="2.9" step="0.1" min="0" max="5" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Fixed Fee (c)<\/div><input type="number" id="cop-psp1-fixed" value="30" step="1" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Monthly Fee ($)<\/div><input type="number" id="cop-psp1-monthly" value="0" step="10" min="0" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Vol Share (%)<\/div><input type="number" id="cop-psp1-share" value="80" step="5" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>       <\/div>     <\/div>      <div class="psp-section">       <div class="psp-section-label">Secondary PSP (leave at 0% share if single PSP)<\/div>       <div class="psp-row">         <div><div class="psp-label">PSP<\/div><select id="cop-psp2-name" style="width:160px;font-size:.7rem;padding:.35rem .5rem">           <option value="none">None / Not applicable<\/option>           <option value="adyen">Adyen<\/option>           <option value="stripe">Stripe<\/option>           <option value="checkout">Checkout.com<\/option>           <option value="braintree">Braintree<\/option>           <option value="worldpay">Worldpay<\/option>           <option value="boku">Boku<\/option>           <option value="other">Other<\/option>         <\/select><\/div>         <div><div class="psp-label">% Fee per Txn<\/div><input type="number" id="cop-psp2-pct" value="1.8" step="0.1" min="0" max="5" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Fixed Fee (c)<\/div><input type="number" id="cop-psp2-fixed" value="20" step="1" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Monthly Fee ($)<\/div><input type="number" id="cop-psp2-monthly" value="0" step="10" min="0" style="width:90px" oninput="cop_buildCoP()"><\/div>         <div><div class="psp-label">Vol Share (%)<\/div><input type="number" id="cop-psp2-share" value="20" step="5" min="0" max="100" style="width:90px" oninput="cop_buildCoP()"><\/div>       <\/div>     <\/div>      <div class="psp-section">       <div class="psp-section-label">Interchange &amp; Scheme Fees<\/div>       <div class="input-grid">         <div class="field">           <div class="field-label">Pricing Model<\/div>           <select id="cop-pricing-model" onchange="cop_buildCoP()">             <option value="blended">Blended rate (PSP marks up interchange)<\/option>             <option value="ic-plus">Interchange++ \/ IC+ (pass-through)<\/option>             <option value="flat" selected>Flat rate (e.g. Stripe all-in 2.9%+30c)<\/option>           <\/select>         <\/div>         <div class="field">           <div class="field-label">Effective Interchange Rate (bps)<\/div>           <div class="field-hint">If on IC++, enter avg interchange. Blended: leave at 0.<\/div>           <input type="number" id="cop-interchange" value="0" step="5" min="0" max="350" oninput="cop_buildCoP()">         <\/div>         <div class="field">           <div class="field-label">Scheme / Network Fees (bps)<\/div>           <div class="field-hint">Visa / Mastercard assessment fees -- typically 10-20 bps<\/div>           <input type="number" id="cop-scheme-fees" value="0" step="1" min="0" max="50" oninput="cop_buildCoP()">         <\/div>         <div class="field">           <div class="field-label">Chargeback Rate (%)<\/div>           <div class="field-hint">Chargebacks as % of transaction volume<\/div>           <input type="number" id="cop-cb-rate" value="0.3" step="0.05" min="0" max="5" oninput="cop_buildCoP()">         <\/div>       <\/div>     <\/div>      <div class="field-group" style="margin-top:1.25rem">';
   
   h += '<div style="font-family:var(--mon);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--i3);margin-bottom:.75rem;padding-bottom:.4rem;border-bottom:1px solid var(--bd)">Dispute &amp; Penalty Fees<\/div>';
   h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">';
@@ -4888,6 +4843,7 @@ function initCoP() {
   }
   if(copBiz && p.biz) copBiz.value = p.biz;
   if(g('cop-vamp')) g('cop-vamp').value=p.vamp;
+  if(g('cop-atv-exact')) g('cop-atv-exact').value=p.atv;
   if(copAtv) {
     var a = p.atv||14;
     copAtv.value = a<20?'low':a<100?'mid':a<400?'high':'enterprise';
@@ -5857,11 +5813,28 @@ function profileRefresh() {
   // Show saved confirmation on button
   var _btn = document.querySelector('#mod-profile .btn-primary');
   if(_btn) { _btn.textContent = 'Saved \u2713'; setTimeout(function(){ _btn.textContent = 'Save & Refresh All Modules'; }, 1800); }
-  if(typeof pmpBuild === 'function' && typeof pmpSelectedMkts !== 'undefined' && pmpSelectedMkts.length > 0) pmpBuild();
-  if(typeof acqBuild === 'function' && document.getElementById('acq-monthly-visitors')) acqBuild();
-  if(g('bt-subs')) { g('bt-subs').value=OS.profile.attempts; g('bt-price').value=OS.profile.price; g('bt-cur').value=OS.profile.bt; bt_calc(); }
-  if(typeof co_update === 'function' && document.getElementById('co-kpis')) { try { co_update(); } catch(e) {} }
-  if(g('cop-vol')) { g('cop-vol').value=OS.profile.vol; if(g('cop-vamp')) g('cop-vamp').value=OS.profile.vamp; if(g('cop-biz')) g('cop-biz').value=OS.profile.biz; cop_buildCoP(); }
+  // Refresh visible diagnostics without creating candidates in unevaluated modules.
+  function refresh(prefix, fn) {
+    var previous=OS._initializing;
+    OS._initializing=previous || !OS.touched[prefix];
+    try {fn();} finally {OS._initializing=previous;}
+  }
+  if(typeof pmpBuild === 'function' && pmpSelectedMkts.length > 0) refresh('pmp-',pmpBuild);
+  if(g('acq-monthly-visitors')) refresh('acq-',acqBuild);
+  if(g('bt-subs')) {
+    g('bt-subs').value=OS.profile.attempts; g('bt-price').value=OS.profile.price; g('bt-cur').value=OS.profile.bt;
+    bt_upd('bt-sv',bt_fmtN(OS.profile.attempts)); bt_upd('bt-pv','$'+OS.profile.price.toFixed(2)); bt_upd('bt-cv',OS.profile.bt+'%');
+    refresh('bt-',bt_calc);
+  }
+  if(g('co-kpis')) {
+    g('co-price').value=OS.profile.price; g('co-pchurn').value=OS.profile.churn; g('co-bt').value=OS.profile.bt;
+    refresh('co-',co_update);
+  }
+  if(g('cop-vol')) {
+    g('cop-vol').value=OS.profile.vol; g('cop-vamp').value=OS.profile.vamp; g('cop-biz').value=OS.profile.biz; g('cop-atv-exact').value=OS.profile.atv;
+    if(OS.touched['cop-']) refresh('cop-',cop_buildCoP);
+     else if(g('cop-kpi-area').textContent) refresh('cop-',cop_buildCoP);
+  }
   renderDE();
   renderLayerPreviews();
 }
@@ -5887,13 +5860,13 @@ function initProfile() {
     '<\/div>' +
     '<p class="sec-label" style="margin-bottom:.75rem">Operating Parameters<\/p>' +
     '<div class="input-grid">' +
-      '<div class="field"><div class="field-label">Annual Payment Volume ($M)<\/div>' +
+      '<div class="field"><div class="field-label">Annual Successful Payment Volume ($M)<\/div>' +
         '<input type="number" id="bp-vol" value="'+(p.vol||180)+'" min="1" max="10000" step="10" oninput="profileRefresh()"><\/div>' +
-      '<div class="field"><div class="field-label">Annual Revenue ($M)<\/div>' +
+      '<div class="field"><div class="field-label">Annual Recognized Revenue ($M)<\/div>' +
         '<input type="number" id="bp-revenue" value="'+(p.revenue||50)+'" min="0.1" max="5000" step="1" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Avg Transaction Value ($)<\/div>' +
         '<input type="number" id="bp-atv" value="'+(p.atv||14)+'" min="1" max="1000" step="1" oninput="profileRefresh()"><\/div>' +
-      '<div class="field"><div class="field-label">Monthly Billing Attempts<\/div>' +
+      '<div class="field"><div class="field-label">Monthly Unique Initial Bills (excludes retries)<\/div>' +
         '<input type="number" id="bp-attempts" value="'+(p.attempts||1200000)+'" min="1000" step="10000" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">First-attempt collection rate (%)<\/div>' +
         '<input type="number" id="bp-bt" value="'+(p.bt||88)+'" min="50" max="100" step="0.1" oninput="profileRefresh()"><\/div>' +
@@ -5901,7 +5874,7 @@ function initProfile() {
         '<input type="number" id="bp-auth" value="'+(p.auth||82)+'" min="50" max="100" step="0.1" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Monthly Price ($)<\/div>' +
         '<input type="number" id="bp-price" value="'+(p.price||14)+'" min="1" max="999" step="0.5" oninput="profileRefresh()"><\/div>' +
-      '<div class="field"><div class="field-label">Passive Churn Rate (%/mo)<\/div>' +
+      '<div class="field"><div class="field-label">Net Passive Churn Rate (%/mo; assumed after recovery)<\/div>' +
         '<input type="number" id="bp-churn" value="'+(p.churn||6.5)+'" min="0" max="30" step="0.1" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">LTV (months)<\/div>' +
         '<input type="number" id="bp-ltv" value="'+(p.ltv||15)+'" min="1" max="120" step="1" oninput="profileRefresh()"><\/div>' +
@@ -5975,12 +5948,13 @@ function renderPlaceholder(containerId, title, desc) {
 
 
 function exportRules(type) {
+  if(type !== 'uat') {alert('Business exports disabled until validation.');return;}
   var findings=RevenueOSModel.rank(OS.findings,OS.objective);
   if(!findings.length) { alert('Run an analysis module first.'); return; }
   var filters={routing:['Payment Method Planner','Acquisition Conversion','Issuer Scorecard'],retry:['Billthrough Simulator','Decline Classifier','Cohort Revenue Modeler'],psp:['Cost of Payments','Payments Stack Audit','Issuer Scorecard']};
   if(filters[type]) findings=findings.filter(function(f){return filters[type].includes(f.module);});
   if(!findings.length) { alert('No candidates for this export.'); return; }
-  var rows=[['STAGING PROTOTYPE — Not validated for business decisions. Do not sum standalone estimates.'],['Strategy',OS.persona],['Candidate ID','Action','Module','Measure','Standalone impact','Validation','Effort (weeks)','Owner','Next step']];
+  var rows=[['UAT TEST ARTIFACT ONLY — Not validated for business decisions. Do not sum standalone estimates.'],['Strategy',OS.persona],['Candidate ID','Action','Module','Measure','Standalone impact','Validation','Effort (weeks)','Owner','Next step']];
   findings.forEach(function(f){rows.push([f.id,f.title,f.module,RevenueOSModel.measures[f.measure],candidateImpact(f),'Unapproved',f.effortWeeks,f.owner,f.nextStep]);});
   function csvCell(x){var v=String(x==null?'':x); if(/^[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
   var csv=rows.map(function(r){return r.map(csvCell).join(',');}).join('\n');
@@ -6059,20 +6033,7 @@ function setPersona(p) {
   renderDE();
 }
 
-function saveProfile() {
-  syncProfile();
-  window._profileSaved = true;
-  // Re-run all active module calculations
-  if(typeof pmpBuild === 'function' && pmpSelectedMkts.length > 0) pmpBuild();
-  if(typeof acqBuild === 'function') acqBuild();
-  if(typeof bt_calc === 'function') { try { bt_calc(); } catch(e) {} }
-  if(typeof cop_buildCoP === 'function') { try { cop_buildCoP(); } catch(e) {} }
-  if(typeof co_update === 'function') { try { co_update(); } catch(e) {} }
-  // stk_injectDE only runs if stack audit panel is rendered
-  if(typeof stk_injectDE === 'function' && document.getElementById('stk-p0')) { try { stk_injectDE(); } catch(e) {} }
-  renderDE();
-  renderLayerPreviews();
-}
+function saveProfile() { profileRefresh(); }
 
 // Global error handler \u2014 must be before initModules
 window.addEventListener('error', function(e) {
@@ -6325,7 +6286,7 @@ function initACQ() {
   h += '<p class="mod-desc">Model the revenue impact of improving attach rate and reducing drop-off at first billing. Based on your Business Profile \u2014 adjust to reflect your current funnel.<\/p>';
 
   h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem">';
-  h += '<div class="field"><div class="field-label">Annual Revenue ($M)<\/div><div class="field-hint">From Business Profile<\/div>';
+  h += '<div class="field"><div class="field-label">Annual Recognized Revenue ($M)<\/div><div class="field-hint">From Business Profile<\/div>';
   h += '<select id="acq-annual-rev" onchange="acqBuild()"><option value="5">Under $10M<\/option><option value="25">$10M\u2013$50M<\/option><option value="75">$50M\u2013$100M<\/option><option value="200">$100M\u2013$500M<\/option><option value="750">Over $500M<\/option><\/select><\/div>';
   var _acqPrice = OS.profile.price || OS.profile.atv || 14;
   h += '<div class="field"><div class="field-label">Avg Monthly Price ($)<\/div><div class="field-hint">From Business Profile<\/div>';
