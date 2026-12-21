@@ -1,0 +1,12 @@
+{
+  "environment": "staging",
+  "version": "R0.1-rc.1",
+  "sourceBranch": "staging/revenue-os-integrity",
+  "sourceCommit": "f60ab130514e501ef0ea6179a708489e93f28058",
+  "sourceHtmlBlob": "94d8992ac8326dad5f014dd1512b265695339913",
+  "modelBlob": "be2ac92a34bd63f7ce6f59998202b2d8f403d4a5",
+  "sourceCiRun": "50847051841",
+  "productionApproved": false,
+  "storageNamespace": "pros_staging_tracking",
+  "dataPolicy": "Synthetic test data only; public unauthenticated preview"
+}
