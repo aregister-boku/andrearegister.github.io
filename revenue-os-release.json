@@ -1,0 +1,19 @@
+{
+  "environment": "production",
+  "version": "R0.1",
+  "releaseCandidate": "R0.1-rc.7",
+  "sourceCommit": "50fb9f1fa68470c260b0bf4619fbe30dc05918de",
+  "sourceHtmlBlob": "e266b4dbe191d2377bb62846f2a0cefbb5db31c2",
+  "sourceCiRun": "50932206658",
+  "productionHtmlBlob": "d631d295c44ae613d5618e6ba3e318eca525ea00",
+  "modelBlob": "87539aec517626617b7b294c07213382a1813f46",
+  "modelScript": "revenue-os-model.87539aec5176.js",
+  "syntheticDemoApproved": true,
+  "financialUseApproved": false,
+  "exportsEnabled": false,
+  "storageNamespace": "pros_demo_tracking_v1",
+  "dataPolicy": "Synthetic data only; do not enter merchant or client data",
+  "ownerAcceptanceDate": "2026-12-21",
+  "stagingUrl": "https://aregister-boku.github.io/andrearegister.github.io/staging/revenue-os/",
+  "rollbackBase": "3f105e5d458cfb5e3e6474468a75380f8cb1455e"
+}

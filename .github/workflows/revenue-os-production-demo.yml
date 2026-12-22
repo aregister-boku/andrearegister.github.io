@@ -1,0 +1,36 @@
+name: Revenue OS production synthetic demo
+on:
+  pull_request:
+    paths:
+      - payments-os.html
+      - 'revenue-os-*.js'
+      - revenue-os-release.json
+      - 'tests/revenue-os-production*'
+      - '.github/workflows/revenue-os-production-demo.yml'
+  push:
+    branches: [main]
+    paths:
+      - payments-os.html
+      - 'revenue-os-*.js'
+      - revenue-os-release.json
+      - 'tests/revenue-os-production*'
+      - '.github/workflows/revenue-os-production-demo.yml'
+  workflow_dispatch:
+jobs:
+  synthetic-demo-integrity:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Model fixtures, claim and source checks
+        run: node --test tests/revenue-os-production-model.test.js tests/revenue-os-production-source.test.js
+      - name: Install browser test tooling
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Public demo regression and disabled export
+        run: node tests/revenue-os-production.cjs
+      - name: Verify staging export regression unchanged
+        run: node tests/revenue-os-staging.cjs

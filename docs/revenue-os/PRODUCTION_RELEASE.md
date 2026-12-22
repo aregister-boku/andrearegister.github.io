@@ -1,0 +1,15 @@
+# Payments Revenue OS R0.1 — synthetic portfolio demo
+**Owner decision (2026-12-21):** Approved R0.1-rc.7 for public portfolio deployment as a labeled synthetic demonstration, not for actual financial/business decisions. Commercial sizing, combined financial impact, ROI and staffing plans remain unvalidated; business and UAT exports disabled on production. Staging remains R0.1-rc.7 with watermarked UAT-only export. No real merchant/client data.
+
+## Owner UAT evidence
+Reported by Andrea; not a claim of independent certification. Fresh canonical profile: successful annual volume $185.8752M (face value $201.6M × 92.2% successful collection rate), uncapped expected lifetime 9.345794 months; 24-month expected billable months 8.728; recognized revenue not supplied. Basis roundtrip/reload/reset reconcile. Show more/fewer, one banner, issuer fixture means and Wells Fargo 0.0pp MoM pass. Opt-in 14 baseline/22 confirmed empty US; one ACH and credential candidate per family; static anomaly, planner confirmation, no aggregate, separated benchmarks, CoP 527 bps, exact slider, independent acquisition pass. Downloaded staging CSV: 22 unsized rows, no dollar amounts, UAT watermark. Raising target adds candidate 23 and reset returns to 22; target is an explicit input.
+
+## Release constraints
+- Exact tested source `50fb9f1fa68470c260b0bf4619fbe30dc05918de`; stage PR #10 and CI runs 50932206658, 50932462175, 50932616030 passed; staged model immutable blob `87539aec517626617b7b294c07213382a1813f46`.
+- Only environment-specific transforms to accepted source: banner/title/version, model asset path, production export denial, isolated demo tracking namespace. Legacy tracking entries are preserved in their original local-storage namespace; not imported into demo. No model calculation or threshold changes.
+- Production and stage are public; no client or confidential data. Staging remains isolated and independently testable. Owner approval of the demo is **not** financial validation or approval for a live payments workflow. The draft financial-model PR #2 is not merged.
+- Rollback: revert the production-only release PR or restore prior root HTML with a reviewed PR, preserving stage and immutable assets. See revenue-os-release.json for prior main commit and source lineage.
+- Polish deferred by owner: CoP automatic-engine copy, successful/$M and uncapped lifetime label qualifiers, stale verdict opt-in line, blank recognized revenue clarity. No new validated commercial claims.
+
+## Requirements and evidence
+[PRD](https://github.com/aregister-boku/andrearegister.github.io/blob/staging/revenue-os-integrity/docs/revenue-os/PRD.md) · [backlog](https://github.com/aregister-boku/andrearegister.github.io/blob/staging/revenue-os-integrity/docs/revenue-os/BACKLOG.md) · [release status](https://github.com/aregister-boku/andrearegister.github.io/blob/staging/revenue-os-integrity/docs/revenue-os/RELEASE_STATUS.md). Financial P0 gates remain open for actual merchant data, recognition, overlap attribution, detailed contracts/fees, benchmark provenance, capacity and independent review.
