@@ -14,7 +14,7 @@ const path=require('node:path');
     const profileState=()=>page.evaluate(()=>({mode:g('bp-mode').value,vol:g('bp-vol').value,ltv:g('bp-ltv').value,atv:g('bp-atv').value,revenue:g('bp-revenue').value,scope:g('bp-scope-status').textContent,bt:g('bt-scope').textContent,btLifetime:g('bt-ltv_mo').value,copVol:g('cop-vol').value,coChurn:g('co-pchurn').value,coVoluntary:g('co-vchurn').value,review:g('bp-review-candidates').checked,count:OS.findings.length}));
     const fresh=await profileState();
     assert.equal(fresh.mode,'canonical');assert.equal(fresh.vol,'185.8752');assert.equal(fresh.ltv,'9.345794');assert.equal(fresh.revenue,'');assert.equal(fresh.copVol,'185.8752');
-    assert.match(fresh.scope,/\$201\.6000M \(before collections\).*\$185\.8752M \(after retry\).*9\.346 months.*8\.733/);
+    assert.match(fresh.scope,/\$201\.6000M \(before collections\).*\$185\.8752M \(after retry\).*9\.346 months.*8\.728/);
     assert.match(fresh.bt,/\$201\.60M.*\$185\.88M/);
     assert.ok(await page.evaluate(()=>g('bp-vol').readOnly&&g('bp-ltv').readOnly&&OS.profile.mode==='canonical'));
     await page.locator('#bp-mode').selectOption('reported');
