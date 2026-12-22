@@ -1,0 +1,31 @@
+name: Revenue OS validation
+on:
+  pull_request:
+  push:
+    branches: [main, 'staging/**']
+  workflow_dispatch:
+jobs:
+  financial-integrity:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Deterministic model and portfolio source checks
+        run: node --test tests/revenue-os-model.test.js tests/revenue-os-source.test.js
+      - name: Install browser test tooling
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Browser regression and export
+        run: node tests/revenue-os-browser.cjs
+      - name: Package reviewed source preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: revenue-os-staging-preview
+          path: |
+            payments-os.html
+            revenue-os-model.js
+          if-no-files-found: error
+          retention-days: 14
