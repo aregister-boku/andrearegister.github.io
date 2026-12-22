@@ -1,6 +1,6 @@
 # Payments Revenue OS — Product requirements
-**Revision:** R0.1-rc.7 draft | **Date:** 2026-12-21 | **Product owner:** Andrea Register (review pending)
-**Status:** Staging candidate; not validated for financial decisions or production promotion.
+**Revision:** R0.1 demo release decision | **Date:** 2026-12-21 | **Product owner:** Andrea Register (synthetic demo approved; financial validation pending)
+**Status:** Product owner accepted rc.7 for public synthetic-demo promotion only; release subject to production CI and hosted verification. No financial decision approval.
 
 ## Purpose
 Demonstrate a repeatable payments decision workflow for product, payments, engineering and finance leaders: identify problems, model incremental economics, prioritize feasible interventions, measure outcomes. A trustworthy, smaller opportunity is preferable to an impressive but unsupported total. This is a synthetic/manual-input prototype, not an integrated payments platform or advice to commit funds.
@@ -64,3 +64,6 @@ See UAT_R0.1-rc.2.md. Require documented payment population, recognition and fee
 - ROS-002/010: derive validated shared profile before rendering; module initialization reads state, not browser-restored form values. Reuse one projection for edits, basis roundtrip and explicit reset. A fresh load/reload uses default synthetic assumptions; BFCache retains validated in-memory shared profile; scenario edits are not persisted. Reset shared profile and requested billthrough target only, preserving independent fixture inputs and review opt-in. Recognized revenue is separately supplied and never inferred. Display initial bill face value ($201.6M), after-retry successful volume ($185.8752M), uncapped expected lifetime (9.345794 months), and 24-month billable months (8.727705) distinctly. Zero monthly churn implies unbounded lifetime, never an assumed fallback.
 - ROS-008: issuer comparison is an unweighted fictional peer mean by market, rounded once; no weighted real market benchmark. MoM remains same-series.
 - ROS-010/011: accessible expansion label and aria-expanded; one staging warning; opt-in copy. Fresh-load, UI mode toggle, reset, reload, zero-churn, peer comparison and prior regressions required in CI and hosted UAT. See UAT_R0.1-rc.6.md. Synthetic demo acceptance is distinct from actual financial production validation.
+
+## R0.1 product owner release decision
+[rc.7 UAT](UAT_R0.1-rc.7.md) accepted the staging candidate for a labeled public synthetic portfolio demo. Commercial use, merchant-data processing and all actual-data P0 gates remain blocked. Production demo is a separate, approved snapshot deployment of the same calculation model; no UAT/business exports. Stage remains independent and watermarked. Keep legacy tracking separate from versioned fictional demo entries, with no auto-migration. Follow-up copy/label polish is nonblocking and not included in promotion. Release status records hosted verification.
