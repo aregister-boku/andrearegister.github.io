@@ -754,7 +754,7 @@ body.tab-de .de-strip { display: flex; }
 </div>
 
 <!-- LAYERS -->
-<div style="background:var(--bg2);padding:.85rem 3rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;scroll-margin-top:120px"><div style="display:flex;flex-direction:column;gap:.2rem;overflow:hidden"><span style="font-family:var(--mon);font-size:.62rem;color:var(--i2)">Review analysis layers &rarr; enter your numbers &rarr; findings feed the Revenue Action Engine automatically</span><span style="font-family:var(--mon);font-size:.58rem;color:var(--i3)">Models potential opportunities from manually entered or illustrative payment data.</span></div><button onclick="switchTab('de')" style="font-family:var(--mon);font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;padding:.4rem 1rem;background:var(--ink);border:none;color:#fff;cursor:pointer;flex-shrink:0;margin-left:1rem">View engine &rarr;</button></div>
+<div style="background:var(--bg2);padding:.85rem 3rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;scroll-margin-top:120px"><div style="display:flex;flex-direction:column;gap:.2rem;overflow:hidden"><span style="font-family:var(--mon);font-size:.62rem;color:var(--i2)">Review analysis layers &rarr; enable candidate review in Business Profile to include unsized diagnostics</span><span style="font-family:var(--mon);font-size:.58rem;color:var(--i3)">Models potential opportunities from manually entered or illustrative payment data.</span></div><button onclick="switchTab('de')" style="font-family:var(--mon);font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;padding:.4rem 1rem;background:var(--ink);border:none;color:#fff;cursor:pointer;flex-shrink:0;margin-left:1rem">View engine &rarr;</button></div>
 <div class="layers">
 
   <!-- LAYER 00: BUSINESS PROFILE -->
@@ -1076,13 +1076,9 @@ var OS = {
     ltvMonths:   24    // LTV window months
   },
   persona: 'balanced',
-  annualRevenue: 50,
+  annualRevenue: null,
   bm: 'sub',
-  profile: {
-    mode:'canonical', reportedVol:180, reportedATV:14, reportedLTV:15, reportedRevenue:50, recovery:35, voluntary:4.2, feeRate:2.9, fixedFee:30, avgRetries:2.4, failedFee:0, variableCost:4.2, vol: 180, attempts: 1200000, atv: 14, revenue: 50,
-    market: 'us', biz: 'sub', bt: 88, auth: 82,
-    price: 14, churn: 6.5, vamp: 0.8, ltv: 15, mkt: 5, eng: 2
-  }
+  profile: defaultProfile()
 };
 
 // \u2500\u2500 NAVIGATION \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
@@ -1884,7 +1880,7 @@ function pmpBuild() {
       restHtml += '<div style="font-family:var(--mon);font-size:.62rem;color:var(--go);font-weight:600;flex-shrink:0;margin-left:1rem">' + rv2 + '<\/div><\/div>';
     });
     restHtml += '<\/div>';
-    restHtml += '<button onclick="togglePmpMore()" id="pmp-more-btn" style="font-family:var(--mon);font-size:.52rem;color:var(--acc);background:none;border:none;cursor:pointer;padding:.5rem 0;text-decoration:underline">Show more (' + rest.length + ' additional)<\/button>';
+    restHtml += '<button onclick="togglePmpMore(this)" id="pmp-more-btn" aria-controls="pmp-more" aria-expanded="false" data-count="' + rest.length + '" style="font-family:var(--mon);font-size:.52rem;color:var(--acc);background:none;border:none;cursor:pointer;padding:.5rem 0;text-decoration:underline">Show more (' + rest.length + ' additional)<\/button>';
   }
   var topHeader = gapCards.length > 0
     ? '<div style="font-family:var(--mon);font-size:.52rem;letter-spacing:.06em;text-transform:uppercase;color:var(--i3);padding:.4rem 0 .65rem;border-bottom:1px solid var(--bd);margin-bottom:.75rem">Candidate opportunities — financial ranking not validated<\/div>'
@@ -2475,8 +2471,7 @@ function initBT() {
   <\/div>`;
   // Re-init any default state
 
-  // Pre-populate from profile
-  syncProfile();
+  // Read the validated shared profile; module startup must never read the form.
   var p = OS.profile;
   var btSubs = document.getElementById('bt-subs');
   var btPrice = document.getElementById('bt-price');
@@ -2741,6 +2736,9 @@ function reconcileIssuerFixture(){
     d.auth=a[a.length-1];d.retry=td.retry[td.retry.length-1];d.fraud=td.fraud[td.fraud.length-1];
     d.mom=Number((a[a.length-1]-a[a.length-2]).toFixed(1));
   });
+  // No issuer volume denominators: compare only against one unweighted fictional peer mean per market.
+  var means={};issuers.forEach(d=>{if(!means[d.mkt])means[d.mkt]=[];means[d.mkt].push(d.auth);});
+  issuers.forEach(d=>{var peers=means[d.mkt];d.reference=Number((peers.reduce((a,b)=>a+b,0)/peers.length).toFixed(1));d.vs=Number((d.auth-d.reference).toFixed(1));});
 }
 function iscMom(v){return v===null?'Not supplied':(v>0?'+':'')+v.toFixed(1)+'pp';}
 
@@ -2795,7 +2793,7 @@ function isc_showDeep(name){
   document.getElementById('isc-ddTitle').textContent=d.name;
   document.getElementById('isc-ddMeta').textContent=`${d.mkt} \u00B7 Score: ${d.score}/100 \u00B7 ${d.status.toUpperCase()}`;
   document.getElementById('isc-ddKpis').innerHTML=`
-    <div class="kpi"><div class="kv" style="color:${isc_scoreColor(d.score)}">${d.auth.toFixed(1)}%<\/div><div class="kl">Auth Rate<\/div><div class="kd">${d.vs>0?'+':''}${d.vs.toFixed(1)}pp vs market<\/div><\/div>
+    <div class="kpi"><div class="kv" style="color:${isc_scoreColor(d.score)}">${d.auth.toFixed(1)}%<\/div><div class="kl">Auth Rate<\/div><div class="kd">${d.vs>0?'+':''}${d.vs.toFixed(1)}pp vs fixture mean (${d.reference.toFixed(1)}%)<\/div><\/div>
     <div class="kpi"><div class="kv cg">${d.retry}%<\/div><div class="kl">Retry Recovery<\/div><div class="kd">Of initial failures<\/div><\/div>
     <div class="kpi"><div class="kv" style="color:${d.fraud<1?'#4aa86a':d.fraud<1.5?'#e8963a':'#e05a4a'}">${d.fraud.toFixed(1)}%<\/div><div class="kl">Fraud Block Rate<\/div><div class="kd">Never retry these<\/div><\/div>`;
   var key=name.toLowerCase().includes('chase')?'chase':name.toLowerCase().includes('america')?'bofA':name.toLowerCase().includes('wells')?'wells':name.toLowerCase().includes('barclays')?'barclays':name.toLowerCase().includes('deutsche')?'deutsche':name.toLowerCase().includes('ntt')?'ntt':name.toLowerCase().includes('ita\u00FA')||name.toLowerCase().includes('ita')?'itau':null;
@@ -2884,7 +2882,7 @@ function initIS() {
   if(!container) return;
   reconcileIssuerFixture();
   container.innerHTML = `<p class="mod-title">Issuer Performance Scorecard<\/p>
-<p class="mod-desc">Independent fictional issuer sample; not part of the Business Profile authorization rate. Month-over-month changes are derived only where two monthly observations are supplied; otherwise Not supplied. No actual issuer, customer or merchant performance.<\/p>
+<p class="mod-desc">Independent fictional issuer sample; not part of the Business Profile authorization rate. Peer differences use the unweighted fictional fixture mean within each market, not a market benchmark. Month-over-month changes are derived only where two monthly observations are supplied; otherwise Not supplied. No actual issuer, customer or merchant performance.<\/p>
 <div class="mn">
     <button class="mt active" onclick="isc_tab('overview')" data-tab="overview">Overview<\/button>
     <button class="mt" onclick="isc_tab('scorecard')" data-tab="scorecard">Issuer Scorecard<\/button>
@@ -2903,11 +2901,11 @@ function initIS() {
     <div class="card">
       <div class="ct">Synthetic issuer authorization sample (volume not supplied)<\/div>
       <table class="tbl">
-        <thead><tr><th>Issuer<\/th><th>Market<\/th><th>Volume Share<\/th><th>Auth Rate<\/th><th>vs Market Avg<\/th><th>Retry Recovery<\/th><th>MoM Trend<\/th><th>Status<\/th><\/tr></thead>
+        <thead><tr><th>Issuer<\/th><th>Market<\/th><th>Volume Share<\/th><th>Auth Rate<\/th><th>vs fixture mean<\/th><th>Retry Recovery<\/th><th>MoM Trend<\/th><th>Status<\/th><\/tr></thead>
         `+isc_buildIssuerRows()+`
       <\/table>
     <\/div>
-    <div class="cx"><p>Reference and scores are synthetic; issuer-level volume, approval denominators, and settlement amounts are not supplied. Combined impact is not sized.</p></div>
+    <div class="cx"><p>Comparison uses the unweighted mean of fictional issuer authorization rates within each market, rounded to one decimal before calculating displayed deltas; not a real market average or weighted benchmark. Scores are synthetic; issuer-level volume, approval denominators, and settlement amounts are not supplied. Combined impact is not sized.</p></div>
   <\/div>
 
   <! -- SCORECARD -- >
@@ -2935,7 +2933,7 @@ function initIS() {
           <th onclick="isc_sortTable(0)">Issuer \u2195<\/th>
           <th onclick="isc_sortTable(1)">Market<\/th>
           <th onclick="isc_sortTable(2)">Auth Rate \u2195<\/th>
-          <th onclick="isc_sortTable(3)">vs Mkt Avg \u2195<\/th>
+          <th onclick="isc_sortTable(3)">vs fixture mean \u2195<\/th>
           <th onclick="isc_sortTable(4)">Retry Recovery \u2195<\/th>
           <th onclick="isc_sortTable(5)">Fraud Rate \u2195<\/th>
           <th onclick="isc_sortTable(6)">MoM \u2195<\/th>
@@ -3709,8 +3707,7 @@ function initCohort() {
     <\/div>
   <\/div>
 <\/div>`;
-  // Pre-populate from OS.profile
-  syncProfile();
+  // Read the validated shared profile.
   var _cp = OS.profile || {};
   var _coPrice = document.getElementById('co-price');
   var _coBt    = document.getElementById('co-bt');
@@ -4700,8 +4697,7 @@ function initCoP() {
   var _rc = document.createElement('div');
   _rc.innerHTML = '<div id="cop-verdict-area" style="margin-top:1.5rem"><\/div><div id="cop-kpi-area" style="margin-top:.75rem"><\/div><div id="cop-psp-compare-area" style="margin-top:.75rem"><\/div><div id="cop-findings-area" style="margin-top:.75rem"><\/div><div id="cop-routing-area" style="margin-top:.75rem"><\/div><div id="cop-callout-area" style="margin-top:.75rem"><\/div><div id="cop-fee-breakdown" style="margin-top:1rem;padding:1.25rem 1.5rem;background:var(--bg2);border:1px solid var(--bd)"><\/div>';
   container.appendChild(_rc);
-  // Pre-select from profile
-  syncProfile();
+  // Read the validated shared profile.
   var p = OS.profile;
   var copVol = document.getElementById('cop-vol');
   var copBiz = document.getElementById('cop-biz');
@@ -4744,7 +4740,6 @@ function stk_mkCallout(cls, lbl, txt) {
 }
 
 function stk_gP() {
-  syncProfile();
   var p = OS.profile;
   return {
     vol:   +gvs('stk-vol',  p.vol),
@@ -5659,42 +5654,62 @@ function initAudit() {
   var container = document.getElementById('mod-audit');
   if(container) container.innerHTML = '';
 }
+// One projection for initialization, edits, basis changes and reset.
+function deriveProfile(p) {
+  if(p.mode==='canonical'){
+    var c=RevenueOSModel.canonicalSubscription({attempts:p.attempts,price:p.price,current:p.bt/100,recovery:p.recovery/100,voluntary:p.voluntary/100,passive:p.churn/100,revenue:p.canonicalRevenue==null?null:p.canonicalRevenue*1e6});
+    return Object.assign({},p,{vol:c.annualSuccessfulVolume/1e6,atv:c.atv,ltv:c.cohort.uncappedExpectedMonths,revenue:p.canonicalRevenue??null,biz:'sub',annualBilled:c.annualBilled/1e6,billedMonths:c.cohort.billedMonths});
+  }
+  return Object.assign({},p,{vol:p.reportedVol,atv:p.reportedATV,ltv:p.reportedLTV,revenue:p.reportedRevenue,biz:p.reportedBiz,annualBilled:null,billedMonths:null});
+}
+function defaultProfile(){
+  return deriveProfile({mode:'canonical',reportedVol:180,reportedATV:14,reportedLTV:15,reportedRevenue:50,reportedBiz:'sub',canonicalRevenue:null,recovery:35,voluntary:4.2,feeRate:2.9,fixedFee:30,avgRetries:2.4,failedFee:0,variableCost:4.2,attempts:1200000,market:'us',bt:88,auth:82,price:14,churn:6.5,vamp:0.8,mkt:5,eng:2});
+}
+function profileFields(){return {attempts:'bp-attempts',bt:'bp-bt',auth:'bp-auth',churn:'bp-churn',vamp:'bp-vamp',price:'bp-price',recovery:'bp-recovery',voluntary:'bp-voluntary',feeRate:'bp-fee-rate',fixedFee:'bp-fixed-fee',avgRetries:'bp-avg-retries',failedFee:'bp-failed-fee',variableCost:'bp-variable-cost'};}
+function writeProfileFields(restoreInputs=true){
+  var p=OS.profile, fields=profileFields(), canonical=p.mode==='canonical';
+  g('bp-mode').value=p.mode;
+  if(restoreInputs)for(var k in fields)g(fields[k]).value=p[k];
+  for(var key of ['vol','atv','ltv']){
+    var f=g('bp-'+key);f.readOnly=canonical;f.value=p[key]===null?'':Number(p[key].toFixed(6));
+  }
+  g('bp-revenue').value=p.revenue===null?'':p.revenue;
+  g('bp-biz').value=p.biz;g('bp-biz').disabled=canonical;g('bp-market').value=p.market;
+  g('bp-scope-status').textContent=canonical?'Derived from current synthetic inputs. Annual initial bill face value: $'+p.annualBilled.toFixed(4)+'M (before collections); annual successful payment volume: $'+p.vol.toFixed(4)+'M (after retry); uncapped expected lifetime: '+(p.ltv===null?'unbounded at zero churn':p.ltv.toFixed(3)+' months')+'; modeled billable months within 24 months: '+p.billedMonths.toFixed(3)+'. Recognized revenue is independent; not verified.':'Independent reported-input illustration: volume and lifetime may not reconcile; no net cash sizing.';
+  OS.annualRevenue=p.revenue;
+}
 function syncProfile() {
-  var p = OS.profile;
-  var mode=g('bp-mode').value, prior=p.mode;
-  var proposed={};
-  var fields={attempts:'bp-attempts',bt:'bp-bt',auth:'bp-auth',churn:'bp-churn',vamp:'bp-vamp',price:'bp-price',recovery:'bp-recovery',voluntary:'bp-voluntary',feeRate:'bp-fee-rate',fixedFee:'bp-fixed-fee',avgRetries:'bp-avg-retries',failedFee:'bp-failed-fee',variableCost:'bp-variable-cost'};
+  var p=OS.profile, mode=g('bp-mode').value, prior=p.mode;
+  var proposed=Object.assign({},p), fields=profileFields();
   try {
     for(var k in fields){var el=g(fields[k]);if(el.value===''||!el.checkValidity())throw Error('Enter valid '+k);proposed[k]=Number(el.value);}
     if(!Number.isSafeInteger(proposed.attempts)||proposed.attempts>1e9)throw Error('Monthly bills must be a whole number up to 1 billion');
     if(proposed.voluntary+proposed.churn>100||proposed.avgRetries<proposed.recovery/100)throw Error('Churn must total at most 100%; average retries must cover recovered bills.');
-    var rev=g('bp-revenue').value===''?null:Number(g('bp-revenue').value);
-    if(!g('bp-revenue').checkValidity())throw Error('Invalid recognized revenue');
-    if(mode===prior && mode==='reported'){
-      if(['bp-vol','bp-atv','bp-ltv'].some(id=>g(id).value===''||!g(id).checkValidity()))throw Error('Enter valid reported volume, ticket and lifetime');
-      p.reportedVol=+g('bp-vol').value;p.reportedATV=+g('bp-atv').value;p.reportedLTV=+g('bp-ltv').value;p.reportedRevenue=rev;
+    if(mode===prior){
+      var rev=g('bp-revenue').value===''?null:Number(g('bp-revenue').value);
+      if(!g('bp-revenue').checkValidity())throw Error('Invalid recognized revenue');
+      if(mode==='reported'){
+        if(['bp-vol','bp-atv','bp-ltv'].some(id=>g(id).value===''||!g(id).checkValidity()))throw Error('Enter valid reported volume, ticket and lifetime');
+        proposed.reportedVol=+g('bp-vol').value;proposed.reportedATV=+g('bp-atv').value;proposed.reportedLTV=+g('bp-ltv').value;proposed.reportedRevenue=rev;proposed.reportedBiz=g('bp-biz').value;
+      }else proposed.canonicalRevenue=rev;
     }
-    if(prior==='canonical'&&mode==='canonical')p.canonicalRevenue=rev;
-    Object.assign(p,proposed);p.mode=mode;
-    if(mode==='canonical'){
-      var canonical=RevenueOSModel.canonicalSubscription({attempts:p.attempts,price:p.price,current:p.bt/100,recovery:p.recovery/100,voluntary:p.voluntary/100,passive:p.churn/100,revenue:p.canonicalRevenue==null?null:p.canonicalRevenue*1e6});
-      p.vol=canonical.annualSuccessfulVolume/1e6;p.atv=canonical.atv;p.ltv=canonical.cohort.uncappedExpectedMonths;p.revenue=p.canonicalRevenue??null;
-    }else{p.vol=p.reportedVol;p.atv=p.reportedATV;p.ltv=p.reportedLTV;p.revenue=p.reportedRevenue;}
-    for(var k2 of ['vol','atv','ltv']){var f=g('bp-'+k2);f.readOnly=mode==='canonical';f.value=p[k2]===null?'':Number(p[k2].toFixed(6));}
-    g('bp-revenue').value=p.revenue===null?'':p.revenue;
-    g('bp-scope-status').textContent=mode==='canonical'?'Synthetic fixed-price subscription: volume, ticket and expected lifetime are derived. Recognized revenue is independent; not verified.':'Independent reported-input illustration: volume and lifetime may not reconcile; no net cash sizing.';
-    p.biz=mode==='canonical'?'sub':g('bp-biz').value;g('bp-biz').value=p.biz;g('bp-biz').disabled=mode==='canonical';
-    p.market=g('bp-market').value;OS.annualRevenue=p.revenue;return true;
+    proposed.mode=mode;proposed.market=g('bp-market').value;
+    OS.profile=deriveProfile(proposed);writeProfileFields(false);return true;
   }catch(e){g('bp-scope-status').textContent='Input not applied: '+e.message+'. Outputs remain on the last valid profile.';return false;}
-
 }
 
 function profileRefresh() {
   if(!syncProfile())return;
-  window._profileSaved = true;
-  // Show saved confirmation on button
+  // Show applied confirmation on button
   var _btn = document.querySelector('#mod-profile .btn-primary');
-  if(_btn) { _btn.textContent = 'Saved \u2713'; setTimeout(function(){ _btn.textContent = 'Save & Refresh Scenario'; }, 1800); }
+  if(_btn) { _btn.textContent = 'Applied \u2713'; setTimeout(function(){ _btn.textContent = 'Apply & Refresh Scenario'; }, 1800); }
+  applySharedProfile();
+}
+function resetSharedProfile(){
+  OS.profile=defaultProfile();OS.btTargetRequested=null;
+  writeProfileFields();applySharedProfile();
+}
+function applySharedProfile(){
   if(g('bt-subs')) {
     g('bt-subs').value=OS.profile.attempts;g('bt-price').value=OS.profile.price;g('bt-cur').value=OS.profile.bt;
     bt_upd('bt-sv',bt_fmtN(OS.profile.attempts));bt_upd('bt-pv','$'+OS.profile.price.toFixed(2));bt_upd('bt-cv',OS.profile.bt+'%');
@@ -5744,25 +5759,25 @@ function initProfile() {
     '<div class="field"><div class="field-label">Scenario basis</div><select id="bp-mode" onchange="profileRefresh()"><option value="canonical">Reconciled synthetic subscription</option><option value="reported">Independent reported inputs (synthetic)</option></select><p class="cx" id="bp-scope-status"></p></div>' +
     '<div class="input-grid">' +
       '<div class="field"><div class="field-label">Annual Successful Payment Volume ($M)<\/div>' +
-        '<input type="number" id="bp-vol" value="'+(p.vol||180)+'" min="1" max="10000" step="any" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-vol" value="'+(p.vol??'')+'" min="1" max="10000" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Annual Recognized Revenue ($M)<\/div>' +
         '<input type="number" id="bp-revenue" value="'+(p.mode==='canonical'?(p.canonicalRevenue??''):(p.reportedRevenue??''))+'" min="0" max="5000" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Avg Transaction Value ($)<\/div>' +
-        '<input type="number" id="bp-atv" value="'+(p.atv||14)+'" min="1" max="1000" step="any" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-atv" value="'+(p.atv??'')+'" min="1" max="1000" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Monthly Unique Initial Bills (excludes retries)<\/div>' +
-        '<input type="number" id="bp-attempts" value="'+(p.attempts||1200000)+'" min="1000" step="any" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-attempts" value="'+(p.attempts??'')+'" min="1000" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">First-attempt collection rate (%)<\/div>' +
-        '<input type="number" id="bp-bt" value="'+(p.bt||88)+'" min="50" max="100" step="any" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-bt" value="'+(p.bt??'')+'" min="50" max="100" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Auth Rate (%)<\/div>' +
-        '<input type="number" id="bp-auth" value="'+(p.auth||82)+'" min="50" max="100" step="any" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-auth" value="'+(p.auth??'')+'" min="50" max="100" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Monthly Price ($)<\/div>' +
-        '<input type="number" id="bp-price" value="'+(p.price||14)+'" min="1" max="999" step="any" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-price" value="'+(p.price??'')+'" min="1" max="999" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Net Passive Churn Rate (%/mo; assumed after recovery)<\/div>' +
-        '<input type="number" id="bp-churn" value="'+(p.churn||6.5)+'" min="0" max="30" step="any" oninput="profileRefresh()"><\/div>' +
-      '<div class="field"><div class="field-label">Expected / reported lifetime (months)<\/div>' +
-        '<input type="number" id="bp-ltv" value="'+(p.ltv||15)+'" min="1" step="any" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-churn" value="'+(p.churn??'')+'" min="0" max="30" step="any" oninput="profileRefresh()"><\/div>' +
+      '<div class="field"><div class="field-label">Uncapped expected / independent reported lifetime (months)<\/div>' +
+        '<input type="number" id="bp-ltv" value="'+(p.ltv??'')+'" min="1" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">VAMP Ratio (%)<\/div>' +
-        '<input type="number" id="bp-vamp" value="'+(p.vamp||0.8)+'" min="0" max="5" step="any" oninput="profileRefresh()"><\/div>' +
+        '<input type="number" id="bp-vamp" value="'+(p.vamp??'')+'" min="0" max="5" step="any" oninput="profileRefresh()"><\/div>' +
       '<div class="field"><div class="field-label">Business Model<\/div>' +
         '<select id="bp-biz" onchange="profileRefresh()">' +
           '<option value="sub"'+(p.biz==='sub'?' selected':'')+'>Subscription / Recurring<\/option>' +
@@ -5788,26 +5803,10 @@ function initProfile() {
       '<div class="field"><div class="field-label">Failed fee multiplier (0–1)</div><input type="number" id="bp-failed-fee" value="'+p.failedFee+'" min="0" max="1" step="any" oninput="profileRefresh()"></div>' +
       '<div class="field"><div class="field-label">Other variable cost per collected bill ($, excludes payment fees)</div><input type="number" id="bp-variable-cost" value="'+p.variableCost+'" min="0" max="10000" step="any" oninput="profileRefresh()"></div>' +
     '<\/div>' +
-    '<div class="btn-row"><button class="btn btn-primary" onclick="profileRefresh()">Save &amp; Refresh Scenario<\/button><\/div>';
-  g("bp-mode").value=p.mode;
-  // After render, if we have saved values set them back
-  if(window._profileSaved) {
-    var _fields = {
-      'bp-vol': p.vol, 'bp-revenue': p.revenue, 'bp-atv': p.atv,
-      'bp-attempts': p.attempts, 'bp-bt': p.bt, 'bp-auth': p.auth,
-      'bp-price': p.price, 'bp-churn': p.churn, 'bp-ltv': p.ltv,
-      'bp-vamp': p.vamp
-    };
-    Object.keys(_fields).forEach(function(id) {
-      var el = document.getElementById(id);
-      if(el && _fields[id] !== undefined) el.value = _fields[id];
-    });
-    var _biz = document.getElementById('bp-biz');
-    if(_biz && p.biz) _biz.value = p.biz;
-    var _mkt = document.getElementById('bp-market');
-    if(_mkt && p.market) _mkt.value = p.market;
-  }
-  syncProfile();
+    '<div class="btn-row"><button class="btn btn-primary" onclick="profileRefresh()">Apply &amp; Refresh Scenario<\/button><button class="btn" type="button" onclick="resetSharedProfile()">Reset shared profile &amp; billthrough target<\/button><\/div><p class="cx">Scenario inputs are session-only; a fresh load or reload returns to the default synthetic assumptions. Reset affects shared profile and billthrough target, not independent fixtures or candidate review.<\/p>';
+  el.querySelectorAll('input,select').forEach(f=>f.setAttribute('autocomplete','off'));
+  g('bp-review-candidates').checked=false;
+  writeProfileFields();
 }
 
 function initModules() {
@@ -5933,11 +5932,17 @@ window.addEventListener('error', function(e) {
 });
 OS._initializing = true;
 try { initModules(); } catch(e) { console.warn('initModules error:', e); } finally { OS._initializing = false; }
-try { setPersona('subscription');rebuildCandidateLedger(); } catch(e) { console.warn('setPersona error:', e); }
+try { setPersona('subscription');applySharedProfile(); } catch(e) { console.warn('setPersona error:', e); }
 
 renderDE();
 switchTab('modules');
 renderDE();
+// Restore trusted controls, not browser-restored field strings. A normal reload starts
+// from the derived default; BFCache keeps the validated in-memory profile.
+window.addEventListener('pageshow',function(e){
+  if(!e.persisted)g('bp-review-candidates').checked=false;
+  writeProfileFields();applySharedProfile();
+});
 
 function switchTab(tabName) {
   document.querySelectorAll('.os-tab').forEach(function(t){t.classList.remove('active');});
@@ -5966,7 +5971,8 @@ function togglePmpMore(btn) {
   if(!panel) return;
   var open = panel.style.display !== 'none';
   panel.style.display = open ? 'none' : 'block';
-  if(btn) btn.textContent = open ? 'Show more markets \u25BE' : 'Show fewer \u25B4';
+  btn=btn||g('pmp-more-btn');
+  if(btn){btn.setAttribute('aria-expanded',String(!open));btn.textContent=open?'Show more ('+btn.dataset.count+' additional)':'Show fewer';}
 }
 
 function addTracking() {
