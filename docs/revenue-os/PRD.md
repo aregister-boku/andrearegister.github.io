@@ -1,5 +1,5 @@
 # Payments Revenue OS — Product requirements
-**Revision:** R0.1-rc.5 draft | **Date:** 2026-12-21 | **Product owner:** Andrea Register (review pending)
+**Revision:** R0.1-rc.7 draft | **Date:** 2026-12-21 | **Product owner:** Andrea Register (review pending)
 **Status:** Staging candidate; not validated for financial decisions or production promotion.
 
 ## Purpose
@@ -59,3 +59,8 @@ See UAT_R0.1-rc.2.md. Require documented payment population, recognition and fee
 - Record payment stack availability by market. Default unknown; confirm a complete inventory, including explicit empty. Clear/reconfirm on editing inventory or market scope. US ACH promotion requires confirmed US availability and eligible US fee scenario; adding ACH requires confirmed absence. Fee-mix illustration is independent and does not prove availability.
 - Anomaly events are static fictional examples without live timestamps, actual issuer allegations, amount estimates or prescriptive actions; triage checks are hypotheses. Derived detail counts and filter state must reconcile. Issuer latest measures/MoM derived from same series when supplied, otherwise MoM withheld. Explicit distinction between profile auth and issuer sample.
 - Retain prior financial gates, UAT-only export and independent scope labeling. See UAT_R0.1-rc.5.1.md.
+
+## RC7 derived-input acceptance contract
+- ROS-002/010: derive validated shared profile before rendering; module initialization reads state, not browser-restored form values. Reuse one projection for edits, basis roundtrip and explicit reset. A fresh load/reload uses default synthetic assumptions; BFCache retains validated in-memory shared profile; scenario edits are not persisted. Reset shared profile and requested billthrough target only, preserving independent fixture inputs and review opt-in. Recognized revenue is separately supplied and never inferred. Display initial bill face value ($201.6M), after-retry successful volume ($185.8752M), uncapped expected lifetime (9.345794 months), and 24-month billable months (8.727705) distinctly. Zero monthly churn implies unbounded lifetime, never an assumed fallback.
+- ROS-008: issuer comparison is an unweighted fictional peer mean by market, rounded once; no weighted real market benchmark. MoM remains same-series.
+- ROS-010/011: accessible expansion label and aria-expanded; one staging warning; opt-in copy. Fresh-load, UI mode toggle, reset, reload, zero-churn, peer comparison and prior regressions required in CI and hosted UAT. See UAT_R0.1-rc.6.md. Synthetic demo acceptance is distinct from actual financial production validation.
