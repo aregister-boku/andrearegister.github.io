@@ -1,6 +1,6 @@
 # Payments Revenue OS — Product requirements
 **Revision:** R0.1 demo release decision | **Date:** 2026-12-21 | **Product owner:** Andrea Register (synthetic demo approved; financial validation pending)
-**Status:** Product owner accepted rc.7 for public synthetic-demo promotion only; release subject to production CI and hosted verification. No financial decision approval.
+**Status:** R0.1 public synthetic demo LIVE; owner accepted rc.7; production CI and hosted verification passed. No financial decision approval.
 
 ## Purpose
 Demonstrate a repeatable payments decision workflow for product, payments, engineering and finance leaders: identify problems, model incremental economics, prioritize feasible interventions, measure outcomes. A trustworthy, smaller opportunity is preferable to an impressive but unsupported total. This is a synthetic/manual-input prototype, not an integrated payments platform or advice to commit funds.
