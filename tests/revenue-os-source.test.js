@@ -38,3 +38,5 @@ test('anomaly examples do not contain actual issuer claims, dollars or live time
 });
 
 test('profile scope wording does not promise universal cascade',()=>{assert.doesNotMatch(html,/used everywhere|cascade as defaults into every module/i);assert.match(html,/Planner, Acquisition, Issuer and Anomaly have separate scopes/);});
+
+test('default and recalculation share one projection; no module reads form on startup',()=>{assert.match(html,/profile: defaultProfile\(\)/);assert.match(html,/OS\.profile=deriveProfile\(proposed\)/);assert.equal((html.match(/syncProfile\(\)/g)||[]).length,2);assert.match(html,/Reset shared profile &amp; billthrough target/);assert.doesNotMatch(html,/findings feed the Revenue Action Engine automatically/);});
